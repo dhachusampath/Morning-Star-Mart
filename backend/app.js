@@ -36,6 +36,7 @@ const corsOptions = {
       "http://localhost:5173",
       "http://localhost:5175",
       "http://localhost:5000",
+      "https://morningstarmart.com"
     ];
 
     // Allow requests with no origin (like mobile apps or curl requests)
