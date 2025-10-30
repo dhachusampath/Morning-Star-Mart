@@ -28,7 +28,7 @@ const BestSellers = () => {
     const fetchProducts = async () => {
       try {
         setLoading(true);
-        const response = await fetch("http://localhost:5000/api/products/visible");
+        const response = await fetch("https://api.morningstarmart.com/api/products/visible");
         
         if (!response.ok) {
           throw new Error(`Failed to fetch products: ${response.status}`);
@@ -256,7 +256,7 @@ const BestSellers = () => {
                   >
                     <div className="ecom-bestsellers__product-image-container">
                       <img
-                        src={`http://localhost:5000/uploads/${mainImage}`}
+                        src={`https://api.morningstarmart.com/uploads/${mainImage}`}
                         alt={product.hint || "Product image"}
                         className="ecom-bestsellers__product-image"
                       />
