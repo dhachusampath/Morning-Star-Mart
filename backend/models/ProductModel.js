@@ -18,7 +18,10 @@ const productSchema = new mongoose.Schema({
   category: {
     type: String,
     required: true,
-    enum: ['omega', 'testosterone', 'skincare', 'multivitamin', 'weightloss', 'ayurvedic', 'immunity']
+    enum: [  "Fitness",
+    "Beauty",
+    "Health"
+]
   },
   description: {
     type: String,
