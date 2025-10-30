@@ -73,8 +73,8 @@ app.use(cors(corsOptions));
 app.options("*", cors(corsOptions));
 
 // Increase payload size limits for file uploads
-app.use(express.json({ limit: "500mb" }));
-app.use(express.urlencoded({ extended: true, limit: "500mb" }));
+app.use(express.json({ limit: "1000mb" }));
+app.use(express.urlencoded({ extended: true, limit: "1000mb" }));
 
 // Trust proxy for production
 app.set("trust proxy", 1);
