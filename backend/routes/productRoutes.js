@@ -155,6 +155,7 @@ const generateReviewImageFields = () => {
 };
 
 // Product routes with enhanced file handling
+// Update multer fields to include both certificate field patterns
 router.post(
   "/",
   upload.fields([
@@ -162,7 +163,7 @@ router.post(
     { name: "mediaGallery", maxCount: 50 },
     { name: "benefitImages", maxCount: 4 },
     { name: "clinicalImages", maxCount: 20 },
-    { name: "certificateImages", maxCount: 20 },
+    { name: "certificateImages", maxCount: 20 }, // Array approach
     { name: "reviewCustomerImages", maxCount: 20 },
     ...generateReviewImageFields(),
     { name: "consumptionIcons", maxCount: 10 },
@@ -177,6 +178,7 @@ router.post(
   handleMulterError,
   addProduct
 );
+
 
 router.put(
   "/:id",
