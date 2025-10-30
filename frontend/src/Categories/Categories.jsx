@@ -36,7 +36,7 @@ const Categories = () => {
     const fetchProducts = async () => {
       try {
         setLoading(true);
-        const response = await fetch("http://localhost:5000/api/products/visible");
+        const response = await fetch("https://api.morningstarmart.com/api/products/visible");
         
         if (!response.ok) {
           throw new Error(`Failed to fetch products: ${response.status}`);
@@ -173,7 +173,7 @@ const Categories = () => {
         >
           <Link to={`/product/${product.id || product._id}`} state={{ product }}>
             <img
-              src={`http://localhost:5000/uploads/${mainImage}`}
+              src={`https://api.morningstarmart.com/uploads/${mainImage}`}
               alt={product.hint || "Product image"}
               className={`blb-product-image ${
                 isHovering ? "blb-image-hover" : ""

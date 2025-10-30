@@ -75,7 +75,7 @@ const ProductPage = () => {
       try {
         setLoading(true);
         const response = await fetch(
-          `http://localhost:5000/api/products/${id}`
+          `https://api.morningstarmart.com/api/products/${id}`
         );
 
         if (!response.ok) {
@@ -405,7 +405,7 @@ const ProductPage = () => {
       };
 
       // Update product with new review
-      const response = await fetch(`http://localhost:5000/api/products/${id}`, {
+      const response = await fetch(`https://api.morningstarmart.com/api/products/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -576,7 +576,7 @@ const ProductPage = () => {
                 {/* ✅ Only show images — no videos */}
                 {mediaItems[currentIndex].type === "image" && (
                   <img
-                    src={`http://localhost:5000/uploads/${mediaItems[currentIndex].src}`}
+                    src={`https://api.morningstarmart.com/uploads/${mediaItems[currentIndex].src}`}
                     alt={product.title}
                     className="pp-main-media"
                   />
@@ -676,7 +676,7 @@ const ProductPage = () => {
                           onClick={() => goToMedia(actualIndex)} // ✅ Click reflects in main
                         >
                           <img
-                            src={`http://localhost:5000/uploads/${item.src}`}
+                            src={`https://api.morningstarmart.com/uploads/${item.src}`}
                             alt={`Thumbnail ${actualIndex + 1}`}
                           />
                         </div>
@@ -744,7 +744,7 @@ const ProductPage = () => {
                   <div key={index} className="pp-benefit-item">
                     {(benefit.image || benefit.icon) && (
                       <img
-                        src={`http://localhost:5000/uploads/${
+                        src={`https://api.morningstarmart.com/uploads/${
                           benefit.image || benefit.icon
                         }`}
                         alt={benefit.title}
@@ -800,7 +800,7 @@ const ProductPage = () => {
             {product.clinicalImages.map((img, index) => (
               <img
                 key={index}
-                src={`http://localhost:5000/uploads/${img.url}`}
+                src={`https://api.morningstarmart.com/uploads/${img.url}`}
                 alt={img.caption || `Clinical evidence ${index + 1}`}
                 className="pp-clinical-image"
               />
@@ -826,7 +826,7 @@ const ProductPage = () => {
                 <div key={index} className="pp-product-image-item">
                   <div className="pp-content-image-container">
                     <img
-                      src={`http://localhost:5000/uploads/${image.filename}`}
+                      src={`https://api.morningstarmart.com/uploads/${image.filename}`}
                       alt={image.alt || `Product image ${index + 1}`}
                       className="pp-product-image"
                     />
@@ -856,7 +856,7 @@ const ProductPage = () => {
                   {ingredient.image && (
                     <div className="pp-content-image-container">
                       <img
-                        src={`http://localhost:5000/uploads/${ingredient.image}`}
+                        src={`https://api.morningstarmart.com/uploads/${ingredient.image}`}
                         alt={ingredient.name}
                         className="pp-product-image"
                       />
@@ -998,7 +998,7 @@ const ProductPage = () => {
                         >
                           <div className="pp-content-image-container">
                             <img
-                              src={`http://localhost:5000/uploads/${item.image}`}
+                              src={`https://api.morningstarmart.com/uploads/${item.image}`}
                               alt={item.title}
                               className="pp-content-image-slider"
                             />
@@ -1075,7 +1075,7 @@ const ProductPage = () => {
                         >
                           <div className="pp-content-image-container">
                             <img
-                              src={`http://localhost:5000/uploads/${item.image}`}
+                              src={`https://api.morningstarmart.com/uploads/${item.image}`}
                               alt={item.title}
                               className="pp-content-image-slider"
                             />
@@ -1151,7 +1151,7 @@ const ProductPage = () => {
                         >
                           <div className="pp-content-image-container">
                             <img
-                              src={`http://localhost:5000/uploads/${item.image}`}
+                              src={`https://api.morningstarmart.com/uploads/${item.image}`}
                               alt={item.title}
                               className="pp-content-image-slider"
                             />
@@ -1205,7 +1205,7 @@ const ProductPage = () => {
                       {product.productContent.comparisionTable.ourBrand
                         ?.logo && (
                         <img
-                          src={`http://localhost:5000/uploads/${product.productContent.comparisionTable.ourBrand.logo}`}
+                          src={`https://api.morningstarmart.com/uploads/${product.productContent.comparisionTable.ourBrand.logo}`}
                           alt={
                             product.productContent.comparisionTable.ourBrand
                               .name
@@ -1224,7 +1224,7 @@ const ProductPage = () => {
                       {product.productContent.comparisionTable.otherBrand
                         ?.logo && (
                         <img
-                          src={`http://localhost:5000/uploads/${product.productContent.comparisionTable.otherBrand.logo}`}
+                          src={`https://api.morningstarmart.com/uploads/${product.productContent.comparisionTable.otherBrand.logo}`}
                           alt={
                             product.productContent.comparisionTable.otherBrand
                               .name
@@ -1249,7 +1249,7 @@ const ProductPage = () => {
                         <div className="cmp-feature-with-icon">
                           {feature.icon && (
                             <img
-                              src={`http://localhost:5000/uploads/${feature.icon}`}
+                              src={`https://api.morningstarmart.com/uploads/${feature.icon}`}
                               alt={feature.name}
                               className="cmp-feature-icon"
                             />
@@ -1325,7 +1325,7 @@ const ProductPage = () => {
                   preload="auto"
                 >
                   <source
-                    src={`http://localhost:5000/uploads/${reel.videoUrl}`}
+                    src={`https://api.morningstarmart.com/uploads/${reel.videoUrl}`}
                     type="video/mp4"
                   />
                   Your browser does not support the video tag.
@@ -1360,7 +1360,7 @@ const ProductPage = () => {
                     className="pp-modal-video"
                   >
                     <source
-                      src={`http://localhost:5000/uploads/${additionalReels[selectedVideoIndex].videoUrl}`}
+                      src={`https://api.morningstarmart.com/uploads/${additionalReels[selectedVideoIndex].videoUrl}`}
                       type="video/mp4"
                     />
                     Your browser does not support the video tag.
@@ -1409,7 +1409,7 @@ const ProductPage = () => {
                           className="pp-thumbnail-preview-video"
                         >
                           <source
-                            src={`http://localhost:5000/uploads/${reel.videoUrl}`}
+                            src={`https://api.morningstarmart.com/uploads/${reel.videoUrl}`}
                             type="video/mp4"
                           />
                         </video>
@@ -1451,7 +1451,7 @@ const ProductPage = () => {
         {product.certificates.map((certificate, index) => (
           <div key={index} className="pp-product-image-item">
             <img
-              src={`http://localhost:5000/uploads/${certificate.image}`}
+              src={`https://api.morningstarmart.com/uploads/${certificate.image}`}
               alt={certificate.title}
               className="pp-product-image"
             />
@@ -1521,7 +1521,7 @@ const ProductPage = () => {
                         <div className="pp-reviewer-avatar">
                           {review.customerImage ? (
                             <img
-                              src={`http://localhost:5000/uploads/${review.customerImage}`}
+                              src={`https://api.morningstarmart.com/uploads/${review.customerImage}`}
                               alt={review.customerName}
                             />
                           ) : (
@@ -1555,7 +1555,7 @@ const ProductPage = () => {
                               className="pp-review-image-item"
                             >
                               <img
-                                src={`http://localhost:5000/uploads/${image.url}`}
+                                src={`https://api.morningstarmart.com/uploads/${image.url}`}
                                 alt={`Review ${imgIndex + 1}`}
                               />
                             </div>
@@ -1880,7 +1880,7 @@ const ProductPage = () => {
                 <div className="pp-reviewer-avatar-detail">
                   {selectedReview.customerImage ? (
                     <img
-                      src={`http://localhost:5000/uploads/${selectedReview.customerImage}`}
+                      src={`https://api.morningstarmart.com/uploads/${selectedReview.customerImage}`}
                       alt={selectedReview.customerName}
                     />
                   ) : (
@@ -1915,7 +1915,7 @@ const ProductPage = () => {
                   {selectedReview.images.map((image, index) => (
                     <div key={index} className="pp-review-image-detail">
                       <img
-                        src={`http://localhost:5000/uploads/${image.url}`}
+                        src={`https://api.morningstarmart.com/uploads/${image.url}`}
                         alt={`Review photo ${index + 1}`}
                       />
                     </div>
