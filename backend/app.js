@@ -31,6 +31,7 @@ const corsOptions = {
     const allowedOrigins = [
       "https://morningmart.netlify.app",
       "https://morningmart.onrender.com",
+      "https://mart-admin.netlify.app",
       "http://localhost:5174",
       "http://localhost:3000",
       "http://localhost:5173",
