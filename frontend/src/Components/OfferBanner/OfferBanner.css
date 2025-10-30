@@ -1,0 +1,201 @@
+/* Offer Banner Styles */
+.ecom-offer__banner-container {
+  padding: 2rem 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.ecom-offer__section-title {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 2rem;
+  color: #2c3e50;
+  position: relative;
+}
+
+.ecom-offer__section-title:after {
+  content: '';
+  display: block;
+  width: 80px;
+  height: 3px;
+  background-color: #f1c40f;
+  margin: 0.5rem auto 0;
+}
+
+.ecom-offer__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.ecom-offer__card {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  background-color: #fff;
+ 
+  
+}
+
+.ecom-offer__card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.ecom-offer__card--featured {
+  grid-column: span 2;
+  grid-row: span 1;
+}
+
+.ecom-offer__image-container {
+  position: relative;
+  padding-top: 100%; /* Creates square aspect ratio */
+  overflow: hidden;
+}
+
+.ecom-offer__card--featured .ecom-offer__image-container {
+  padding-top: 50%; /* Rectangle aspect ratio for featured */
+}
+
+.ecom-offer__image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.ecom-offer__card:hover .ecom-offer__image {
+  transform: scale(1.05);
+}
+
+.ecom-offer__content {
+  padding: 1.2rem;
+  text-align: center;
+}
+
+.ecom-offer__title {
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+  color: #2c3e50;
+}
+
+.ecom-offer__discount {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #FDB515;
+  margin: 0.5rem 0;
+}
+
+.ecom-offer__category {
+  font-size: 0.9rem;
+  color: #7f8c8d;
+  margin-bottom: 1rem;
+}
+
+.ecom-offer__button {
+  background-color: #FDB515;
+  color: #000000;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.9rem;
+  width: 250px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-top:10px;
+}
+
+.ecom-offer__button:hover {
+  background-color: #eeaa17;
+  transform: translateY(-2px);
+}
+
+.ecom-offer__featured-badge {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background-color: #f1c40f;
+  color: #2c3e50;
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+/* Responsive Styles */
+@media (max-width: 1024px) {
+  .ecom-offer__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  
+  .ecom-offer__card--featured {
+    grid-column: span 3;
+  }
+}
+
+@media screen and (min-width:769px) and (max-width:999px){
+  .ecom-offer__banner-container{
+    position:relative;
+    top:50px;
+  }
+  .ecom-offer__grid{
+    position:relative;
+    left: 40px;
+  }
+}
+@media (max-width: 768px) {
+  .ecom-offer__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .ecom-offer__card--featured {
+    grid-column: span 2;
+  }
+  
+  .ecom-offer__section-title {
+    font-size: 1.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .ecom-offer__grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .ecom-offer__card--featured {
+    grid-column: span 1;
+  }
+  
+  .ecom-offer__section-title {
+    font-size: 1.5rem;
+  }
+  
+  .ecom-offer__title {
+    font-size: 1.1rem;
+  }
+  
+  .ecom-offer__discount {
+    font-size: 1.3rem;
+  }
+}
+
+@media screen and (min-width:481px) and (max-width:490px){
+ 
+  .ecom-offer__button{
+    position:absolute;
+  top:370px;
+  left: 10px;
+  width: 90%;
+  }
+    .ecom-offer__grid{
+      height: 880px;
+    }
+}

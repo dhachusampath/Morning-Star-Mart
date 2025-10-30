@@ -1,0 +1,271 @@
+/* Reviews Slider Styles */
+.gym-reviews__container {
+  padding: 4rem 1rem;
+  text-align: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.gym-reviews__header {
+  margin-bottom: 3rem;
+}
+
+.gym-reviews__title {
+  font-size: 2.2rem;
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+  position: relative;
+  display: inline-block;
+}
+
+.gym-reviews__title:after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 3px;
+  background-color: #FDB515;
+}
+
+.gym-reviews__subtitle {
+  color: #7f8c8d;
+  font-size: 1rem;
+  margin-top: 1rem;
+}
+
+/* Slider Container */
+.gym-reviews__slider-container {
+  position: relative;
+  padding: 0 3rem;
+  margin-bottom: 2rem;
+}
+
+/* Navigation Buttons */
+.gym-reviews__nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 50px;
+  height: 50px;
+  background-color: white;
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: all 0.3s ease;
+}
+
+.gym-reviews__nav-btn:hover {
+  background-color: #FDB515;
+  color: white;
+}
+
+.gym-reviews__nav-btn--prev {
+  left: 0;
+}
+
+.gym-reviews__nav-btn--next {
+  right: 0;
+}
+
+.gym-reviews__nav-icon {
+  font-size: 1.2rem;
+}
+
+/* Slider */
+.gym-reviews__slider {
+  display: flex;
+  gap: 2rem;
+  overflow: hidden;
+  margin: 0 auto;
+  padding: 20px 0px;
+  justify-content: center;
+}
+
+.gym-reviews__slide {
+  flex: 0 0 calc(33.333% - 1.33rem);
+  transition: all 0.5s ease;
+}
+
+/* Review Card */
+.gym-reviews__card {
+  background-color: white;
+  border-radius: 10px;
+  padding: 2rem;
+  height: 100%;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.gym-reviews__slide--active .gym-reviews__card {
+  transform: scale(1.05);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.gym-reviews__quote-icon {
+  color: #FDB515;
+  font-size: 2rem;
+  opacity: 0.2;
+  position: absolute;
+  top: 20px;
+  left: 20px;
+}
+
+.gym-reviews__text {
+  color: #2c3e50;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+  font-style: italic;
+  position: relative;
+}
+
+.gym-reviews__rating {
+  display: flex;
+  justify-content: center;
+  gap: 0.3rem;
+  margin-bottom: 1.5rem;
+}
+
+.gym-reviews__star {
+  color: #ddd;
+  font-size: 1.2rem;
+  transition: all 0.3s ease;
+}
+
+.gym-reviews__star--filled {
+  color: #f1c40f;
+}
+
+.gym-reviews__author {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.gym-reviews__avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #FDB515;
+}
+
+.gym-reviews__author-info {
+  text-align: left;
+}
+
+.gym-reviews__name {
+  font-size: 1.1rem;
+  color: #2c3e50;
+  margin: 0;
+  font-weight: 600;
+}
+
+.gym-reviews__role {
+  font-size: 0.9rem;
+  color: #7f8c8d;
+  margin: 0;
+}
+
+/* Dots Navigation */
+.gym-reviews__dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 2rem;
+}
+
+.gym-reviews__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: none;
+  background-color: #ddd;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 0;
+}
+
+.gym-reviews__dot--active {
+  background-color: #FDB515;
+  transform: scale(1.2);
+}
+
+/* Responsive Styles */
+@media (max-width: 1024px) {
+  .gym-reviews__slide {
+    flex: 0 0 calc(50% - 1rem);
+  }
+  
+  .gym-reviews__nav-btn {
+    width: 45px;
+    height: 45px;
+  }
+}
+
+@media (max-width: 768px) {
+  .gym-reviews__container {
+    padding: 3rem 1rem;
+  }
+  
+  .gym-reviews__title {
+    font-size: 1.8rem;
+  }
+  
+  .gym-reviews__slide {
+    flex: 0 0 100%;
+  }
+  
+  .gym-reviews__slider-container {
+    padding: 0 2.5rem;
+  }
+  
+  .gym-reviews__nav-btn {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .gym-reviews__card {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .gym-reviews__title {
+    font-size: 1.5rem;
+  }
+  
+  .gym-reviews__slider-container {
+    padding: 0 2rem;
+  }
+  
+  .gym-reviews__nav-btn {
+    width: 35px;
+    height: 35px;
+  }
+  
+  .gym-reviews__text {
+    font-size: 0.95rem;
+  }
+  
+  .gym-reviews__name {
+    font-size: 1rem;
+  }
+  
+  .gym-reviews__role {
+    font-size: 0.85rem;
+  }
+  
+  .gym-reviews__avatar {
+    width: 50px;
+    height: 50px;
+  }
+}

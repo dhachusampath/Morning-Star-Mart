@@ -1,0 +1,296 @@
+/* Footer Styles */
+.gym-footer__container {
+  background-color: #000000;
+  color: #FDB515;
+  padding: 3rem 0 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.gym-footer__content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* Footer Top Section */
+.gym-footer__top {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid rgba(236, 240, 241, 0.1);
+}
+
+.gym-footer__newsletter {
+  max-width: 600px;
+  text-align: center;
+}
+
+.gym-footer__heading {
+  font-size: 1.8rem;
+  margin-bottom: 1rem;
+  color: #FDB515;
+  font-weight: 700;
+}
+
+.gym-footer__text {
+  margin-bottom: 1.5rem;
+  color: #bdc3c7;
+  font-size: 1rem;
+}
+
+.gym-footer__form {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.gym-footer__input {
+  flex: 1;
+  padding: 0.8rem 1rem;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  background-color: rgba(255, 255, 255, 0.9);
+}
+
+.gym-footer__input:focus {
+  outline: 2px solid #FDB515;
+  background-color: white;
+}
+
+.gym-footer__subscribe-btn {
+  background-color: #FDB515;
+  color: white;
+  border: none;
+  padding: 0 1.5rem;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.gym-footer__subscribe-btn:hover {
+  background-color: #c0392b;
+}
+
+/* Footer Middle Section */
+.gym-footer__middle {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  padding: 3rem 0;
+  border-bottom: 1px solid rgba(236, 240, 241, 0.1);
+}
+
+.gym-footer__column-title {
+  font-size: 1.2rem;
+  margin-bottom: 1.5rem;
+  color: #FDB515;
+  font-weight: 600;
+  position: relative;
+  padding-bottom: 0.5rem;
+}
+
+.gym-footer__column-title:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 40px;
+  height: 2px;
+  background-color: #FDB515;
+}
+
+.gym-footer__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.gym-footer__list-item {
+  margin-bottom: 0.8rem;
+}
+
+.gym-footer__link {
+  color: #bdc3c7;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  font-size: 0.95rem;
+}
+
+.gym-footer__link:hover {
+  color: #FDB515;
+  padding-left: 5px;
+}
+
+.gym-footer__contact-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.gym-footer__contact-item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+  color: #bdc3c7;
+}
+
+.gym-footer__contact-icon {
+  margin-right: 0.8rem;
+  color: #FDB515;
+  font-size: 1.2rem;
+  margin-top: 2px;
+}
+
+/* Footer Bottom Section */
+.gym-footer__bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 0;
+  text-align: center;
+}
+
+.gym-footer__social {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.gym-footer__social-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: rgba(236, 240, 241, 0.1);
+  color: #ecf0f1;
+  transition: all 0.3s ease;
+}
+
+.gym-footer__social-link:hover {
+  background-color: #FDB515;
+  transform: translateY(-3px);
+}
+
+.gym-footer__social-icon {
+  font-size: 1.2rem;
+}
+
+.gym-footer__payment {
+  display: flex;
+  gap: 0.8rem;
+  margin-bottom: 1.5rem;
+}
+
+.gym-footer__payment-img {
+  height: 25px;
+  width: auto;
+  filter: brightness(0) invert(1);
+  opacity: 0.8;
+  transition: all 0.3s ease;
+}
+
+.gym-footer__payment-img:hover {
+  opacity: 1;
+}
+
+.gym-footer__copyright {
+  color: #bdc3c7;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.gym-footer__legal-links {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.gym-footer__legal-link {
+  color: #bdc3c7;
+  text-decoration: none;
+  font-size: 0.85rem;
+  transition: all 0.3s ease;
+}
+
+.gym-footer__legal-link:hover {
+  color: #FDB515;
+}
+
+/* Responsive Styles */
+@media (max-width: 1024px) {
+  .gym-footer__middle {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+}
+
+@media screen and (min-width:769px) and (max-width:999px){
+  .gym-footer__container{
+    position:relative;
+    width: 1000px;
+  }
+}
+@media (max-width: 768px) {
+  .gym-footer__form {
+    flex-direction: column;
+  }
+  
+  .gym-footer__subscribe-btn {
+    padding: 0.8rem;
+  }
+  
+  .gym-footer__middle {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  
+  .gym-footer__column {
+    text-align: center;
+  }
+  
+  .gym-footer__column-title:after {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  
+  .gym-footer__contact-item {
+    justify-content: center;
+  }
+  .gym-footer__input{
+    position:relative;
+    width: auto;
+
+  }
+}
+
+@media (max-width: 480px) {
+  .gym-footer__heading {
+    font-size: 1.5rem;
+  }
+  
+  .gym-footer__legal-links {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+/* Add these styles to your existing Footer.css */
+
+.gym-footer__clickable {
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.gym-footer__clickable:hover {
+  color: #25D366; /* WhatsApp green color */
+}
+
+.gym-footer__clickable:hover .gym-footer__contact-icon {
+  color: #25D366; /* WhatsApp green color */
+}

@@ -1,0 +1,284 @@
+/* FullCart.css */
+.fc-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 20px;
+}
+
+.fc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 20px;
+}
+
+.fc-title {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.fc-clear-btn {
+  background: none;
+  border: none;
+  color: #FDB515;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 5px 10px;
+  transition: all 0.2s ease;
+}
+
+.fc-clear-btn:hover {
+  text-decoration: underline;
+}
+
+.fc-empty {
+  text-align: center;
+  padding: 50px 20px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  margin-top: 30px;
+}
+
+.fc-empty-icon {
+  font-size: 4rem;
+  margin-bottom: 20px;
+  opacity: 0.2;
+}
+
+.fc-empty-title {
+  font-size: 1.5rem;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.fc-empty-text {
+  color: #666;
+  margin-bottom: 25px;
+}
+
+.fc-shop-btn {
+  display: inline-block;
+  padding: 12px 30px;
+  background-color: #2c3e50;
+  color: white;
+  text-decoration: none;
+  border-radius: 4px;
+  font-weight: 500;
+  transition: background-color 0.3s ease;
+}
+
+.fc-shop-btn:hover {
+  background-color: #1a252f;
+}
+
+.fc-content {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.fc-items {
+  flex: 1;
+}
+
+.fc-item {
+  display: flex;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.fc-item-img-container {
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+}
+
+.fc-item-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.fc-item-details {
+  flex-grow: 1;
+}
+
+.fc-item-name {
+  font-size: 1.1rem;
+  font-weight: 500;
+  margin: 0 0 10px 0;
+  color: #333;
+}
+
+.fc-item-price {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #FDB515;
+  margin: 0 0 15px 0;
+}
+
+.fc-quantity-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.fc-quantity-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #ddd;
+  background: none;
+  border-radius: 4px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.fc-quantity-btn:hover {
+  background-color: #f5f5f5;
+}
+
+.fc-quantity-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fc-quantity-value {
+  min-width: 25px;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.fc-remove-btn {
+  background: none;
+  border: none;
+  color: #666;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 5px 0;
+  transition: color 0.2s ease;
+}
+
+.fc-remove-btn:hover {
+  color: #FDB515;
+  text-decoration: underline;
+}
+
+.fc-summary {
+  background-color: #f9f9f9;
+  padding: 25px;
+  border-radius: 8px;
+}
+
+.fc-summary-card {
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.fc-summary-title {
+  font-size: 1.3rem;
+  margin: 0 0 20px 0;
+  color: #2c3e50;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.fc-summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  font-size: 1rem;
+}
+
+.fc-shipping-free {
+  color: #27ae60;
+  font-weight: 500;
+}
+
+.fc-total {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #eee;
+}
+
+.fc-total-amount {
+  color: #FDB515;
+}
+
+.fc-checkout-btn {
+  display: block;
+  text-align: center;
+  padding: 14px;
+  background-color: #2c3e50;
+  color: white;
+  text-decoration: none;
+  border-radius: 4px;
+  font-weight: 500;
+  margin: 25px 0 15px;
+  transition: background-color 0.3s ease;
+}
+
+.fc-checkout-btn:hover {
+  background-color: #1a252f;
+}
+
+.fc-continue-btn {
+  display: block;
+  text-align: center;
+  padding: 12px;
+  background-color: white;
+  color: #2c3e50;
+  text-decoration: none;
+  border: 1px solid #2c3e50;
+  border-radius: 4px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.fc-continue-btn:hover {
+  background-color: #f5f5f5;
+}
+
+@media (min-width: 768px) {
+  .fc-content {
+    flex-direction: row;
+  }
+  
+  .fc-summary {
+    width: 350px;
+    position: sticky;
+    top: 20px;
+    height: fit-content;
+  }
+}
+
+@media (max-width: 480px) {
+  .fc-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .fc-item {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .fc-item-img-container {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1/1;
+  }
+}

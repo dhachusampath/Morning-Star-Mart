@@ -1,0 +1,429 @@
+/* === Overlay === */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+}
+
+/* === Drawer === */
+.model.drawer {
+  position: relative;
+  top: 100px !important;
+  left: 0;
+  width: 400px;
+  height: 700px;
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  overflow-y: auto;
+  z-index: 1000;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease-in-out;
+    box-shadow: 2px 0 5px rgba(227, 227, 227, 0.1);
+}
+
+.model.drawer.open {
+  transform: translateX(0);
+}
+
+/* === Close Button === */
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #fff;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  z-index: 1100;
+}
+
+/* === Hamburger Icon === */
+.hamburger {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 1100;
+  width: 40px;
+  height: 40px;
+  background: black;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.fi {
+  color: white;
+}
+
+/* === Content Inside Drawer === */
+.p-3 {
+  margin-top: 0px;
+}
+
+.h1 {
+  font-size: 24px;
+  margin-bottom: 10px;
+  font-weight: 400;
+}
+
+.h4{
+  position:relative;
+  font-size:20px;
+  font-weight: 400;
+}
+
+.p {
+  font-size: 14px;
+  color: gray;
+  margin-bottom: 20px;
+}
+
+.section {
+  margin-top:50px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-bottom: 10px;
+  margin-top:50px;
+}
+
+.checkboxes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.check-1 {
+  display: flex;
+  align-items: center;
+  top:20px !important;
+}
+
+.c {
+ position:relative;
+ 
+
+ 
+}
+.h6{
+  position:relative;
+  font-size: 13px;
+  font-weight: 400;
+  margin-top:-20px;
+  left:24px;
+  
+}
+.h4{
+  position:relative;
+
+}
+.par {
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  top:1px !important;
+padding-left:10px;
+
+}
+
+.inputs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+margin-top:40px !important;
+
+}
+.a{
+  position:relative;
+  font-weight: 400;
+  font-size:16px;
+}
+.sp{
+  position:relative;
+  font-size:16px;
+  font-weight: 400;
+}
+.he{
+  position:relative;
+  font-size: 13px;
+  font-weight: 400;
+  top:-20px;
+  left: 10px;
+}
+
+.inp {
+  width: 150px;
+  height: 40px;
+  padding: 5px;
+  border: 1px solid #ccc;
+  margin-left:-30px;
+  border-radius: 3px;
+  border: 2px solid #e7e0e0;
+  
+}
+
+.bar {
+  line-height: 30px;
+}
+
+.size {
+ position:relative;
+ width: 330px;
+ margin-left:10px;
+ margin-top:15px;
+}
+
+/* === Sorting Dropdown === */
+.select-2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px;
+position:absolute;
+top:130px !important;
+margin-left: 400px !important;
+gap: 400px !important;
+
+}
+.no-products-warning {
+  color: #ff4444;
+  padding: 10px;
+  background: #ffeeee;
+  border-radius: 4px;
+  margin: 10px 0;
+  font-size: 14px;
+  
+}
+.h4 {
+  
+}
+.dropdown-icon {
+  color: #888; /* Light gray color */
+  margin-left: 8px;
+  transition: all 0.2s ease;
+  font-size:22px;
+}
+
+.section-header:hover .dropdown-icon {
+  color: #555; /* Slightly darker on hover */
+}
+
+.dropdown {
+   width: 160px !important;
+    height: 30px;
+    font-size: 14px;
+    padding: 4px;
+    margin-left:30px;
+}
+
+
+@media screen and (max-width:360px){
+  .select-2{
+    position:absolute;
+    display:flex;
+    flex-direction: row;
+    gap:10px  !important;
+    left:-350px !important;
+  }
+  .hamburger{
+    position:absolute;
+    top:120px;
+    left:20px;
+  }
+  
+  .sticky-wrapper{
+ position:relative;
+ top:-200px !important;
+
+ 
+
+}
+.model.drawer.open{
+  position:relative;
+  max-width:340px;
+}
+.p-3{
+  position:relative;
+ 
+
+}
+.dropdown{
+  position:relative;
+  margin-left: -40px;
+  width: 100px !important;
+}
+
+}
+
+
+@media screen and (max-width:480px){
+  .select-2{
+  position:absolute;
+  display:flex;
+  flex-direction:row;
+  gap:115px !important;
+  left:-350px;
+}
+.hamburger{
+  position:absolute;
+  top:120px;
+}
+.sticky-wrapper{
+  position:relative;
+  top:-100px;
+}
+.dropdown{
+  position:relative;
+  width: 143px !important;
+  left:0px;
+}
+.close-btn{
+  position:relative;
+  width: 30px;
+  left:350px;
+}
+}
+@media screen and (min-width:361px) and (max-width:400px){
+.select-2{
+  position:absolute;
+  display:flex;
+  flex-direction:row;
+  gap:60px !important;
+  left:-350px;
+}
+.hamburger{
+  position:absolute;
+  top:120px;
+}
+.sticky-wrapper{
+  position:relative;
+  top:-100px;
+}
+
+}
+@media screen and  (min-width: 481px )and (max-width: 576px) {
+  .select-2 {
+   position:absolute;
+   max-width:300px;
+   display:flex;
+   flex-direction:space-between;
+   gap:200px !important;
+   left:-360px;
+  }
+
+  .h4 {
+    font-size: 20px;
+    margin: 0;
+    margin-left:43px;
+  }
+
+  .dropdown {
+    width: 130px !important;
+    height: 30px;
+    font-size: 14px;
+    padding: 4px;
+    margin-left:30px;
+  }
+  .hamburger{
+    position:absolute;
+    top:120px;
+    margin-left:30px;
+    
+  }
+}
+
+
+@media screen and (min-width:577px) and (max-width:768px){
+    .select-2 {
+   position:absolute;
+   max-width:300px;
+   display:flex;
+   flex-direction:space-between;
+   gap:240px !important;
+   left:-360px;
+  }
+
+  .h4 {
+    font-size: 20px;
+    margin: 0;
+    margin-left:43px;
+  }
+
+  .dropdown {
+    width: 130px !important;
+    height: 30px;
+    font-size: 14px;
+    padding: 4px;
+    margin-left:30px;
+  }
+  .hamburger{
+    position:absolute;
+    top:120px;
+    margin-left:30px;
+    
+  }
+}
+@media screen and (min-width:769px) and (max-width:999px){
+  .select-2{
+    position:absolute;
+    top:230px !important;
+    display:flex;
+    flex-direction: row;
+  
+    gap:10px;
+  }
+  .model.drawer{
+    position:relative;
+    width: 300px !important;
+  }
+  .inp{
+    position:relative;
+    width:110px;
+  }
+  .size{
+    position:relative;
+    width:250px;
+  }
+  .para{
+    position:relative;
+    margin-top:30px;
+    left:-70px;
+  }
+}
+
+@media screen and (min-width:1000px) and (max-width: 2000px){
+  
+  .model.drawer{
+    position:relative;
+    width: 300px;
+  }
+  .select-2{
+    position:absolute;
+    display:flex;
+    flex-direction: row;
+    top:150px !important;
+    gap:500px !important;
+    left:100px;
+
+  }
+  .inp{
+    position:relative;
+    width: 100px;
+  }
+  .size{
+    position:relative;
+    width: 240px;
+  }
+}

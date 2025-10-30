@@ -1,0 +1,185 @@
+/* Banner Slider Styles */
+.ecom-banner__slider-container {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  height: 500px; /* Adjust height as needed */
+}
+
+.ecom-banner__slider-wrapper {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.ecom-banner__slide {
+  min-width: 100%;
+  height: 100%;
+  position: relative;
+  top:10px;
+}
+
+.ecom-banner__image-container {
+  width: 100%;
+  height: 100%;
+margin-top:-20px;
+}
+
+.ecom-banner__image {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+.ecom-banner__content {
+  position: absolute;
+  top: 50%;
+  left: 10%;
+  transform: translateY(-50%);
+  max-width: 500px;
+  color: white;
+  text-align: left;
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.4);
+  border-radius: 8px;
+}
+
+.ecom-banner__title {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.ecom-banner__subtitle {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: #f1c40f;
+}
+
+.ecom-banner__description {
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.ecom-banner__button {
+  padding: 10px 25px;
+  background-color: #FDB515;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.ecom-banner__button:hover {
+  background-color: #c0392b;
+}
+
+/* Navigation Arrows */
+.ecom-banner__arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 50px;
+  height: 50px;
+  background-color: rgba(0, 0, 0, 0.5);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: all 0.3s ease;
+}
+
+.ecom-banner__arrow:hover {
+  background-color: rgba(0, 0, 0, 0.8);
+}
+
+.ecom-banner__arrow--left {
+  left: 20px;
+}
+
+.ecom-banner__arrow--right {
+  right: 20px;
+}
+
+.ecom-banner__arrow-icon {
+  font-size: 1.5rem;
+}
+
+/* Pagination Dots */
+.ecom-banner__pagination {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+}
+
+.ecom-banner__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid white;
+  background-color: transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.ecom-banner__dot--active {
+  background-color: white;
+}
+
+/* Responsive Styles */
+
+@media screen and (min-width:769px) and (max-width:999px){
+  .ecom-banner__slider-container{
+    position:relative;
+    top:30px;
+    left: 50px;
+    width:870px;
+  }
+   .ecom-banner__image{
+    position:relative;
+   
+    
+    
+  }
+}
+@media (max-width: 768px) {
+  .ecom-banner__slider-container {
+    height: 570px;
+    top:0px;
+    
+  }
+  
+  .ecom-banner__title {
+    font-size: 1.5rem;
+  }
+ 
+  
+  .ecom-banner__subtitle {
+    font-size: 1rem;
+  }
+  
+  .ecom-banner__description {
+    font-size: 0.9rem;
+  }
+  
+  .ecom-banner__button {
+    padding: 8px 20px;
+    font-size: 0.9rem;
+  }
+    .ecom-banner__image{
+    position:relative;
+  
+    
+    
+  }
+}

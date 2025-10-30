@@ -1,0 +1,429 @@
+/* Navbar.css */
+
+/* Import and apply Montserrat font globally */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+
+* {
+  font-family: 'Montserrat', sans-serif !important;
+}
+
+/* Delivery Banner Styles */
+.ecom-delivery-banner {
+  background-color: #000000;
+  color: #FDB515;
+  padding: 8px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+  font-size: 14px;
+  font-weight: 700;
+  width: 100%;
+  z-index: 1001;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.ecom-delivery-banner__content {
+  display: inline-block;
+  animation: scrollBanner 70s linear infinite;
+  padding-left: 100%;
+  will-change: transform;
+}
+
+.ecom-delivery-banner__content span {
+  margin: 0 40px;
+  display: inline-block;
+}
+
+@keyframes scrollBanner {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+/* Navbar Base Styles */
+.ecom-navbar {
+  background-color: #000000;
+  color: #FDB515;
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.ecom-navbar__spacer {
+  transition: height 0.3s ease;
+}
+
+.ecom-navbar__container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0.8rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+}
+
+/* Logo */
+.ecom-navbar__logo {
+  flex: 0 0 auto;
+}
+
+.ecom-navbar__logo-img {
+  height: 75px;
+  width: auto;
+  object-fit: contain;
+  transition: all 0.3s ease;
+}
+
+/* Navigation Links */
+.ecom-navbar__links {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  justify-content: center;
+}
+
+.ecom-navbar__link-item {
+  margin: 0 1.5rem;
+}
+
+.ecom-navbar__link {
+  text-decoration: none;
+  color: #fff;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 0.5rem 0;
+  position: relative;
+  transition: color 0.3s;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+}
+
+.ecom-navbar__link:hover {
+  color: #FDB515;
+}
+
+.ecom-navbar__link:after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: 0;
+  left: 0;
+  background-color: #FDB515;
+  transition: width 0.3s;
+}
+
+.ecom-navbar__link:hover:after {
+  width: 100%;
+}
+
+/* Search Bar */
+.ecom-navbar__search {
+  flex: 0 0 auto;
+  margin: 0 2rem;
+}
+
+.ecom-navbar__search--desktop {
+  display: block;
+}
+
+.ecom-navbar__search--mobile {
+  display: none;
+  padding: 1rem;
+  background-color: #000000;
+}
+
+.ecom-navbar__search-container {
+  display: flex;
+  width: 100%;
+  min-width: 250px;
+}
+
+.ecom-navbar__search-input {
+  flex: 1;
+  padding: 0.6rem 1rem;
+  border: 1px solid #ddd;
+  border-radius: 4px 0 0 4px;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border 0.3s;
+  min-width: 200px;
+  font-weight: 500;
+}
+
+.ecom-navbar__search-input:focus {
+  border-color: #FDB515;
+}
+
+.ecom-navbar__search-button {
+  background-color: #FDB515;
+  color: rgb(0, 0, 0);
+  border: none;
+  padding: 0 1rem;
+  border-radius: 0 4px 4px 0;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  min-width: 50px;
+  font-weight: 700;
+}
+
+.ecom-navbar__search-button:hover {
+  background-color: #e6a500;
+}
+
+.ecom-navbar__search-icon {
+  font-size: 1.1rem;
+}
+
+/* Icons */
+.ecom-navbar__icons {
+  display: none;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+
+
+.ecom-navbar__icon-container {
+  position: relative;
+  margin-left: 1.5rem;
+}
+
+.ecom-navbar__icon-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #FDB515;
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.3s;
+}
+
+.ecom-navbar__icon {
+  font-size: 1.5rem;
+  color: #fff;
+  transition: color 0.3s;
+}
+
+.ecom-navbar__icon-link:hover .ecom-navbar__icon {
+  color: #FDB515;
+}
+
+.ecom-navbar__icon-text {
+  font-size: 0.7rem;
+  margin-top: 0.2rem;
+  color: #fff;
+  transition: color 0.3s;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.ecom-navbar__icon-link:hover .ecom-navbar__icon-text {
+  color: #FDB515;
+}
+
+.ecom-navbar__badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background-color: #FDB515;
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  font-weight: 800;
+}
+
+/* Mobile Menu Button */
+.ecom-navbar__mobile-button {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  color: #fff;
+}
+
+.ecom-navbar__mobile-icon {
+  font-size: 1.8rem;
+}
+
+/* Mobile Menu */
+.ecom-navbar__mobile-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  background-color: #000000;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+  z-index: 999;
+}
+
+.ecom-navbar__mobile-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ecom-navbar__mobile-link-item {
+  border-bottom: 1px solid #333;
+}
+
+.ecom-navbar__mobile-link {
+  display: block;
+  padding: 1rem 1.5rem;
+  text-decoration: none;
+  color: #ffffff;
+  font-weight: 600;
+  transition: all 0.3s;
+  letter-spacing: 0.3px;
+}
+
+.ecom-navbar__mobile-link:hover {
+  background-color: #333;
+  color: #FDB515;
+}
+
+.ecom-navbar__mobile-account {
+  padding: 1rem 1.5rem;
+  background-color: #111;
+  border-top: 1px solid #333;
+}
+
+.ecom-navbar__mobile-account-link {
+  display: flex;
+  align-items: center;
+  padding: 0.8rem 0;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  background: none;
+  border: none;
+  width: 100%;
+  cursor: pointer;
+  transition: color 0.3s;
+  letter-spacing: 0.2px;
+}
+
+.ecom-navbar__mobile-account-link:hover {
+  color: #FDB515;
+}
+
+.ecom-navbar__mobile-account-icon {
+  margin-right: 1rem;
+  font-size: 1.2rem;
+}
+
+.ecom-navbar__mobile-badge {
+  margin-left: auto;
+  background-color: #FDB515;
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.ecom-navbar__icons{
+  display:none;
+}
+
+
+/* Responsive Styles */
+@media (max-width: 1024px) {
+  .ecom-navbar__links {
+    display: none;
+  }
+  
+  .ecom-navbar__search--desktop {
+    display: none;
+  }
+  
+  .ecom-navbar__mobile-button {
+    display: block;
+  }
+  
+  .ecom-navbar__icons {
+    display: none;
+  }
+  
+  .ecom-navbar__icon-text {
+    display: none;
+  }
+  
+  .ecom-navbar__icon-container {
+    margin-left: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .ecom-navbar__container {
+    padding: 0.8rem 1rem;
+  }
+  
+  .ecom-navbar__search--mobile {
+    display: block;
+  }
+  
+  .ecom-navbar__icon-container {
+    margin-left: 0.8rem;
+  }
+  
+  .ecom-navbar__icon {
+    font-size: 1.3rem;
+  }
+  
+  .ecom-delivery-banner {
+    font-size: 12px;
+  }
+  
+  .ecom-delivery-banner__content span {
+    margin: 0 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ecom-navbar__logo-img {
+    height: 60px;
+    width: auto;
+  }
+  
+  .ecom-navbar__icon-container {
+    margin-left: 0.6rem;
+  }
+  
+  .ecom-navbar__icon {
+    font-size: 1.2rem;
+  }
+  
+  .ecom-navbar__mobile-icon {
+    font-size: 1.5rem;
+  }
+  
+
+  
+  .ecom-navbar__spacer--scrolled {
+    height: 50px;
+  }
+}

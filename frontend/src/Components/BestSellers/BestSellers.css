@@ -1,0 +1,444 @@
+/* Best Sellers Styles */
+.ecom-bestsellers__container {
+  padding: 3rem 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.ecom-bestsellers__header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.ecom-bestsellers__title {
+  font-size: 2.2rem;
+  color: #2c3e50;
+  margin-bottom: 0.5rem;
+  position: relative;
+  display: inline-block;
+}
+
+.ecom-bestsellers__title:after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 3px;
+  background-color: #FDB515;
+}
+
+.ecom-bestsellers__subtitle {
+  color: #7f8c8d;
+  font-size: 1rem;
+  margin-top: 1rem;
+}
+
+/* Tabs */
+.ecom-bestsellers__tabs {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ecom-bestsellers__tab {
+  padding: 0.8rem 1.5rem;
+  background-color: transparent;
+  border: none;
+  border-radius: 30px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #2c3e50;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin: 0 0.3rem;
+}
+
+.ecom-bestsellers__tab:hover {
+  background-color: rgba(231, 76, 60, 0.1);
+  color: #FDB515;
+}
+
+.ecom-bestsellers__tab--active {
+  background-color: #FDB515;
+  color: rgb(0, 0, 0);
+}
+
+/* Slider Container */
+.ecom-bestsellers__slider-container {
+  position: relative;
+  padding: 0 3rem;
+  margin-bottom: 2rem;
+}
+
+/* Navigation Buttons */
+.ecom-bestsellers__nav-button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  background-color: white;
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: all 0.3s ease;
+}
+
+.ecom-bestsellers__nav-button:hover {
+  background-color: #FDB515;
+  color: rgb(0, 0, 0);
+}
+
+.ecom-bestsellers__nav-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ecom-bestsellers__nav-button--prev {
+  left: 0;
+}
+
+.ecom-bestsellers__nav-button--next {
+  right: 0;
+}
+
+.ecom-bestsellers__nav-icon {
+  font-size: 1.2rem;
+}
+
+/* Slider */
+.ecom-bestsellers__slider {
+  overflow: hidden;
+  margin: 0 auto;
+  padding: 20px 5px;
+}
+
+.ecom-bestsellers__products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  transition: transform 0.5s ease;
+}
+
+/* Product Card */
+.ecom-bestsellers__product-card {
+  background-color: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.ecom-bestsellers__product-image-container {
+  position: relative;
+  padding-top: 100%; /* Square aspect ratio */
+  overflow: hidden;
+}
+
+.ecom-bestsellers__product-image {
+  position: absolute;;
+  left: 0;
+  top:0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.ecom-bestsellers__product-card:hover .ecom-bestsellers__product-image {
+  transform: scale(1.05);
+}
+
+.ecom-bestsellers__discount-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: #FDB515;
+  color: white;
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ecom-bestsellers__product-actions {
+  position: absolute;
+  bottom: -50px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  background-color: rgba(255, 255, 255, 0.9);
+  transition: all 0.3s ease;
+}
+
+.ecom-bestsellers__product-actions--visible {
+  bottom: 0;
+}
+
+.ecom-bestsellers__action-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.ecom-bestsellers__action-button--cart {
+  background-color: #2c3e50;
+  color: white;
+}
+
+.ecom-bestsellers__action-button--cart:hover {
+  background-color: #1a252f;
+}
+
+.ecom-bestsellers__action-button--wishlist {
+  background-color: white;
+  color: #FDB515;
+  border: 1px solid #FDB515;
+}
+
+.ecom-bestsellers__action-button--wishlist:hover {
+  background-color: #FDB515;
+  color: rgb(0, 0, 0);
+}
+
+.ecom-bestsellers__action-icon {
+  font-size: 1rem;
+}
+
+/* Product Info */
+.ecom-bestsellers__product-info {
+  padding: 1.2rem;
+}
+
+.ecom-bestsellers__product-name {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+  color: #2c3e50;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ecom-bestsellers__product-rating {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.8rem;
+}
+
+.ecom-bestsellers__rating-star {
+  color: #ddd;
+  font-size: 0.9rem;
+}
+
+.ecom-bestsellers__rating-star--filled {
+  color: #f1c40f;
+}
+
+.ecom-bestsellers__rating-count {
+  font-size: 0.8rem;
+  color: #7f8c8d;
+  margin-left: 0.3rem;
+}
+
+.ecom-bestsellers__product-pricing {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ecom-bestsellers__product-price {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.ecom-bestsellers__product-original-price {
+  font-size: 0.9rem;
+  color: #95a5a6;
+  text-decoration: line-through;
+}
+
+/* View All Button */
+.ecom-bestsellers__view-all {
+  text-align: center;
+  margin-top: 2rem;
+}
+
+.ecom-bestsellers__view-all-button {
+  background-color: transparent;
+  border: 2px solid #FDB515;
+  color: #FDB515;
+  padding: 0.8rem 2rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.ecom-bestsellers__view-all-button:hover {
+  background-color: #FDB515;
+  color: white;
+}
+
+/* Responsive Styles */
+@media (max-width: 1200px) {
+  .ecom-bestsellers__products-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 992px) {
+  .ecom-bestsellers__products-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .ecom-bestsellers__tabs {
+    gap: 0.3rem;
+  }
+  
+  .ecom-bestsellers__tab {
+    padding: 0.6rem 1.2rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* Glow effect for clicked product card */
+.ecom-bestsellers__product-card--glow {
+  animation: glow 0.5s ease-out;
+  box-shadow: 0 0 20px rgba(231, 76, 60, 0.8);
+}
+
+@keyframes glow {
+  0% {
+    box-shadow: 0 0 5px rgba(231, 76, 60, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(231, 76, 60, 0.8);
+  }
+  100% {
+    box-shadow: 0 0 5px rgba(231, 76, 60, 0.5);
+  }
+}
+
+/* View Product Button Styles */
+.ecom-bestsellers__view-product-button-container {
+  display:none;
+  margin-top: 15px;
+  width: 100%;
+  padding: 0 10px;
+}
+
+.ecom-bestsellers__view-product-button {
+  width: 100%;
+  padding: 10px 0;
+  background-color: #FDB515;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.ecom-bestsellers__view-product-button:hover {
+  background-color: #c0392b;
+}
+
+/* Ensure product card has proper spacing for the new button */
+.ecom-bestsellers__product-card {
+  padding-bottom: 15px;
+}
+@media (max-width: 768px) {
+  .ecom-bestsellers__container {
+    padding: 2rem 1rem;
+  }
+  
+  .ecom-bestsellers__title {
+    font-size: 1.8rem;
+  }
+  
+  .ecom-bestsellers__slider-container {
+    padding: 0 2.5rem;
+  }
+  
+  .ecom-bestsellers__products-grid {
+    grid-template-columns: 1fr;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+  
+  .ecom-bestsellers__nav-button {
+    width: 35px;
+    height: 35px;
+  }
+  
+  .ecom-bestsellers__nav-icon {
+    font-size: 1rem;
+  }
+    .ecom-bestsellers__view-product-button-container {
+    display: block;
+  }
+  
+  /* Adjust product card spacing for mobile */
+  .ecom-bestsellers__product-card {
+    padding-bottom: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ecom-bestsellers__title {
+    font-size: 1.5rem;
+  }
+  
+  .ecom-bestsellers__tabs {
+    justify-content: flex-start;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  
+  .ecom-bestsellers__tabs::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .ecom-bestsellers__tab {
+    flex-shrink: 0;
+    margin: 0 0.2rem;
+  }
+  
+  .ecom-bestsellers__slider-container {
+    padding: 0 2rem;
+  }
+  
+  .ecom-bestsellers__product-name {
+    font-size: 0.95rem;
+  }
+  
+  .ecom-bestsellers__product-price {
+    font-size: 1rem;
+  }
+}

@@ -1,0 +1,63 @@
+# -------------------------
+# Node modules (frontend & backend)
+# -------------------------
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+
+# -------------------------
+# Environment files
+# -------------------------
+.env
+frontend/.env
+backend/.env
+
+# -------------------------
+# Build / Dist files
+# -------------------------
+dist/
+build/
+frontend/build/
+backend/dist/
+
+# -------------------------
+# Logs
+# -------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# -------------------------
+# Uploads / Generated content
+# -------------------------
+uploads/
+backend/uploads/
+
+# -------------------------
+# OS and editor specific files
+# -------------------------
+.DS_Store
+Thumbs.db
+
+# -------------------------
+# IDE / Tooling settings
+# -------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# -------------------------
+# Temporary files
+# -------------------------
+*.tmp
+*.bak
+
+# -------------------------
+# Coverage / Testing
+# -------------------------
+coverage/
+*.lcov
+backend/backend.zip
