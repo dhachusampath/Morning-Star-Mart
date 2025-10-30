@@ -24,11 +24,9 @@ if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-// Configure multer storage with better file naming
+// Multer storage configuration
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadDir);
-  },
+  destination: (req, file, cb) => cb(null, uploadDir),
   filename: (req, file, cb) => {
     const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
     const ext = path.extname(file.originalname);
@@ -37,115 +35,54 @@ const storage = multer.diskStorage({
   },
 });
 
-// Enhanced file filter with comprehensive format support
+// File filter for images and videos
 const fileFilter = (req, file, cb) => {
   const allowedTypes = [
     // Images
-    "image/jpeg",
-    "image/jpg",
-    "image/png",
-    "image/gif",
-    "image/webp",
-    "image/avif",
-    "image/svg+xml",
-    "image/bmp",
-    "image/tiff",
-    "image/tif",
-    "image/ico",
-    "image/heic",
-    "image/heif",
-    
+    "image/jpeg","image/jpg","image/png","image/gif","image/webp","image/avif",
+    "image/svg+xml","image/bmp","image/tiff","image/tif","image/ico","image/heic","image/heif",
     // Videos
-    "video/mp4",
-    "video/webm",
-    "video/ogg",
-    "video/quicktime",
-    "video/x-msvideo",
-    "video/mpeg",
-    "video/3gpp",
-    "video/3gpp2",
-    "video/x-matroska",
-    "video/x-ms-wmv",
-    "video/avi",
-    "video/mov",
-    "video/flv",
-    "video/mkv",
-    "video/m4v",
-    "video/mpg",
-    "video/mpe",
-    "video/mpv",
-    "video/ts",
-    "video/mts"
+    "video/mp4","video/webm","video/ogg","video/quicktime","video/x-msvideo","video/mpeg",
+    "video/3gpp","video/3gpp2","video/x-matroska","video/x-ms-wmv","video/avi","video/mov",
+    "video/flv","video/mkv","video/m4v","video/mpg","video/mpe","video/mpv","video/ts","video/mts"
   ];
 
   if (allowedTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    console.log(`Rejected file type: ${file.mimetype}, Original name: ${file.originalname}`);
-    cb(new Error(`Invalid file type: ${file.mimetype}. Supported formats: JPEG, PNG, GIF, WEBP, AVIF, SVG, BMP, TIFF, HEIC, MP4, WEBM, MOV, AVI, MPEG, 3GP, MKV, WMV, FLV, M4V, etc.`), false);
+    cb(new Error(`Invalid file type: ${file.mimetype}`), false);
   }
 };
 
+// Multer upload instance
 const upload = multer({
-  storage: storage,
-  limits: { 
-    fileSize: 400 * 1024 * 1024, // 200MB limit per file
-    files: 100 // Total files across all fields
-  },
-  fileFilter: fileFilter,
+  storage,
+  limits: { fileSize: 400 * 1024 * 1024, files: 100 },
+  fileFilter,
 });
 
-// Enhanced error handling middleware for multer
+// Multer error handler middleware
 const handleMulterError = (err, req, res, next) => {
   if (err instanceof multer.MulterError) {
-    if (err.code === "LIMIT_FILE_SIZE") {
-      return res.status(400).json({ 
-        success: false,
-        error: "File too large",
-        message: "File size must be less than 200MB"
-      });
-    }
-    if (err.code === "LIMIT_FILE_COUNT") {
-      return res.status(400).json({ 
-        success: false,
-        error: "Too many files",
-        message: "Maximum 100 files allowed per request"
-      });
-    }
-    if (err.code === "LIMIT_UNEXPECTED_FILE") {
-      return res.status(400).json({ 
-        success: false,
-        error: "Unexpected field",
-        message: "Unexpected file field in request"
-      });
-    }
-    if (err.code === "LIMIT_PART_COUNT") {
-      return res.status(400).json({ 
-        success: false,
-        error: "Too many parts",
-        message: "Too many form parts in request"
-      });
+    switch (err.code) {
+      case "LIMIT_FILE_SIZE":
+        return res.status(400).json({ success: false, error: "File too large" });
+      case "LIMIT_FILE_COUNT":
+        return res.status(400).json({ success: false, error: "Too many files" });
+      case "LIMIT_UNEXPECTED_FILE":
+        return res.status(400).json({ success: false, error: "Unexpected field" });
+      case "LIMIT_PART_COUNT":
+        return res.status(400).json({ success: false, error: "Too many form parts" });
     }
   }
-  
-  if (err.message && err.message.includes('Invalid file type')) {
-    return res.status(400).json({
-      success: false,
-      error: "Unsupported file format",
-      message: err.message
-    });
+  if (err.message && err.message.includes("Invalid file type")) {
+    return res.status(400).json({ success: false, error: "Unsupported file format", message: err.message });
   }
-  
-  // For other multer errors
-  console.error('Multer error:', err);
-  return res.status(500).json({
-    success: false,
-    error: "File upload failed",
-    message: "An error occurred during file upload"
-  });
+  console.error("Multer error:", err);
+  res.status(500).json({ success: false, error: "File upload failed" });
 };
 
-// Generate dynamic review image fields (up to 20 reviews with 10 images each)
+// Generate dynamic review image fields (20 reviews x 10 images)
 const generateReviewImageFields = () => {
   const fields = [];
   for (let i = 0; i < 20; i++) {
@@ -154,8 +91,9 @@ const generateReviewImageFields = () => {
   return fields;
 };
 
-// Product routes with enhanced file handling
-// Update multer fields to include both certificate field patterns
+// Routes
+
+// Add product
 router.post(
   "/",
   upload.fields([
@@ -163,7 +101,7 @@ router.post(
     { name: "mediaGallery", maxCount: 50 },
     { name: "benefitImages", maxCount: 4 },
     { name: "clinicalImages", maxCount: 20 },
-    { name: "certificateImages", maxCount: 20 }, // Array approach
+    { name: "certificateImages", maxCount: 20 },
     { name: "reviewCustomerImages", maxCount: 20 },
     ...generateReviewImageFields(),
     { name: "consumptionIcons", maxCount: 10 },
@@ -173,13 +111,13 @@ router.post(
     { name: "madeForImages", maxCount: 10 },
     { name: "comparisonBrandLogos", maxCount: 10 },
     { name: "comparisonFeatureIcons", maxCount: 20 },
-    { name: "videos", maxCount: 30 }
+    { name: "videos", maxCount: 30 },
   ]),
   handleMulterError,
   addProduct
 );
 
-
+// Update product
 router.put(
   "/:id",
   upload.fields([
@@ -197,23 +135,23 @@ router.put(
     { name: "madeForImages", maxCount: 10 },
     { name: "comparisonBrandLogos", maxCount: 10 },
     { name: "comparisonFeatureIcons", maxCount: 20 },
-    { name: "videos", maxCount: 30 }
+    { name: "videos", maxCount: 30 },
   ]),
   handleMulterError,
   updateProduct
 );
 
-// New routes for enhanced functionality
-router.get("/category/:category", getProductsByCategory);
-router.get("/featured/products", getFeaturedProducts);
-router.get("/search/products", searchProducts);
-
-// Keep existing routes
+// Get products
 router.get("/", getProducts);
 router.get("/visible", getVisibleProducts);
 router.get("/:id", getProductById);
 router.delete("/:id", removeProduct);
 router.patch("/:id/hide", hideProduct);
 router.patch("/:id/unhide", unhideProduct);
+
+// Category, Featured, Search
+router.get("/category/:category", getProductsByCategory);
+router.get("/featured/products", getFeaturedProducts);
+router.get("/search/products", searchProducts);
 
 module.exports = router;
