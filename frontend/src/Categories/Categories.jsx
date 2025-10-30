@@ -13,7 +13,7 @@ import "./Categories.css";
 const Categories = () => {
   const [filters, setFilters] = useState({
     minPrice: 0,
-    maxPrice: 30000,
+    maxPrice: 60000,
     inStockOnly: false,
     category: "all",
   });
