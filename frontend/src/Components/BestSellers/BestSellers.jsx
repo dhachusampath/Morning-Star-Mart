@@ -244,14 +244,14 @@ const BestSellers = () => {
 
                 return (
                   <div
-                    key={product._id || product.id}
+                    key={ product.id}
                     className={`ecom-bestsellers__product-card ${
-                      clickedProduct === (product._id || product.id)
+                      clickedProduct === ( product.id)
                         ? "ecom-bestsellers__product-card--glow"
                         : ""
                     }`}
-                    onClick={() => handleProductClick(product._id || product.id)}
-                    onMouseEnter={() => setHoveredProduct(product._id || product.id)}
+                    onClick={() => handleProductClick( product.id)}
+                    onMouseEnter={() => setHoveredProduct( product.id)}
                     onMouseLeave={() => setHoveredProduct(null)}
                   >
                     <div className="ecom-bestsellers__product-image-container">
@@ -267,13 +267,13 @@ const BestSellers = () => {
                       )}
                       <div
                         className={`ecom-bestsellers__product-actions ${
-                          hoveredProduct === (product._id || product.id)
+                          hoveredProduct === ( product.id)
                             ? "ecom-bestsellers__product-actions--visible"
                             : ""
                         }`}
                       >
                         <Link
-                          to={`/product/${product._id || product.id}`}
+                          to={`/product/${product.id}`}
                           state={{ product }}
                         >
                           <button className="ecom-bestsellers__action-button ecom-bestsellers__action-button--cart">
