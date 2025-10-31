@@ -265,11 +265,9 @@ Object.keys(req.files || {}).forEach(key => {
 // Also handle the certificateImages array
 if (req.files?.certificateImages) {
   if (Array.isArray(req.files.certificateImages)) {
-    req.files.certificateImages.forEach((file, index) => {
-      certificateImagesFiles[index] = file;
-    });
+    certificateImagesFiles.push(...req.files.certificateImages);
   } else {
-    certificateImagesFiles[0] = req.files.certificateImages;
+    certificateImagesFiles.push(req.files.certificateImages);
   }
 }
 
@@ -277,14 +275,13 @@ const certificates = certificatesData.map((certificate, index) => {
   const imageFile = certificateImagesFiles[index];
   
   return {
-    image: imageFile ? imageFile.filename : "",
+    image: imageFile ? imageFile.filename : certificate.image || "",
     title: certificate.title || "",
     description: certificate.description || "",
     issuedBy: certificate.issuedBy || "",
-    // REMOVED date fields
-    mimetype: imageFile?.mimetype || "",
-    size: imageFile?.size || 0,
-    originalName: imageFile?.originalname || "",
+    mimetype: imageFile?.mimetype || certificate.mimetype || "",
+    size: imageFile?.size || certificate.size || 0,
+    originalName: imageFile?.originalname || certificate.originalName || "",
   };
 });
 
@@ -550,9 +547,12 @@ const certificates = certificatesData.map((certificate, index) => {
 };
 
 // Update product with complete structure
+// Update product with complete structure - CORRECTED VERSION
 const updateProduct = async (req, res) => {
   const { id } = req.params;
   console.log("=== UPDATE PRODUCT REQUEST START ===");
+  console.log("Request body keys:", Object.keys(req.body));
+  console.log("Request files keys:", req.files ? Object.keys(req.files) : "No files");
 
   try {
     const product = await ProductModel.findOne({ id: parseInt(id) });
@@ -687,16 +687,13 @@ const updateProduct = async (req, res) => {
       updateData.clinicalImages = newClinicalImages;
     }
 
-    // Handle certificates update
-    // Handle certificates update
-    // Handle certificates update
+    // CORRECTED: Handle certificates update
     if (req.body.certificates) {
       try {
         const certificatesData = safeArrayParse(req.body.certificates, []);
-
         console.log(`🔄 Processing ${certificatesData.length} certificates`);
 
-        // Get certificate images from files - FIXED APPROACH
+        // Get certificate images from files
         const certificateImagesFiles = [];
 
         // Handle certificateImages array
@@ -722,9 +719,7 @@ const updateProduct = async (req, res) => {
           }
         });
 
-        console.log(
-          `📸 Found ${certificateImagesFiles.length} certificate image files`
-        );
+        console.log(`📸 Found ${certificateImagesFiles.length} certificate image files`);
 
         const newCertificates = certificatesData.map((certificate, index) => {
           console.log(`📄 Certificate ${index}:`, {
@@ -746,38 +741,21 @@ const updateProduct = async (req, res) => {
             mimetype = imageFile.mimetype;
             size = imageFile.size;
             originalName = imageFile.originalname;
-            console.log(
-              `✅ Using NEW image for certificate ${index}:`,
-              certificateImage
-            );
-          } else if (
-            certificate.image &&
-            certificate.image !== "" &&
-            !certificate.image.startsWith("blob:")
-          ) {
+            console.log(`✅ Using NEW image for certificate ${index}:`, certificateImage);
+          } else if (certificate.image && !certificate.image.startsWith("blob:")) {
             // Keep existing image from form data (not a blob URL)
             certificateImage = certificate.image;
             mimetype = certificate.mimetype || "";
             size = certificate.size || 0;
             originalName = certificate.originalName || "";
-            console.log(
-              `🔁 Keeping EXISTING image for certificate ${index}:`,
-              certificateImage
-            );
-          } else if (
-            product.certificates &&
-            product.certificates[index] &&
-            product.certificates[index].image
-          ) {
+            console.log(`🔁 Keeping EXISTING image for certificate ${index}:`, certificateImage);
+          } else if (product.certificates && product.certificates[index] && product.certificates[index].image) {
             // Fallback to existing product data
             certificateImage = product.certificates[index].image;
             mimetype = product.certificates[index].mimetype || "";
             size = product.certificates[index].size || 0;
             originalName = product.certificates[index].originalName || "";
-            console.log(
-              `📦 Using PRODUCT image for certificate ${index}:`,
-              certificateImage
-            );
+            console.log(`📦 Using PRODUCT image for certificate ${index}:`, certificateImage);
           }
 
           return {
@@ -785,8 +763,6 @@ const updateProduct = async (req, res) => {
             title: certificate.title || "",
             description: certificate.description || "",
             issuedBy: certificate.issuedBy || "",
-            issueDate: certificate.issueDate || null,
-            validityDate: certificate.validityDate || null,
             mimetype: mimetype,
             size: size,
             originalName: originalName,
@@ -796,30 +772,20 @@ const updateProduct = async (req, res) => {
         // Delete old certificate images that are being replaced
         if (certificateImagesFiles.length > 0 && product.certificates) {
           for (let i = 0; i < certificateImagesFiles.length; i++) {
-            if (
-              certificateImagesFiles[i] &&
-              product.certificates[i] &&
-              product.certificates[i].image
-            ) {
-              console.log(
-                `🗑️ Deleting old certificate image for index ${i}:`,
-                product.certificates[i].image
-              );
+            if (certificateImagesFiles[i] && product.certificates[i] && product.certificates[i].image) {
+              console.log(`🗑️ Deleting old certificate image for index ${i}:`, product.certificates[i].image);
               await deleteOldFiles([product.certificates[i]]);
             }
           }
         }
 
         updateData.certificates = newCertificates;
-        console.log(
-          `✅ Final certificates data:`,
-          newCertificates.map((c, i) => ({
-            index: i,
-            title: c.title,
-            image: c.image,
-            hasImage: !!c.image,
-          }))
-        );
+        console.log(`✅ Final certificates data:`, newCertificates.map((c, i) => ({
+          index: i,
+          title: c.title,
+          image: c.image,
+          hasImage: !!c.image,
+        })));
       } catch (err) {
         console.error("❌ Error parsing certificates:", err);
         await cleanupUploadedFiles(req.files);
@@ -1036,18 +1002,15 @@ const updateProduct = async (req, res) => {
                 icon:
                   comparisonFeatureIcons[index]?.filename ||
                   feature.icon ||
-                  product.productContent.comparisionTable?.features?.[index]
-                    ?.icon ||
+                  product.productContent.comparisionTable?.features?.[index]?.icon ||
                   "",
                 mimetype:
                   comparisonFeatureIcons[index]?.mimetype ||
-                  product.productContent.comparisionTable?.features?.[index]
-                    ?.mimetype ||
+                  product.productContent.comparisionTable?.features?.[index]?.mimetype ||
                   "",
                 size:
                   comparisonFeatureIcons[index]?.size ||
-                  product.productContent.comparisionTable?.features?.[index]
-                    ?.size ||
+                  product.productContent.comparisionTable?.features?.[index]?.size ||
                   0,
               })
             ),
@@ -1082,6 +1045,8 @@ const updateProduct = async (req, res) => {
       updateData.videos = newVideos;
     }
 
+    console.log("Final update data:", JSON.stringify(updateData, null, 2));
+
     const updatedProduct = await ProductModel.findOneAndUpdate(
       { id: parseInt(id) },
       updateData,
@@ -1110,7 +1075,6 @@ const updateProduct = async (req, res) => {
     console.log("=== UPDATE PRODUCT REQUEST END ===");
   }
 };
-
 // Remove a product by ID
 const removeProduct = async (req, res) => {
   const { id } = req.params;
