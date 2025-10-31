@@ -1470,11 +1470,7 @@ const ProductPage = () => {
             </div>
             <div className="pp-certificate-content">
               <h3 className="pp-certificate-title">{certificate.title || "Certificate"}</h3>
-              {certificate.issuedBy && (
-                <p className="pp-certificate-issuer">
-                  Issued by: {certificate.issuedBy}
-                </p>
-              )}
+           
               <p className="pp-certificate-description">
                 {certificate.description || "Professional certification recognizing quality and standards."}
               </p>
