@@ -1432,7 +1432,7 @@ const ProductPage = () => {
 
       {/* Certificates Section */}
       {/* Certificates Section */}
-   {product.certificates && product.certificates.length > 0 && (
+{product.certificates && product.certificates.length > 0 && (
   <section className="pp-beauty-product-section">
     <div className="pp-beauty-container">
       <div className="pp-beauty-header-with-logo">
@@ -1447,32 +1447,38 @@ const ProductPage = () => {
         </div>
       </div>
 
-      <div className="pp-product-images-row">
+      {/* Certificates grid with image handling */}
+      <div className="pp-certificates-grid">
         {product.certificates.map((certificate, index) => (
-          <div key={index} className="pp-product-image-item">
-            <img
-              src={`https://api.morningstarmart.com/uploads/${certificate.image}`}
-              alt={certificate.title}
-              className="pp-product-image"
-            />
-          </div>
-        ))}
-      </div>
-
-      <div className="pp-benefits-grid">
-        {product.certificates.map((certificate, index) => (
-          <div key={index} className="pp-benefit-card">
-            <div className="pp-benefit-header">
-              <h3 className="pp-benefit-title">{certificate.title}</h3>
-              {certificate.issuedBy && (
-                <h4 className="pp-benefit-subtitle">
-                  Issued by: {certificate.issuedBy}
-                </h4>
-              )}
+          <div key={index} className="pp-certificate-card">
+            <div className="pp-certificate-image-container">
+              {certificate.image ? (
+                <img
+                  src={`https://api.morningstarmart.com/uploads/${certificate.image}`}
+                  alt={certificate.title || "Certificate"}
+                  className="pp-certificate-image"
+                  onError={(e) => {
+                    // Fallback if image fails to load
+                    e.target.style.display = 'none';
+                    e.target.nextSibling.style.display = 'flex';
+                  }}
+                />
+              ) : null}
+              <div className="pp-certificate-placeholder" style={{display: certificate.image ? 'none' : 'flex'}}>
+                <span className="pp-placeholder-text">Certificate Image</span>
+              </div>
             </div>
-            <p className="pp-benefit-description">
-              {certificate.description}
-            </p>
+            <div className="pp-certificate-content">
+              <h3 className="pp-certificate-title">{certificate.title || "Certificate"}</h3>
+              {certificate.issuedBy && (
+                <p className="pp-certificate-issuer">
+                  Issued by: {certificate.issuedBy}
+                </p>
+              )}
+              <p className="pp-certificate-description">
+                {certificate.description || "Professional certification recognizing quality and standards."}
+              </p>
+            </div>
           </div>
         ))}
       </div>
