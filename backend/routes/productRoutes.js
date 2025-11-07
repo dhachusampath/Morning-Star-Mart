@@ -82,15 +82,6 @@ const handleMulterError = (err, req, res, next) => {
   res.status(500).json({ success: false, error: "File upload failed" });
 };
 
-// Generate dynamic review image fields (20 reviews x 10 images)
-const generateReviewImageFields = () => {
-  const fields = [];
-  for (let i = 0; i < 20; i++) {
-    fields.push({ name: `reviewImages_${i}`, maxCount: 10 });
-  }
-  return fields;
-};
-
 // Routes
 
 // Add product
@@ -103,7 +94,6 @@ router.post(
     { name: "clinicalImages", maxCount: 20 },
     { name: "certificateImages", maxCount: 20 },
     { name: "reviewCustomerImages", maxCount: 20 },
-    ...generateReviewImageFields(),
     { name: "consumptionIcons", maxCount: 10 },
     { name: "whatsInsideImages", maxCount: 20 },
     { name: "qualityPromiseImages", maxCount: 20 },
@@ -127,7 +117,6 @@ router.put(
     { name: "clinicalImages", maxCount: 20 },
     { name: "certificateImages", maxCount: 20 },
     { name: "reviewCustomerImages", maxCount: 20 },
-    ...generateReviewImageFields(),
     { name: "consumptionIcons", maxCount: 10 },
     { name: "whatsInsideImages", maxCount: 20 },
     { name: "qualityPromiseImages", maxCount: 20 },

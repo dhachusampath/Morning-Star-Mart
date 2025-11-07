@@ -117,7 +117,6 @@ const productSchema = new mongoose.Schema({
     title: String,
     description: String,
     issuedBy: String,
-    // REMOVED: issueDate and validityDate
     mimetype: String,
     size: Number,
     originalName: String
@@ -226,16 +225,16 @@ const productSchema = new mongoose.Schema({
           text: String,
           status: {
             type: String,
-            enum: ['check', 'cross', 'neutral'],
-            default: 'check'
+            enum: ['positive', 'neutral', 'negative'],
+            default: 'positive'
           }
         },
         otherBrandValue: {
           text: String,
           status: {
             type: String,
-            enum: ['check', 'cross', 'neutral'],
-            default: 'cross'
+            enum: ['positive', 'neutral', 'negative'],
+            default: 'negative'
           }
         },
         mimetype: String,
