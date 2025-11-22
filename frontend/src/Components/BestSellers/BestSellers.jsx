@@ -8,8 +8,11 @@ import {
 } from "react-icons/fi";
 import "./BestSellers.css";
 import { Link, useLocation, useParams } from "react-router-dom";
+import { useUser } from "../../Context/UserContext";
 
 const BestSellers = () => {
+
+  const { API_BASE_URL } = useUser();
   const [activeTab, setActiveTab] = useState("all");
   const [hoveredProduct, setHoveredProduct] = useState(null);
   const [visibleCards, setVisibleCards] = useState(4);
@@ -28,7 +31,7 @@ const BestSellers = () => {
     const fetchProducts = async () => {
       try {
         setLoading(true);
-        const response = await fetch("https://api.morningstarmart.com/api/products/visible");
+        const response = await fetch(`${API_BASE_URL}/api/products`);
         
         if (!response.ok) {
           throw new Error(`Failed to fetch products: ${response.status}`);
@@ -256,7 +259,7 @@ const BestSellers = () => {
                   >
                     <div className="ecom-bestsellers__product-image-container">
                       <img
-                        src={`https://api.morningstarmart.com/uploads/${mainImage}`}
+                        src={`${API_BASE_URL}${product.mediaGallery[0]}`}
                         alt={product.hint || "Product image"}
                         className="ecom-bestsellers__product-image"
                       />

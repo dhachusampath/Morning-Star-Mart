@@ -54,8 +54,8 @@ const ContactPage = () => {
         <div className="contact-overlay">
           <div className="contact-container">
             <div className="contact-header">
-              <h1>CONTACT WITH AGENCY</h1>
-              <h2>Feel free to get in touch with morning star</h2>
+              <h1>CONTACT US</h1>
+              <h2>Feel free to get in touch with morning star Mart</h2>
             </div>
 
             <div className="contact-content">

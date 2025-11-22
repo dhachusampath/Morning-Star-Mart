@@ -1,23 +1,69 @@
-// Navbar.jsx
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   FiSearch,
-  FiShoppingCart,
   FiUser,
   FiHeart,
   FiMenu,
   FiX,
+  FiChevronDown,
+  FiLogOut,
+  FiSettings,
+  FiShoppingBag,
+  FiShoppingCart,
 } from "react-icons/fi";
-import { CartContext } from "../../Context/CartContext";
+import { useUser } from "../../Context/UserContext";
+import { useCart } from "../../Context/CartContext";
+import { toast } from "react-toastify";
 import morn from "../../assets/Mornigstarmart.png";
 import "./Navbar.css";
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const [wishlistItemsCount] = useState(2);
 
-  const { cartCount, toggleCart } = useContext(CartContext);
+  const dropdownRef = useRef(null);
+  const { user, logout } = useUser();
+  const { getCartItemsCount, toggleCart } = useCart();
+  const itemCount = getCartItemsCount();
+
+  // Toast functions with golden theme
+  const showSuccess = (message) =>
+    toast.success(message, {
+      style: {
+        background: "linear-gradient(135deg, #ffd34e 0%, #ffb347 100%)",
+        color: "#1a1a1a",
+        fontWeight: "600",
+      },
+    });
+
+  const showInfo = (message) =>
+    toast.info(message, {
+      style: {
+        background: "linear-gradient(135deg, #2196F3 0%, #1976D2 100%)",
+        color: "#fff",
+        fontWeight: "600",
+      },
+    });
+
+  const showWarning = (message) =>
+    toast.warning(message, {
+      style: {
+        background: "linear-gradient(135deg, #ff9800 0%, #f57c00 100%)",
+        color: "#fff",
+        fontWeight: "600",
+      },
+    });
+
+  const showError = (message) =>
+    toast.error(message, {
+      style: {
+        background: "linear-gradient(135deg, #ff4444 0%, #cc0000 100%)",
+        color: "#fff",
+        fontWeight: "600",
+      },
+    });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -25,12 +71,99 @@ const Navbar = () => {
       setIsScrolled(offset > 50);
     };
 
+    // Close dropdown when clicking outside
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsUserDropdownOpen(false);
+      }
+    };
+
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
   }, []);
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
+    if (!isMobileMenuOpen) {
+      showInfo("📱 Mobile menu opened");
+    }
+  };
+
+  const toggleUserDropdown = () => {
+    setIsUserDropdownOpen(!isUserDropdownOpen);
+    if (!isUserDropdownOpen && user) {
+      showInfo("👤 User menu opened");
+    }
+  };
+
+  const handleLogout = () => {
+    const userName = user?.fullName?.split(" ")[0] || "User";
+    showSuccess(
+      `👋 Goodbye, ${userName}! You have been logged out successfully.`
+    );
+
+    // Add a small delay to show the toast before redirecting
+    setTimeout(() => {
+      logout();
+      setIsUserDropdownOpen(false);
+      if (isMobileMenuOpen) {
+        setIsMobileMenuOpen(false);
+      }
+      window.location.href = "/";
+    }, 1500);
+  };
+
+  const handleProfileClick = () => {
+    showInfo("👤 Navigating to your profile...");
+    setIsUserDropdownOpen(false);
+    setTimeout(() => {
+      window.location.href = "/profile";
+    }, 1000);
+  };
+
+  const handleOrdersClick = () => {
+    showInfo("📦 Loading your orders...");
+    setIsUserDropdownOpen(false);
+    setTimeout(() => {
+      window.location.href = "/my-orders";
+    }, 1000);
+  };
+
+
+  const handleSettingsClick = () => {
+    showInfo("⚙️ Settings page coming soon!");
+  };
+
+  const handleNavigation = (pageName) => {
+    showInfo(`🔍 Navigating to ${pageName}...`);
+  };
+
+  const handleMobileLinkClick = (pageName) => {
+    showInfo(`📱 Navigating to ${pageName}...`);
+    toggleMobileMenu();
+  };
+
+  const handleCartClick = () => {
+    showInfo("🛒 Opening cart...");
+    toggleCart();
+    if (isMobileMenuOpen) {
+      setIsMobileMenuOpen(false);
+    }
+  };
+
+  // CartIcon Component integrated directly
+  const CartIcon = () => {
+    return (
+      <div className="cart-icon-container" onClick={handleCartClick}>
+        <FiShoppingCart className="cart-icon" />
+        {itemCount > 0 && <span className="cart-badge">{itemCount}</span>}
+      </div>
+    );
   };
 
   return (
@@ -50,7 +183,7 @@ const Navbar = () => {
         <div className="ecom-navbar__container">
           {/* Logo */}
           <div className="ecom-navbar__logo">
-            <a href="/">
+            <a href="/" onClick={() => handleNavigation("Home")}>
               <img src={morn} alt="Logo" className="ecom-navbar__logo-img" />
             </a>
           </div>
@@ -58,72 +191,131 @@ const Navbar = () => {
           {/* Navigation Links - Desktop */}
           <ul className="ecom-navbar__links">
             <li className="ecom-navbar__link-item">
-              <a href="/" className="ecom-navbar__link">
+              <a
+                href="/"
+                className="ecom-navbar__link"
+                onClick={() => handleNavigation("Home")}
+              >
                 Home
               </a>
             </li>
             <li className="ecom-navbar__link-item">
-              <a href="/about" className="ecom-navbar__link">
+              <a
+                href="/about"
+                className="ecom-navbar__link"
+                onClick={() => handleNavigation("About Us")}
+              >
                 About us
               </a>
             </li>
             <li className="ecom-navbar__link-item">
-              <a href="/categories" className="ecom-navbar__link">
+              <a
+                href="/categories"
+                className="ecom-navbar__link"
+                onClick={() => handleNavigation("Categories")}
+              >
                 Categories
               </a>
             </li>
             <li className="ecom-navbar__link-item">
-              <a href="/contact" className="ecom-navbar__link">
+              <a
+                href="/contact"
+                className="ecom-navbar__link"
+                onClick={() => handleNavigation("Contact")}
+              >
                 Contact
               </a>
             </li>
           </ul>
 
-          {/* Search Bar - Desktop */}
-          <div className="ecom-navbar__search ecom-navbar__search--desktop">
-            <div className="ecom-navbar__search-container">
-              <input
-                type="text"
-                placeholder="Search for products..."
-                className="ecom-navbar__search-input"
-              />
-              <button className="ecom-navbar__search-button">
-                <FiSearch className="ecom-navbar__search-icon" />
-              </button>
-            </div>
-          </div>
-
           {/* Icons - Desktop */}
           <div className="ecom-navbar__icons">
-            <div className="ecom-navbar__icon-container">
-              <a href="/account" className="ecom-navbar__icon-link">
-                <FiUser className="ecom-navbar__icon" />
-                <span className="ecom-navbar__icon-text">Account</span>
-              </a>
+            {/* User Account Dropdown */}
+            <div className="ecom-navbar__icon-container" ref={dropdownRef}>
+              {user ? (
+                <div className="ecom-navbar__user-dropdown">
+                  <button
+                    className="ecom-navbar__user-trigger"
+                    onClick={toggleUserDropdown}
+                  >
+                    <div className="ecom-navbar__user-avatar">
+                      <FiUser className="ecom-navbar__user-icon" />
+                    </div>
+                    <span className="ecom-navbar__user-name">
+                      {user.fullName.split(" ")[0]}
+                    </span>
+                    <FiChevronDown
+                      className={`ecom-navbar__dropdown-arrow ${
+                        isUserDropdownOpen
+                          ? "ecom-navbar__dropdown-arrow--open"
+                          : ""
+                      }`}
+                    />
+                  </button>
+
+                  {isUserDropdownOpen && (
+                    <div className="ecom-navbar__dropdown-menu">
+                      <div className="ecom-navbar__dropdown-header">
+                        <div className="ecom-navbar__dropdown-avatar">
+                          <FiUser className="ecom-navbar__dropdown-user-icon" />
+                        </div>
+                        <div className="ecom-navbar__dropdown-user-info">
+                          <div className="ecom-navbar__dropdown-user-name">
+                            {user.fullName}
+                          </div>
+                          <div className="ecom-navbar__dropdown-user-email">
+                            {user.email}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="ecom-navbar__dropdown-divider"></div>
+
+                      <button
+                        className="ecom-navbar__dropdown-item"
+                        onClick={handleProfileClick}
+                      >
+                        <FiUser className="ecom-navbar__dropdown-item-icon" />
+                        <span>My Profile</span>
+                      </button>
+
+                      <button
+                        className="ecom-navbar__dropdown-item"
+                        onClick={handleOrdersClick}
+                      >
+                        <FiShoppingBag className="ecom-navbar__dropdown-item-icon" />
+                        <span>My Orders</span>
+                      </button>
+                      <div className="ecom-navbar__dropdown-divider"></div>
+
+                      <button
+                        className="ecom-navbar__dropdown-item ecom-navbar__dropdown-item--logout"
+                        onClick={handleLogout}
+                      >
+                        <FiLogOut className="ecom-navbar__dropdown-item-icon" />
+                        <span>Logout</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <a
+                  href="/account"
+                  className="ecom-navbar__icon-link"
+                  onClick={() => handleNavigation("Account")}
+                >
+                  <FiUser className="ecom-navbar__icon" />
+                  <span className="ecom-navbar__icon-text">Account</span>
+                </a>
+              )}
             </div>
+
+          
+            {/* Cart - Integrated CartIcon Component */}
             <div className="ecom-navbar__icon-container">
-              <a href="/wishlist" className="ecom-navbar__icon-link">
-                <FiHeart className="ecom-navbar__icon" />
-                <span className="ecom-navbar__icon-text">Wishlist</span>
-                {wishlistItemsCount > 0 && (
-                  <span className="ecom-navbar__badge">
-                    {wishlistItemsCount}
-                  </span>
-                )}
-              </a>
-            </div>
-            <div className="ecom-navbar__icon-container">
-              <button
-                className="ecom-navbar__icon-link"
-                onClick={toggleCart}
-                aria-label="Cart"
-              >
-                <FiShoppingCart className="ecom-navbar__icon" />
-                <span className="ecom-navbar__icon-text">Cart</span>
-                {cartCount > 0 && (
-                  <span className="ecom-navbar__badge">{cartCount}</span>
-                )}
-              </button>
+              <div className="ecom-navbar__cart-icon-wrapper">
+                <CartIcon />
+              </div>
             </div>
           </div>
 
@@ -164,7 +356,7 @@ const Navbar = () => {
                 <a
                   href="/"
                   className="ecom-navbar__mobile-link"
-                  onClick={toggleMobileMenu}
+                  onClick={() => handleMobileLinkClick("Home")}
                 >
                   Home
                 </a>
@@ -173,7 +365,7 @@ const Navbar = () => {
                 <a
                   href="/about"
                   className="ecom-navbar__mobile-link"
-                  onClick={toggleMobileMenu}
+                  onClick={() => handleMobileLinkClick("About Us")}
                 >
                   About us
                 </a>
@@ -182,7 +374,7 @@ const Navbar = () => {
                 <a
                   href="/categories"
                   className="ecom-navbar__mobile-link"
-                  onClick={toggleMobileMenu}
+                  onClick={() => handleMobileLinkClick("Categories")}
                 >
                   Categories
                 </a>
@@ -191,7 +383,7 @@ const Navbar = () => {
                 <a
                   href="/contact"
                   className="ecom-navbar__mobile-link"
-                  onClick={toggleMobileMenu}
+                  onClick={() => handleMobileLinkClick("Contact")}
                 >
                   Contact
                 </a>
@@ -200,45 +392,72 @@ const Navbar = () => {
 
             {/* Account Links - Mobile */}
             <div className="ecom-navbar__mobile-account">
-              <a
-                href="/account"
-                className="ecom-navbar__mobile-account-link"
-                onClick={toggleMobileMenu}
-              >
-                <FiUser className="ecom-navbar__mobile-account-icon" />
-                My Account
-              </a>
-              <a
-                href="/wishlist"
-                className="ecom-navbar__mobile-account-link"
-                onClick={toggleMobileMenu}
-              >
-                <FiHeart className="ecom-navbar__mobile-account-icon" />
-                Wishlist
-                {wishlistItemsCount > 0 && (
-                  <span className="ecom-navbar__mobile-badge">
-                    {wishlistItemsCount}
-                  </span>
-                )}
-              </a>
+              {user ? (
+                <>
+                  <div className="ecom-navbar__mobile-user-info">
+                    <div className="ecom-navbar__mobile-user-name">
+                      Welcome, {user.fullName}
+                    </div>
+                    <div className="ecom-navbar__mobile-user-email">
+                      {user.email}
+                    </div>
+                  </div>
+
+                  <a
+                    href="/profile"
+                    className="ecom-navbar__mobile-account-link"
+                    onClick={() => handleMobileLinkClick("Profile")}
+                  >
+                    <FiUser className="ecom-navbar__mobile-account-icon" />
+                    My Profile
+                  </a>
+
+                  <a
+                    href="/orders"
+                    className="ecom-navbar__mobile-account-link"
+                    onClick={() => handleMobileLinkClick("Orders")}
+                  >
+                    <FiShoppingBag className="ecom-navbar__mobile-account-icon" />
+                    My Orders
+                  </a>
+
+                  <button
+                    className="ecom-navbar__mobile-account-link"
+                    onClick={handleLogout}
+                  >
+                    <FiLogOut className="ecom-navbar__mobile-account-icon" />
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <a
+                  href="/account"
+                  className="ecom-navbar__mobile-account-link"
+                  onClick={() => handleMobileLinkClick("Account")}
+                >
+                  <FiUser className="ecom-navbar__mobile-account-icon" />
+                  My Account
+                </a>
+              )}
+
+             
+
               <button
                 className="ecom-navbar__mobile-account-link"
-                onClick={() => {
-                  toggleCart();
-                  toggleMobileMenu();
-                }}
+                onClick={handleCartClick}
               >
-                <FiShoppingCart className="ecom-navbar__mobile-account-icon" />
-                My Cart
-                {cartCount > 0 && (
-                  <span className="ecom-navbar__mobile-badge">{cartCount}</span>
-                )}
+                <div className="ecom-navbar__mobile-cart-content">
+                  <span>My Cart</span>
+                  <div className="ecom-navbar__mobile-cart-icon">
+                    <CartIcon />
+                  </div>
+                </div>
               </button>
             </div>
           </div>
         )}
       </nav>
-      {/* Spacer to prevent content from being hidden under fixed navbar */}
+
       <div
         className={`ecom-navbar__spacer ${
           isScrolled ? "ecom-navbar__spacer--scrolled" : ""

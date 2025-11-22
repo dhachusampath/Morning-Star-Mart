@@ -14,17 +14,21 @@ import {
   FiUser,
   FiAward,
   FiCheck,
+  FiShoppingBag,
 } from "react-icons/fi";
 import "./ProductPage.css";
-import { CartContext } from "../../Context/CartContext";
+
+import { useCart } from "../../Context/CartContext";
 
 const ProductPage = () => {
+
+  const { API_BASE_URL  } = useUser();
   const { id } = useParams();
   const location = useLocation();
-  const { addToCart } = useContext(CartContext);
+
   const [product, setProduct] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [quantity, setQuantity] = useState(1);
+
   const [showSuccess, setShowSuccess] = useState(false);
   const [wishlistAdded, setWishlistAdded] = useState(false);
   const [showEnquiryForm, setShowEnquiryForm] = useState(false);
@@ -57,6 +61,12 @@ const ProductPage = () => {
   const [selectedVideoIndex, setSelectedVideoIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { items, addToCart, updateQuantityBackend } = useCart();
+  const { getCartItemsCount, toggleCart } = useCart();
+
+  // ✅ NOW items exists — safe to compute quantity
+  const cartItem = items.find((item) => item.id === product?._id);
+  const quantity = cartItem ? cartItem.quantity : 1;
 
   const videoRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -69,13 +79,28 @@ const ProductPage = () => {
   const [thumbnailStartIndex, setThumbnailStartIndex] = useState(0);
   const [certificatesStartIndex, setCertificatesStartIndex] = useState(0);
 
+
+  // Responsive items per view (1 for mobile, 4 for desktop)
+  const [itemsPerView, setItemsPerView] = useState(
+    window.innerWidth < 768 ? 1 : 4
+  );
+
+  useEffect(() => {
+    const handleResize = () => {
+      setItemsPerView(window.innerWidth < 768 ? 1 : 4);
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   // Fetch product data from backend
   useEffect(() => {
     const fetchProduct = async () => {
       try {
         setLoading(true);
         const response = await fetch(
-          `https://api.morningstarmart.com/api/products/${id}`
+          `${API_BASE_URL}/api/products/${id}`
         );
 
         if (!response.ok) {
@@ -126,48 +151,37 @@ const ProductPage = () => {
   const getMediaItems = () => {
     if (!product) return [];
 
-    const mediaItems = [];
+    const mediaGallery = [];
 
-    // Add main images
-    if (product.mainImages && product.mainImages.length > 0) {
-      product.mainImages.forEach((img) => {
-        mediaItems.push({
-          type: img.type || "image",
-          src: img.url,
-          caption: img.caption,
-          isFeatured: img.isFeatured,
-        });
-      });
-    }
-
-    // Add media gallery items
+    // Add images (support both full objects + raw strings)
     if (product.mediaGallery && product.mediaGallery.length > 0) {
-      product.mediaGallery.forEach((media) => {
-        mediaItems.push({
-          type: media.type || "image",
-          src: media.url,
-          caption: media.caption,
-          thumbnail: media.thumbnail,
+      product.mediaGallery.forEach((img) => {
+        const src = typeof img === "string" ? img : img.url;
+        mediaGallery.push({
+          type: "image",
+          src,
         });
       });
     }
 
-    // Add videos
+    // Add videos correctly (no duplicates)
     if (product.videos && product.videos.length > 0) {
       product.videos.forEach((video) => {
-        mediaItems.push({
+        const src = typeof video === "string" ? video : video.url;
+        mediaGallery.push({
           type: "video",
-          src: video.url,
-          caption: video.caption,
-          thumbnail: video.thumbnail,
+          src,
         });
       });
     }
 
-    return mediaItems;
+    return mediaGallery;
   };
 
-  const mediaItems = getMediaItems();
+  const mediaGallery = getMediaItems();
+
+  // Calculate maximum thumbnail start index
+  const maxThumbnailStartIndex = Math.max(0, mediaGallery.length - 5);
 
   useEffect(() => {
     if (product) {
@@ -202,38 +216,74 @@ const ProductPage = () => {
   };
 
   const nextMedia = () => {
-    if (!mediaItems.length) return;
+    if (!mediaGallery.length) return;
     setIsVideoPlaying(false);
-    setCurrentIndex((prev) => (prev === mediaItems.length - 1 ? 0 : prev + 1));
+    setCurrentIndex((prev) =>
+      prev === mediaGallery.length - 1 ? 0 : prev + 1
+    );
   };
 
   const prevMedia = () => {
-    if (!mediaItems.length) return;
+    if (!mediaGallery.length) return;
     setIsVideoPlaying(false);
-    setCurrentIndex((prev) => (prev === 0 ? mediaItems.length - 1 : prev - 1));
+    setCurrentIndex((prev) =>
+      prev === 0 ? mediaGallery.length - 1 : prev - 1
+    );
   };
+// ⭐ DRAG & DROP UPLOAD HANDLER
+const handleDropUpload = (e) => {
+  e.preventDefault();
+
+  const droppedFiles = Array.from(e.dataTransfer.files);
+
+  const validImages = droppedFiles.filter((file) =>
+    file.type.startsWith("image/")
+  );
+
+  if (validImages.length === 0) return;
+
+  // Convert to Base64 (same as handleImageUpload)
+  validImages.forEach((file) => {
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setReviewForm((prev) => ({
+        ...prev,
+        images: [...prev.images, event.target.result],
+      }));
+    };
+    reader.readAsDataURL(file);
+  });
+};
 
   const goToMedia = (index) => {
     setIsVideoPlaying(false);
     setCurrentIndex(index);
   };
 
-  // Thumbnail slider functions
+  // FIXED: Thumbnail slider functions with proper boundary checks
   const nextThumbnails = () => {
-    if (thumbnailStartIndex + 4 < mediaItems.length) {
-      setThumbnailStartIndex(thumbnailStartIndex + 1);
+    if (thumbnailStartIndex < maxThumbnailStartIndex) {
+      setThumbnailStartIndex((prev) => prev + 1);
     }
   };
 
   const prevThumbnails = () => {
     if (thumbnailStartIndex > 0) {
-      setThumbnailStartIndex(thumbnailStartIndex - 1);
+      setThumbnailStartIndex((prev) => prev - 1);
     }
   };
 
   const getVisibleThumbnails = () => {
-    return mediaItems.slice(thumbnailStartIndex, thumbnailStartIndex + 4);
+    // Show all thumbnails if there are 5 or less
+    if (mediaGallery.length <= 5) {
+      return mediaGallery;
+    }
+    // Show sliding window of 5 thumbnails if more than 5
+    return mediaGallery.slice(thumbnailStartIndex, thumbnailStartIndex + 5);
   };
+
+  // Check if thumbnail navigation should be visible
+  const shouldShowThumbnailNav = mediaGallery.length > 5;
 
   // Video modal functions
   const openVideoModal = (index) => {
@@ -274,7 +324,12 @@ const ProductPage = () => {
   // Image upload functions
   const handleImageUpload = (e) => {
     const files = Array.from(e.target.files);
-    const newImages = files.map((file) => URL.createObjectURL(file));
+
+    const newImages = files.map((file) => ({
+      preview: URL.createObjectURL(file),
+      file: file,
+    }));
+
     setReviewForm((prev) => ({
       ...prev,
       images: [...prev.images, ...newImages],
@@ -289,7 +344,7 @@ const ProductPage = () => {
   };
 
   // Slider navigation functions
-  const nextSlider = (setter, startIndex, items, itemsPerView = 3) => {
+  const nextSlider = (setter, startIndex, items, itemsPerView = 4) => {
     if (startIndex + itemsPerView < items.length) {
       setter(startIndex + 1);
     }
@@ -313,18 +368,31 @@ const ProductPage = () => {
     window.open(whatsappUrl, "_blank");
   };
 
+  // inside ProductPage component (replace your current handleAddToCart)
   const handleAddToCart = () => {
     if (!product) return;
 
-    addToCart({
-      id: product.id,
+    // FIX IMAGE URL
+    const imageUrl = product.mediaGallery?.[0]?.startsWith("http")
+      ? product.mediaGallery[0]
+      : `${API_BASE_URL}${product.mediaGallery?.[0]}`;
+
+    // Create the product object to send to CartContext
+    const cartItem = {
+      id: product._id,
       name: product.title,
       price: product.currentPrice,
-      image: product.mainImages?.[0]?.url || "",
-      quantity: quantity,
-    });
-    setShowSuccess(true);
-    setTimeout(() => setShowSuccess(false), 3000);
+      image: imageUrl,
+      quantity: quantity, // UI quantity
+    };
+
+    console.log("➡️ Sending to CartContext:", cartItem);
+
+    // ⭐ send ONLY to CartContext
+    addToCart(cartItem);
+
+    // Open the cart sidebar
+    toggleCart();
   };
 
   const toggleWishlist = () => setWishlistAdded((prev) => !prev);
@@ -345,12 +413,14 @@ const ProductPage = () => {
     }));
   };
 
-  const handleRatingChange = (rating) => {
-    setReviewForm((prev) => ({
-      ...prev,
-      rating: rating,
-    }));
-  };
+const handleRatingChange = (rating) => {
+  console.log("Selected rating:", rating); // debug
+  setReviewForm((prev) => ({
+    ...prev,
+    rating: rating,
+  }));
+};
+
 
   const handleSubmitEnquiry = async (e) => {
     e.preventDefault();
@@ -358,7 +428,7 @@ const ProductPage = () => {
 
     try {
       const response = await fetch(
-        "https://martbackend-awrx.onrender.com/api/send-email",
+        `${API_BASE_URL}/api/send-email`,
         {
           method: "POST",
           headers: {
@@ -390,70 +460,54 @@ const ProductPage = () => {
     }
   };
 
-  const handleSubmitReview = async (e) => {
-    e.preventDefault();
-    setReviewStatus({ loading: true });
+const handleSubmitReview = async (e) => {
+  e.preventDefault();
+  setReviewStatus({ loading: true });
 
-    try {
-      const newReview = {
-        customerName: reviewForm.name,
-        rating: reviewForm.rating,
-        reviewText: reviewForm.comment,
-        reviewTitle: reviewForm.title,
-        verifiedPurchase: false,
-        images: reviewForm.images.map((img) => ({ url: img })),
-      };
+  const token = localStorage.getItem("token");
 
-      // Update product with new review
-      const response = await fetch(`https://api.morningstarmart.com/api/products/${id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...product,
-          customerReviews: [...reviews, newReview],
-        }),
-      });
+  const form = new FormData();
+  form.append("rating", reviewForm.rating);
+  form.append("reviewTitle", reviewForm.title);
+  form.append("reviewText", reviewForm.comment);
 
-      if (response.ok) {
-        const updatedProduct = await response.json();
-        setProduct(updatedProduct);
-        setReviews(updatedProduct.customerReviews);
+  reviewForm.images.forEach((img) => {
+    form.append("images", img.file);
+  });
 
-        const total = updatedProduct.customerReviews.reduce(
-          (sum, review) => sum + review.rating,
-          0
-        );
-        setAverageRating(total / updatedProduct.customerReviews.length);
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/reviews/${product._id}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: form,
+    });
 
-        setReviewStatus({
-          success: true,
-          message: "Review submitted successfully!",
-        });
+    const data = await res.json();
 
-        setTimeout(() => {
-          setShowReviewForm(false);
-          setReviewStatus(null);
-          setReviewForm({
-            name: "",
-            email: "",
-            rating: 0,
-            title: "",
-            comment: "",
-            images: [],
-          });
-        }, 2000);
-      } else {
-        throw new Error("Failed to update review");
-      }
-    } catch (error) {
-      setReviewStatus({
-        success: false,
-        message: "Failed to submit review. Please try again.",
-      });
+    if (!data.success) {
+      setReviewStatus({ success: false, message: data.message });
+      return;
     }
-  };
+
+    // ⭐ ADD REVIEW TO LOCAL STATE
+    setReviews((prev) => [...prev, data.review]);
+
+    // ⭐ ALSO UPDATE product.customerReviews
+    setProduct((prev) => ({
+      ...prev,
+      customerReviews: [...(prev.customerReviews || []), data.review]
+    }));
+
+    setReviewStatus({ success: true, message: "Review added!" });
+    setShowReviewForm(false);
+
+  } catch (error) {
+    setReviewStatus({ success: false, message: "Upload failed" });
+  }
+};
+
 
   const nextReviews = () => {
     if (reviewStartIndex + 4 < reviews.length) {
@@ -483,7 +537,12 @@ const ProductPage = () => {
     }));
   };
 
-  const additionalReels = getProductVideos();
+  const additionalReels = (product?.videos || []).map((videoFile, index) => ({
+    videoUrl: videoFile, // "/video1.mp4"
+    title: product?.title || "Product Video",
+    thumbnail: product?.bannerImages?.[0] || "", // fallback image
+    id: index,
+  }));
 
   // FAQ data
   const faqs = [
@@ -566,117 +625,80 @@ const ProductPage = () => {
       100
   );
 
+  const changeQuantity = async (newQty) => {
+    if (newQty < 1) newQty = 1; // prevent 0 quantity
+
+    updateQuantity(product._id, newQty); // update frontend cart
+
+    const token = localStorage.getItem("token");
+
+    await fetch(`{API_BASE_URL}/api/cart/quantity`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        productId: product._id,
+        quantity: newQty,
+      }),
+    });
+  };
+
   return (
     <div className="pp-product-page">
       <div className="pp-product-container">
         <div className="pp-image-gallery">
+          {/* MAIN IMAGE */}
           <div className="pp-main-media-container">
-            {mediaItems.length > 0 && (
-              <>
-                {/* ✅ Only show images — no videos */}
-                {mediaItems[currentIndex].type === "image" && (
-                  <img
-                    src={`https://api.morningstarmart.com/uploads/${mediaItems[currentIndex].src}`}
-                    alt={product.title}
-                    className="pp-main-media"
-                  />
-                )}
-
-                {/* ✅ Navigation buttons if more than 1 image */}
-                {mediaItems.filter((item) => item.type === "image").length >
-                  1 && (
-                  <>
-                    <button
-                      className="pp-nav-button pp-prev-button"
-                      onClick={() => {
-                        const images = mediaItems.filter(
-                          (m) => m.type === "image"
-                        );
-                        const currentImageIndex = images.findIndex(
-                          (img) => img.src === mediaItems[currentIndex].src
-                        );
-
-                        if (currentImageIndex > 0) {
-                          const newIndex = mediaItems.findIndex(
-                            (m) => m.src === images[currentImageIndex - 1].src
-                          );
-                          setCurrentIndex(newIndex);
-                        }
-                      }}
-                      disabled={
-                        mediaItems
-                          .filter((item) => item.type === "image")
-                          .findIndex(
-                            (img) => img.src === mediaItems[currentIndex].src
-                          ) === 0
-                      } // ✅ stop at first image
-                    >
-                      <FiChevronLeft size={24} />
-                    </button>
-
-                    <button
-                      className="pp-nav-button pp-next-button"
-                      onClick={() => {
-                        const images = mediaItems.filter(
-                          (m) => m.type === "image"
-                        );
-                        const currentImageIndex = images.findIndex(
-                          (img) => img.src === mediaItems[currentIndex].src
-                        );
-
-                        if (currentImageIndex < images.length - 1) {
-                          const newIndex = mediaItems.findIndex(
-                            (m) => m.src === images[currentImageIndex + 1].src
-                          );
-                          setCurrentIndex(newIndex);
-                        }
-                      }}
-                      disabled={
-                        mediaItems
-                          .filter((item) => item.type === "image")
-                          .findIndex(
-                            (img) => img.src === mediaItems[currentIndex].src
-                          ) ===
-                        mediaItems.filter((item) => item.type === "image")
-                          .length -
-                          1
-                      } // ✅ stop at last image
-                    >
-                      <FiChevronRight size={24} />
-                    </button>
-                  </>
-                )}
-              </>
+            {mediaGallery.length > 0 && (
+              <img
+                src={`${API_BASE_URL}${mediaGallery[currentIndex].src}`}
+                alt={product.title}
+                className="pp-main-media"
+              />
             )}
           </div>
 
-          {/* ✅ Thumbnail section (only images, reflects main when clicked) */}
-          {mediaItems.filter((item) => item.type === "image").length > 1 && (
+          {/* FIXED: Thumbnail Slider with proper navigation logic */}
+          {mediaGallery.length > 1 && (
             <div className="pp-thumbnail-slider-container">
-              <button
-                className="pp-thumbnail-nav pp-thumbnail-prev"
-                onClick={prevThumbnails}
-                disabled={thumbnailStartIndex === 0}
-              >
-                <FiChevronLeft size={20} />
-              </button>
+              {/* PREV BUTTON */}
+              {mediaGallery.filter((i) => !i.src.toLowerCase().endsWith(".mp4"))
+                .length > 5 && (
+                <button
+                  className="pp-thumbnail-nav pp-thumbnail-prev"
+                  onClick={() =>
+                    setThumbnailStartIndex((prev) => Math.max(prev - 1, 0))
+                  }
+                  disabled={thumbnailStartIndex === 0}
+                >
+                  <FiChevronLeft size={20} />
+                </button>
+              )}
 
+              {/* THUMBNAILS LIST */}
               <div className="pp-thumbnail-track">
                 <div className="pp-thumbnail-content">
-                  {getVisibleThumbnails()
-                    .filter((item) => item.type === "image") // ✅ Only include images
+                  {mediaGallery
+                    // 🔥 FIX 1: remove videos
+                    .filter((item) => !item.src.toLowerCase().endsWith(".mp4"))
+                    // 🔥 FIX 2: correct slicing
+                    .slice(thumbnailStartIndex, thumbnailStartIndex + 5)
                     .map((item, index) => {
                       const actualIndex = thumbnailStartIndex + index;
+
                       return (
                         <div
                           key={actualIndex}
                           className={`pp-thumbnail ${
                             currentIndex === actualIndex ? "active" : ""
                           }`}
-                          onClick={() => goToMedia(actualIndex)} // ✅ Click reflects in main
+                          // 🔥 FIX 3: only switch to actual image index
+                          onClick={() => goToMedia(actualIndex)}
                         >
                           <img
-                            src={`https://api.morningstarmart.com/uploads/${item.src}`}
+                            src={`${API_BASE_URL}${item.src}`}
                             alt={`Thumbnail ${actualIndex + 1}`}
                           />
                         </div>
@@ -685,16 +707,32 @@ const ProductPage = () => {
                 </div>
               </div>
 
-              <button
-                className="pp-thumbnail-nav pp-thumbnail-next"
-                onClick={nextThumbnails}
-                disabled={
-                  thumbnailStartIndex + 4 >=
-                  mediaItems.filter((item) => item.type === "image").length
-                }
-              >
-                <FiChevronRight size={20} />
-              </button>
+              {/* NEXT BUTTON */}
+              {mediaGallery.filter((i) => !i.src.toLowerCase().endsWith(".mp4"))
+                .length > 5 && (
+                <button
+                  className="pp-thumbnail-nav pp-thumbnail-next"
+                  onClick={() =>
+                    setThumbnailStartIndex((prev) =>
+                      Math.min(
+                        prev + 1,
+                        mediaGallery.filter(
+                          (i) => !i.src.toLowerCase().endsWith(".mp4")
+                        ).length - 5
+                      )
+                    )
+                  }
+                  disabled={
+                    thumbnailStartIndex >=
+                    mediaGallery.filter(
+                      (i) => !i.src.toLowerCase().endsWith(".mp4")
+                    ).length -
+                      5
+                  }
+                >
+                  <FiChevronRight size={20} />
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -702,8 +740,6 @@ const ProductPage = () => {
         {/* ✅ Product Information Section (unchanged) */}
         <div className="pp-product-info">
           <h1 className="pp-product-title">{product.title}</h1>
-          <p className="pp-product-hint">{product.hint}</p>
-
           <div className="pp-rating-section">
             <div className="pp-average-rating">
               {renderStars(Math.round(averageRating))}
@@ -732,6 +768,8 @@ const ProductPage = () => {
             )}
           </div>
 
+          {/* ADD TO CART / QUANTITY CONTROL */}
+
           <p className="pp-tax-info">Tax Included</p>
 
           <p className="pp-product-description">{product.description}</p>
@@ -744,7 +782,7 @@ const ProductPage = () => {
                   <div key={index} className="pp-benefit-item">
                     {(benefit.image || benefit.icon) && (
                       <img
-                        src={`https://api.morningstarmart.com/uploads/${
+                        src={`${API_BASE_URL}${
                           benefit.image || benefit.icon
                         }`}
                         alt={benefit.title}
@@ -761,28 +799,37 @@ const ProductPage = () => {
             </div>
           )}
 
+          {/* UPDATED ADD TO CART / QUANTITY CONTROL USING SAME CLASSES */}
           <div className="pp-quantity-selector">
-            <span className="pp-quantity-label">Quantity:</span>
-            <div className="pp-quantity-controls">
-              <button
-                className="pp-quantity-btn"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              >
-                -
+            {items.some((item) => item.id === product._id) ? (
+              <div className="pp-quantity-controls">
+                <button
+                  className="pp-quantity-btn"
+                  onClick={() => {
+                    const newQty = quantity - 1 < 1 ? 1 : quantity - 1;
+                    updateQuantityBackend(product._id, newQty);
+                  }}
+                >
+                  <FiMinus size={16} />
+                </button>
+
+                <span className="pp-quantity-value">{quantity}</span>
+
+                <button
+                  className="pp-quantity-btn"
+                  onClick={() => {
+                    const newQty = quantity + 1;
+                    updateQuantityBackend(product._id, newQty);
+                  }}
+                >
+                  <FiPlus size={16} />
+                </button>
+              </div>
+            ) : (
+              <button className="pp-buy-now-btn" onClick={handleAddToCart}>
+                <FiShoppingBag size={18} /> Add to Cart
               </button>
-              <span className="pp-quantity-value">{quantity}</span>
-              <button
-                className="pp-quantity-btn"
-                onClick={() => setQuantity((q) => q + 1)}
-              >
-                +
-              </button>
-            </div>
-            <div className="pp-action-buttons">
-              <button className="pp-buy-now-btn" onClick={handleBuyNow}>
-                Buy Now
-              </button>
-            </div>
+            )}
           </div>
 
           {showSuccess && (
@@ -800,7 +847,7 @@ const ProductPage = () => {
             {product.clinicalImages.map((img, index) => (
               <img
                 key={index}
-                src={`https://api.morningstarmart.com/uploads/${img.url}`}
+                src={`${API_BASE_URL}${img.url}`}
                 alt={img.caption || `Clinical evidence ${index + 1}`}
                 className="pp-clinical-image"
               />
@@ -826,7 +873,7 @@ const ProductPage = () => {
                 <div key={index} className="pp-product-image-item">
                   <div className="pp-content-image-container">
                     <img
-                      src={`https://api.morningstarmart.com/uploads/${image.filename}`}
+                      src={`${API_BASE_URL}${image.filename}`}
                       alt={image.alt || `Product image ${index + 1}`}
                       className="pp-product-image"
                     />
@@ -856,7 +903,7 @@ const ProductPage = () => {
                   {ingredient.image && (
                     <div className="pp-content-image-container">
                       <img
-                        src={`https://api.morningstarmart.com/uploads/${ingredient.image}`}
+                        src={`${API_BASE_URL}${ingredient.image}`}
                         alt={ingredient.name}
                         className="pp-product-image"
                       />
@@ -969,11 +1016,12 @@ const ProductPage = () => {
             <div className="pp-section-header">
               <h2 className="pp-section-title">What's Inside Matters</h2>
             </div>
+
             <div className="pp-slider-container">
               <button
                 className="pp-slider-nav pp-slider-prev"
                 onClick={() =>
-                  prevSlider(setWhatsInsideStartIndex, whatsInsideStartIndex)
+                  setWhatsInsideStartIndex(whatsInsideStartIndex - 1)
                 }
                 disabled={whatsInsideStartIndex === 0}
               >
@@ -983,22 +1031,19 @@ const ProductPage = () => {
               <div className="pp-slider-wrapper">
                 <div className="pp-slider-track">
                   <div className="pp-slider-content">
-                    {(() => {
-                      const itemsPerView = window.innerWidth < 768 ? 1 : 3;
-                      const items = product.productContent.whatsInside;
-                      const visibleItems = items.slice(
+                    {product.productContent.whatsInside
+                      .slice(
                         whatsInsideStartIndex,
                         whatsInsideStartIndex + itemsPerView
-                      );
-
-                      return visibleItems.map((item, index) => (
+                      )
+                      .map((item, index) => (
                         <div
-                          key={whatsInsideStartIndex + index}
+                          key={index}
                           className="pp-content-card-slider circle-card"
                         >
                           <div className="pp-content-image-container">
                             <img
-                              src={`https://api.morningstarmart.com/uploads/${item.image}`}
+                              src={`${API_BASE_URL}${item.image}`}
                               alt={item.title}
                               className="pp-content-image-slider"
                             />
@@ -1010,8 +1055,7 @@ const ProductPage = () => {
                             </p>
                           </div>
                         </div>
-                      ));
-                    })()}
+                      ))}
                   </div>
                 </div>
               </div>
@@ -1019,14 +1063,10 @@ const ProductPage = () => {
               <button
                 className="pp-slider-nav pp-slider-next"
                 onClick={() =>
-                  nextSlider(
-                    setWhatsInsideStartIndex,
-                    whatsInsideStartIndex,
-                    product.productContent.whatsInside
-                  )
+                  setWhatsInsideStartIndex(whatsInsideStartIndex + 1)
                 }
                 disabled={
-                  whatsInsideStartIndex + 3 >=
+                  whatsInsideStartIndex + itemsPerView >=
                   product.productContent.whatsInside.length
                 }
               >
@@ -1043,43 +1083,41 @@ const ProductPage = () => {
             <div className="pp-section-header">
               <h2 className="pp-section-title">Our Promise of Quality</h2>
             </div>
+
             <div className="pp-slider-container">
+              {/* PREV BUTTON */}
               <button
                 className="pp-slider-nav pp-slider-prev"
                 onClick={() =>
-                  prevSlider(
-                    setQualityPromiseStartIndex,
-                    qualityPromiseStartIndex
-                  )
+                  setQualityPromiseStartIndex(qualityPromiseStartIndex - 1)
                 }
                 disabled={qualityPromiseStartIndex === 0}
               >
                 <FiChevronLeft size={24} />
               </button>
 
+              {/* SLIDER */}
               <div className="pp-slider-wrapper">
                 <div className="pp-slider-track">
                   <div className="pp-slider-content">
-                    {(() => {
-                      const itemsPerView = window.innerWidth < 768 ? 1 : 3;
-                      const items = product.productContent.qualityPromise;
-                      const visibleItems = items.slice(
+                    {product.productContent.qualityPromise
+                      .slice(
                         qualityPromiseStartIndex,
                         qualityPromiseStartIndex + itemsPerView
-                      );
-
-                      return visibleItems.map((item, index) => (
+                      )
+                      .map((item, index) => (
                         <div
-                          key={qualityPromiseStartIndex + index}
+                          key={index}
                           className="pp-content-card-slider quality-card"
                         >
                           <div className="pp-content-image-container">
                             <img
-                              src={`https://api.morningstarmart.com/uploads/${item.image}`}
+                              src={`${API_BASE_URL}${item.image}`}
                               alt={item.title}
                               className="pp-content-image-slider"
                             />
                           </div>
+
                           <div className="pp-content-details">
                             <h3 className="pp-content-title">{item.title}</h3>
                             <p className="pp-content-description">
@@ -1087,23 +1125,19 @@ const ProductPage = () => {
                             </p>
                           </div>
                         </div>
-                      ));
-                    })()}
+                      ))}
                   </div>
                 </div>
               </div>
 
+              {/* NEXT BUTTON */}
               <button
                 className="pp-slider-nav pp-slider-next"
                 onClick={() =>
-                  nextSlider(
-                    setQualityPromiseStartIndex,
-                    qualityPromiseStartIndex,
-                    product.productContent.qualityPromise
-                  )
+                  setQualityPromiseStartIndex(qualityPromiseStartIndex + 1)
                 }
                 disabled={
-                  qualityPromiseStartIndex + 3 >=
+                  qualityPromiseStartIndex + itemsPerView >=
                   product.productContent.qualityPromise.length
                 }
               >
@@ -1122,40 +1156,39 @@ const ProductPage = () => {
                 Who is this Product Made For?
               </h2>
             </div>
+
             <div className="pp-slider-container">
+              {/* PREV BUTTON */}
               <button
                 className="pp-slider-nav pp-slider-prev"
-                onClick={() =>
-                  prevSlider(setMadeForStartIndex, madeForStartIndex)
-                }
+                onClick={() => setMadeForStartIndex(madeForStartIndex - 1)}
                 disabled={madeForStartIndex === 0}
               >
                 <FiChevronLeft size={24} />
               </button>
 
+              {/* SLIDER */}
               <div className="pp-slider-wrapper">
                 <div className="pp-slider-track">
                   <div className="pp-slider-content">
-                    {(() => {
-                      const itemsPerView = window.innerWidth < 768 ? 1 : 3;
-                      const items = product.productContent.madeFor;
-                      const visibleItems = items.slice(
+                    {product.productContent.madeFor
+                      .slice(
                         madeForStartIndex,
                         madeForStartIndex + itemsPerView
-                      );
-
-                      return visibleItems.map((item, index) => (
+                      )
+                      .map((item, index) => (
                         <div
-                          key={madeForStartIndex + index}
+                          key={index}
                           className="pp-content-card-slider madefor-card"
                         >
                           <div className="pp-content-image-container">
                             <img
-                              src={`https://api.morningstarmart.com/uploads/${item.image}`}
+                              src={`${API_BASE_URL}${item.image}`}
                               alt={item.title}
                               className="pp-content-image-slider"
                             />
                           </div>
+
                           <div className="pp-content-details">
                             <h3 className="pp-content-title">{item.title}</h3>
                             <p className="pp-content-description">
@@ -1163,23 +1196,18 @@ const ProductPage = () => {
                             </p>
                           </div>
                         </div>
-                      ));
-                    })()}
+                      ))}
                   </div>
                 </div>
               </div>
 
+              {/* NEXT BUTTON */}
               <button
                 className="pp-slider-nav pp-slider-next"
-                onClick={() =>
-                  nextSlider(
-                    setMadeForStartIndex,
-                    madeForStartIndex,
-                    product.productContent.madeFor
-                  )
-                }
+                onClick={() => setMadeForStartIndex(madeForStartIndex + 1)}
                 disabled={
-                  madeForStartIndex + 3 >= product.productContent.madeFor.length
+                  madeForStartIndex + itemsPerView >=
+                  product.productContent.madeFor.length
                 }
               >
                 <FiChevronRight size={24} />
@@ -1189,52 +1217,57 @@ const ProductPage = () => {
         )}
 
       {/* Comparison Table Section */}
-      {product.productContent?.comparisionTable && (
+      {product.productContent?.comparisonTable && (
         <section className="cmp-section">
           <h2 className="cmp-title">
-            {product.productContent.comparisionTable.title ||
-              "Why Choose Our Product?"}
+            {product.productContent.comparisonTable.title}
           </h2>
+
           <div className="cmp-container">
             <table className="cmp-table">
               <thead>
                 <tr>
                   <th>Features</th>
+
+                  {/* OUR BRAND */}
                   <th>
                     <div className="cmp-brand-header">
-                      {product.productContent.comparisionTable.ourBrand
-                        ?.logo && (
+                      {product.productContent.comparisonTable.ourBrand
+                        ?.image && (
                         <img
-                          src={`https://api.morningstarmart.com/uploads/${product.productContent.comparisionTable.ourBrand.logo}`}
+                          src={`${API_BASE_URL}${product.productContent.comparisonTable.ourBrand.image}`}
                           alt={
-                            product.productContent.comparisionTable.ourBrand
-                              .name
+                            product.productContent.comparisonTable.ourBrand
+                              .title
                           }
                           className="cmp-brand-logo"
                         />
                       )}
                       <span className="cmp-brand-name">
-                        {product.productContent.comparisionTable.ourBrand
-                          ?.name || "Our Brand"}
+                        {product.productContent.comparisonTable.ourBrand.title}
                       </span>
                     </div>
                   </th>
+
+                  {/* OTHER BRAND */}
                   <th>
                     <div className="cmp-brand-header">
-                      {product.productContent.comparisionTable.otherBrand
-                        ?.logo && (
+                      {product.productContent.comparisonTable.otherBrand
+                        ?.image && (
                         <img
-                          src={`https://api.morningstarmart.com/uploads/${product.productContent.comparisionTable.otherBrand.logo}`}
+                          src={`${API_BASE_URL}${product.productContent.comparisonTable.otherBrand.image}`}
                           alt={
-                            product.productContent.comparisionTable.otherBrand
-                              .name
+                            product.productContent.comparisonTable.otherBrand
+                              .title
                           }
                           className="cmp-brand-logo"
                         />
                       )}
                       <span className="cmp-brand-name">
-                        {product.productContent.comparisionTable.otherBrand
-                          ?.name || "Other Brands"}
+                        {
+                          product.productContent.comparisonTable.otherBrand
+                            .title
+                        }
                       </span>
                     </div>
                   </th>
@@ -1242,14 +1275,15 @@ const ProductPage = () => {
               </thead>
 
               <tbody>
-                {product.productContent.comparisionTable.features?.map(
+                {product.productContent.comparisonTable.features?.map(
                   (feature, i) => (
                     <tr key={i}>
+                      {/* Feature name + icon */}
                       <td className="cmp-feature-name">
                         <div className="cmp-feature-with-icon">
                           {feature.icon && (
                             <img
-                              src={`https://api.morningstarmart.com/uploads/${feature.icon}`}
+                              src={`${API_BASE_URL}${feature.icon}`}
                               alt={feature.name}
                               className="cmp-feature-icon"
                             />
@@ -1258,40 +1292,38 @@ const ProductPage = () => {
                         </div>
                       </td>
 
+                      {/* OUR BRAND VALUE */}
                       <td className="cmp-primary-col">
                         <div className="cmp-feature-content">
                           <img
                             src={
-                              feature.ourBrandValue?.status === "check"
+                              feature.ourBrand.status === "tick"
                                 ? "https://cdn-icons-png.flaticon.com/512/190/190411.png"
-                                : feature.ourBrandValue?.status === "cross"
-                                ? "https://cdn-icons-png.flaticon.com/512/1828/1828843.png"
-                                : "https://cdn-icons-png.flaticon.com/512/2913/2913523.png"
+                                : "https://cdn-icons-png.flaticon.com/512/1828/1828843.png"
                             }
-                            alt={feature.ourBrandValue?.status}
+                            alt={feature.ourBrand.status}
                             className="cmp-status-icon"
                           />
                           <div className="cmp-value-text">
-                            {feature.ourBrandValue?.text}
+                            {feature.ourBrand.text}
                           </div>
                         </div>
                       </td>
 
+                      {/* OTHER BRAND VALUE */}
                       <td className="cmp-secondary-col">
                         <div className="cmp-feature-content">
                           <img
                             src={
-                              feature.otherBrandValue?.status === "check"
+                              feature.otherBrand.status === "tick"
                                 ? "https://cdn-icons-png.flaticon.com/512/190/190411.png"
-                                : feature.otherBrandValue?.status === "cross"
-                                ? "https://cdn-icons-png.flaticon.com/512/1828/1828843.png"
-                                : "https://cdn-icons-png.flaticon.com/512/2913/2913523.png"
+                                : "https://cdn-icons-png.flaticon.com/512/1828/1828843.png"
                             }
-                            alt={feature.otherBrandValue?.status}
+                            alt={feature.otherBrand.status}
                             className="cmp-status-icon"
                           />
                           <div className="cmp-value-text">
-                            {feature.otherBrandValue?.text}
+                            {feature.otherBrand.text}
                           </div>
                         </div>
                       </td>
@@ -1309,36 +1341,35 @@ const ProductPage = () => {
         <div className="pp-reels-header">
           <h2 className="pp-reels-title">Product Videos</h2>
         </div>
-        <div className="pp-reels-grid-new">
-          {additionalReels.map((reel, index) => (
-            <div key={reel.id} className="pp-reel-card-new">
-              <div
-                className="pp-reel-thumbnail-new"
-                onClick={() => openVideoModal(index)}
-              >
-                <video
-                  className="pp-reel-preview-video"
-                  muted
-                  autoPlay
-                  loop
-                  playsInline
-                  preload="auto"
-                >
-                  <source
-                    src={`https://api.morningstarmart.com/uploads/${reel.videoUrl}`}
-                    type="video/mp4"
-                  />
-                  Your browser does not support the video tag.
-                </video>
 
-                <div className="pp-reel-overlay-new">
-                  <FiPlay className="pp-reel-play-icon-new" />
+        <div className="reels-container">
+          <div className="pp-reels-grid-new">
+            {additionalReels.map((reel, index) => (
+              <div key={index} className="pp-reel-card-new">
+                <div
+                  className="pp-reel-thumbnail-new"
+                  onClick={() => openVideoModal(index)}
+                >
+                  <video
+                    className="pp-reel-preview-video"
+                    muted
+                    autoPlay
+                    loop
+                    playsInline
+                  >
+                    <source
+                      src={`${API_BASE_URL}${reel.videoUrl}`}
+                      type="video/mp4"
+                    />
+                  </video>
+
+                  <div className="pp-reel-overlay-new">
+                    <FiPlay className="pp-reel-play-icon-new" />
+                  </div>
                 </div>
-                <div className="pp-reel-duration-new">{reel.duration}</div>
               </div>
-              <div className="pp-reel-title-new">{reel.title}</div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
 
@@ -1351,6 +1382,7 @@ const ProductPage = () => {
             </button>
 
             <div className="pp-modal-layout">
+              {/* MAIN PLAYER */}
               <div className="pp-video-player-section">
                 <div className="pp-video-player-container">
                   <video
@@ -1360,10 +1392,9 @@ const ProductPage = () => {
                     className="pp-modal-video"
                   >
                     <source
-                      src={`https://api.morningstarmart.com/uploads/${additionalReels[selectedVideoIndex].videoUrl}`}
+                      src={`${API_BASE_URL}${additionalReels[selectedVideoIndex].videoUrl}`}
                       type="video/mp4"
                     />
-                    Your browser does not support the video tag.
                   </video>
                 </div>
 
@@ -1379,6 +1410,7 @@ const ProductPage = () => {
                     >
                       <FiChevronLeft size={24} />
                     </button>
+
                     <button
                       className="pp-video-nav pp-video-next"
                       onClick={nextVideo}
@@ -1389,12 +1421,14 @@ const ProductPage = () => {
                 )}
               </div>
 
+              {/* THUMBNAILS */}
               <div className="pp-video-thumbnails-modal">
                 <h3 className="pp-related-title">More Videos</h3>
+
                 <div className="pp-video-thumbnails-grid">
                   {additionalReels.map((reel, index) => (
                     <div
-                      key={reel.id}
+                      key={index}
                       className={`pp-video-thumbnail-item ${
                         selectedVideoIndex === index ? "active" : ""
                       }`}
@@ -1409,18 +1443,15 @@ const ProductPage = () => {
                           className="pp-thumbnail-preview-video"
                         >
                           <source
-                            src={`https://api.morningstarmart.com/uploads/${reel.videoUrl}`}
+                            src={`${API_BASE_URL}${reel.videoUrl}`}
                             type="video/mp4"
                           />
                         </video>
+
                         <div className="pp-video-thumbnail-overlay">
                           <FiPlay size={12} />
                         </div>
-                        <div className="pp-video-thumbnail-duration">
-                          {reel.duration}
-                        </div>
                       </div>
-                      <h5>{reel.title}</h5>
                     </div>
                   ))}
                 </div>
@@ -1431,66 +1462,65 @@ const ProductPage = () => {
       )}
 
       {/* Certificates Section */}
-      {/* Certificates Section */}
-{product.certificates && product.certificates.length > 0 && (
-  <section className="pp-beauty-product-section">
-    <div className="pp-beauty-container">
-      <div className="pp-beauty-header-with-logo">
-        <div className="pp-header-content">
-          <h1 className="pp-beauty-main-title">
-            Certifications & Awards
-          </h1>
-          <p className="pp-product-description-text">
-            {product.certificatesDescription ||
-              "Our products are backed by industry-recognized certifications and awards that validate their quality, safety, and effectiveness."}
-          </p>
-        </div>
-      </div>
-
-      {/* Certificates grid with image handling */}
-      <div className="pp-certificates-grid">
-        {product.certificates.map((certificate, index) => (
-          <div key={index} className="pp-certificate-card">
-            <div className="pp-certificate-image-container">
-              {certificate.image ? (
-                <img
-                  src={`https://api.morningstarmart.com/uploads/${certificate.image}`}
-                  alt={certificate.title || "Certificate"}
-                  className="pp-certificate-image"
-                  onError={(e) => {
-                    // Fallback if image fails to load
-                    e.target.style.display = 'none';
-                    e.target.nextSibling.style.display = 'flex';
-                  }}
-                />
-              ) : null}
-              <div className="pp-certificate-placeholder" style={{display: certificate.image ? 'none' : 'flex'}}>
-                <span className="pp-placeholder-text">Certificate Image</span>
+      {product.certificates && product.certificates.length > 0 && (
+        <section className="pp-beauty-product-section">
+          <div className="pp-beauty-container">
+            <div className="pp-beauty-header-with-logo">
+              <div className="pp-header-content">
+                <h1 className="pp-beauty-main-title">
+                  Certifications & Awards
+                </h1>
+                <p className="pp-product-description-text">
+                  {product.certificatesDescription ||
+                    "Our products are backed by industry-recognized certifications and awards that validate their quality, safety, and effectiveness."}
+                </p>
               </div>
             </div>
-            <div className="pp-certificate-content">
-              <h3 className="pp-certificate-title">{certificate.title || "Certificate"}</h3>
-           
-              <p className="pp-certificate-description">
-                {certificate.description || "Professional certification recognizing quality and standards."}
-              </p>
+
+            {/* Certificates grid with image handling */}
+            <div className="pp-certificates-grid">
+              {product.certificates.map((certificate, index) => (
+                <div key={index} className="pp-certificate-card">
+                  <div className="pp-certificate-image-container">
+                    {certificate.image ? (
+                      <img
+                        src={`${API_BASE_URL}${certificate.image}`}
+                        alt={certificate.title || "Certificate"}
+                        className="pp-certificate-image"
+                        onError={(e) => {
+                          // Fallback if image fails to load
+                          e.target.style.display = "none";
+                          e.target.nextSibling.style.display = "flex";
+                        }}
+                      />
+                    ) : null}
+                    <div
+                      className="pp-certificate-placeholder"
+                      style={{ display: certificate.image ? "none" : "flex" }}
+                    >
+                      <span className="pp-placeholder-text">
+                        Certificate Image
+                      </span>
+                    </div>
+                  </div>
+                  <div className="pp-certificate-content">
+                    <h3 className="pp-certificate-title">
+                      {certificate.title || "Certificate"}
+                    </h3>
+
+                    <p className="pp-certificate-description">
+                      {certificate.description ||
+                        "Professional certification recognizing quality and standards."}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
+
+            <div className="pp-section-divider"></div>
           </div>
-        ))}
-      </div>
-
-      <div className="pp-section-divider"></div>
-
-      <div className="pp-product-description-section">
-        <h3 className="pp-beauty-main-title">Quality Assured</h3>
-        <p className="pp-product-description-text">
-          {product.qualityAssuranceText ||
-            "All our products undergo rigorous testing and meet the highest standards of quality and safety in the beauty industry."}
-        </p>
-      </div>
-    </div>
-  </section>
-)}
+        </section>
+      )}
       {/* Reviews Section */}
       <div className="pp-reviews-section">
         <h2 className="pp-section-heading">Customer Reviews</h2>
@@ -1523,7 +1553,7 @@ const ProductPage = () => {
                         <div className="pp-reviewer-avatar">
                           {review.customerImage ? (
                             <img
-                              src={`https://api.morningstarmart.com/uploads/${review.customerImage}`}
+                              src={`${API_BASE_URL}${review.customerImage}`}
                               alt={review.customerName}
                             />
                           ) : (
@@ -1557,7 +1587,7 @@ const ProductPage = () => {
                               className="pp-review-image-item"
                             >
                               <img
-                                src={`https://api.morningstarmart.com/uploads/${image.url}`}
+                                src={`${API_BASE_URL}${image.url}`}
                                 alt={`Review ${imgIndex + 1}`}
                               />
                             </div>
@@ -1723,212 +1753,230 @@ const ProductPage = () => {
       )}
 
       {/* Review Form Modal */}
-      {showReviewForm && (
-        <div className="pp-video-modal">
-          <div className="pp-review-form-container">
-            <button
-              className="pp-close-review"
-              onClick={() => {
-                setShowReviewForm(false);
-                setReviewStatus(null);
-              }}
-            >
-              <FiX size={24} />
-            </button>
-            <h2>Write a Review</h2>
-            <p>Share your experience with this product</p>
+{showReviewForm && (
+  <div className="review-modal-overlay">
+    <div className="review-modal-box">
 
-            <form onSubmit={handleSubmitReview}>
-              <div className="pp-form-group">
-                <label htmlFor="review-name">Name*</label>
-                <input
-                  type="text"
-                  id="review-name"
-                  name="name"
-                  value={reviewForm.name}
-                  onChange={handleReviewInputChange}
-                  required
-                />
-              </div>
+      {/* Close Button */}
+      <button
+        className="review-modal-close-btn"
+        onClick={() => {
+          setShowReviewForm(false);
+          setReviewStatus(null);
+        }}
+      >
+        <FiX size={24} />
+      </button>
 
-              <div className="pp-form-group">
-                <label htmlFor="review-email">Email*</label>
-                <input
-                  type="email"
-                  id="review-email"
-                  name="email"
-                  value={reviewForm.email}
-                  onChange={handleReviewInputChange}
-                  required
-                />
-              </div>
+      <h2 className="review-modal-title">Write a Review</h2>
+      <p className="review-modal-subtitle">
+        Share your experience with this product
+      </p>
 
-              <div className="pp-form-group">
-                <label>Rating*</label>
-                <div className="pp-rating-input">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <span
-                      key={star}
-                      className={`pp-rating-star ${
-                        star <= reviewForm.rating ? "selected" : ""
-                      }`}
-                      onClick={() => handleRatingChange(star)}
-                    >
-                      <FiStar size={24} />
-                    </span>
-                  ))}
-                </div>
-              </div>
+      <form onSubmit={handleSubmitReview}>
 
-              <div className="pp-form-group">
-                <label htmlFor="review-title">Review Title*</label>
-                <input
-                  type="text"
-                  id="review-title"
-                  name="title"
-                  value={reviewForm.title}
-                  onChange={handleReviewInputChange}
-                  required
-                />
-              </div>
-
-              <div className="pp-form-group">
-                <label htmlFor="review-comment">Your Review*</label>
-                <textarea
-                  id="review-comment"
-                  name="comment"
-                  value={reviewForm.comment}
-                  onChange={handleReviewInputChange}
-                  required
-                  rows="4"
-                  placeholder="Share your experience with this product"
-                />
-              </div>
-
-              <div className="pp-form-group">
-                <label>Add Photos (Optional)</label>
-                <div className="pp-image-upload-section">
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    multiple
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                    style={{ display: "none" }}
-                  />
-                  <button
-                    type="button"
-                    className="pp-upload-image-btn"
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    Choose Images
-                  </button>
-
-                  {reviewForm.images.length > 0 && (
-                    <div className="pp-uploaded-images">
-                      {reviewForm.images.map((image, index) => (
-                        <div key={index} className="pp-uploaded-image">
-                          <img src={image} alt={`Upload ${index + 1}`} />
-                          <button
-                            type="button"
-                            className="pp-remove-image"
-                            onClick={() => removeImage(index)}
-                          >
-                            <FiX size={12} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="pp-submit-review"
-                disabled={reviewStatus?.loading}
-              >
-                {reviewStatus?.loading ? "Submitting..." : "Submit Review"}
-              </button>
-
-              {reviewStatus && (
-                <div
-                  className={`pp-form-status ${
-                    reviewStatus.success ? "success" : "error"
-                  }`}
-                >
-                  {reviewStatus.message}
-                </div>
-              )}
-            </form>
-          </div>
+        {/* Name */}
+        <div className="review-modal-group">
+          <label htmlFor="review-name">Name*</label>
+          <input
+            type="text"
+            id="review-name"
+            name="name"
+            value={reviewForm.name}
+            onChange={handleReviewInputChange}
+            required
+          />
         </div>
-      )}
 
-      {/* Review Detail Modal */}
-      {showReviewModal && selectedReview && (
-        <div className="pp-video-modal">
-          <div className="pp-review-detail-content">
-            <button
-              className="pp-close-review-detail"
-              onClick={closeReviewModal}
-              aria-label="Close review details"
+        {/* Email */}
+        <div className="review-modal-group">
+          <label htmlFor="review-email">Email*</label>
+          <input
+            type="email"
+            id="review-email"
+            name="email"
+            value={reviewForm.email}
+            onChange={handleReviewInputChange}
+            required
+          />
+        </div>
+
+        {/* Rating */}
+        <div className="review-modal-rating">
+          {[1, 2, 3, 4, 5].map((star) => (
+            <span
+              key={star}
+              className={`review-modal-star ${
+                star <= reviewForm.rating ? "active" : ""
+              }`}
+              onClick={() => handleRatingChange(star)}
             >
-              <FiX size={24} />
+              <FiStar size={24} />
+            </span>
+          ))}
+        </div>
+
+        {/* Title */}
+        <div className="review-modal-group">
+          <label htmlFor="review-title">Review Title*</label>
+          <input
+            type="text"
+            id="review-title"
+            name="title"
+            value={reviewForm.title}
+            onChange={handleReviewInputChange}
+            required
+          />
+        </div>
+
+        {/* Comment */}
+        <div className="review-modal-group">
+          <label htmlFor="review-comment">Your Review*</label>
+          <textarea
+            id="review-comment"
+            name="comment"
+            rows="4"
+            placeholder="Share your experience with this product"
+            value={reviewForm.comment}
+            onChange={handleReviewInputChange}
+            required
+          ></textarea>
+        </div>
+
+        {/* Upload Images */}
+        <div className="review-modal-group">
+          <label>Add Photos (Optional)</label>
+
+          <div
+            className="review-modal-upload-area"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={handleDropUpload}
+          >
+            <input
+              type="file"
+              ref={fileInputRef}
+              multiple
+              accept="image/*"
+              style={{ display: "none" }}
+              onChange={handleImageUpload}
+            />
+
+            <button
+              type="button"
+              className="review-modal-upload-btn"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              Choose Images
             </button>
 
-            <div className="pp-review-detail-header">
-              <div className="pp-reviewer-info-detail">
-                <div className="pp-reviewer-avatar-detail">
-                  {selectedReview.customerImage ? (
-                    <img
-                      src={`https://api.morningstarmart.com/uploads/${selectedReview.customerImage}`}
-                      alt={selectedReview.customerName}
-                    />
-                  ) : (
-                    <FiUser size={20} />
-                  )}
-                </div>
-                <div>
-                  <h3 className="pp-reviewer-name-detail">
-                    {selectedReview.customerName}
-                  </h3>
-                  <span className="pp-review-date-detail">
-                    {new Date(selectedReview.reviewDate).toLocaleDateString()}
-                  </span>
-                </div>
-              </div>
-              <div className="pp-review-rating-detail">
-                {renderStars(selectedReview.rating)}
-              </div>
-            </div>
-
-            <h2 className="pp-review-title-detail">
-              {selectedReview.reviewTitle || "Customer Review"}
-            </h2>
-            <p className="pp-review-comment-detail">
-              {selectedReview.reviewText}
-            </p>
-
-            {selectedReview.images && selectedReview.images.length > 0 && (
-              <div className="pp-review-images-detail">
-                <h4>Customer Photos</h4>
-                <div className="pp-review-images-grid-detail">
-                  {selectedReview.images.map((image, index) => (
-                    <div key={index} className="pp-review-image-detail">
-                      <img
-                        src={`https://api.morningstarmart.com/uploads/${image.url}`}
-                        alt={`Review photo ${index + 1}`}
-                      />
-                    </div>
-                  ))}
-                </div>
+            {/* Preview Images */}
+            {reviewForm.images.length > 0 && (
+              <div className="review-modal-image-grid">
+                {reviewForm.images.map((image, index) => (
+                  <div key={index} className="review-modal-image-box">
+                    <img src={image} alt="review" />
+                    <button
+                      type="button"
+                      className="review-modal-remove-image"
+                      onClick={() => removeImage(index)}
+                    >
+                      <FiX size={12} />
+                    </button>
+                  </div>
+                ))}
               </div>
             )}
           </div>
         </div>
+
+        {/* Submit */}
+        <button
+          className="review-modal-submit"
+          disabled={reviewStatus?.loading}
+        >
+          {reviewStatus?.loading ? "Submitting..." : "Submit Review"}
+        </button>
+
+        {reviewStatus && (
+          <div
+            className={`review-modal-status ${
+              reviewStatus.success ? "success" : "error"
+            }`}
+          >
+            {reviewStatus.message}
+          </div>
+        )}
+      </form>
+    </div>
+  </div>
+)}
+
+
+      {/* Review Detail Modal */}
+{showReviewModal && selectedReview && (
+  <div className="msm-review-modal-overlay">
+    <div className="msm-review-modal">
+
+      <button
+        className="msm-review-close-btn"
+        onClick={closeReviewModal}
+      >
+        <FiX size={24} />
+      </button>
+
+      <div className="msm-review-header">
+        <div className="msm-review-user-block">
+
+          <div className="msm-review-avatar">
+            {selectedReview.customerImage ? (
+              <img
+                src={`${API_BASE_URL}${selectedReview.customerImage}`}
+                alt={selectedReview.customerName}
+              />
+            ) : (
+              <FiUser size={22} />
+            )}
+          </div>
+
+          <div className="msm-review-user-info">
+            <h3 className="msm-review-username">{selectedReview.customerName}</h3>
+            <span className="msm-review-date">
+              {new Date(selectedReview.reviewDate).toLocaleDateString()}
+            </span>
+          </div>
+        </div>
+
+        <div className="msm-review-rating">
+          {renderStars(selectedReview.rating)}
+        </div>
+      </div>
+
+      <h2 className="msm-review-title">
+        {selectedReview.reviewTitle || "Customer Review"}
+      </h2>
+
+      <p className="msm-review-text">{selectedReview.reviewText}</p>
+
+      {selectedReview.images?.length > 0 && (
+        <div className="msm-review-images-section">
+          <h4 className="msm-review-img-heading">Customer Photos</h4>
+
+          <div className="msm-review-images-grid">
+            {selectedReview.images.map((image, index) => (
+              <div key={index} className="msm-review-image-box">
+                <img
+                  src={`${API_BASE_URL}${image.url}`}
+                  alt={`Review ${index + 1}`}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
       )}
     </div>
+  </div>
+)}
+</div>
   );
 };
 

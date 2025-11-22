@@ -43,7 +43,224 @@
     transform: translateX(-100%);
   }
 }
+/* User Dropdown Styles */
+.ecom-navbar__user-dropdown {
+  position: relative;
+}
 
+.ecom-navbar__user-trigger {
+  display: flex;
+  align-items: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 4px;
+  transition: background-color 0.3s;
+  color: #fff;
+}
+
+.ecom-navbar__user-trigger:hover {
+  background-color: rgba(253, 181, 21, 0.1);
+}
+
+.ecom-navbar__user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #FDB515;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 0.5rem;
+}
+
+.ecom-navbar__user-icon {
+  font-size: 1rem;
+  color: #000;
+}
+
+.ecom-navbar__user-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-right: 0.5rem;
+  color: #fff;
+}
+
+.ecom-navbar__dropdown-arrow {
+  font-size: 1rem;
+  transition: transform 0.3s ease;
+  color: #fff;
+}
+
+.ecom-navbar__dropdown-arrow--open {
+  transform: rotate(180deg);
+}
+
+/* Dropdown Menu */
+.ecom-navbar__dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: 280px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  z-index: 1002;
+  margin-top: 0.5rem;
+  animation: dropdownFadeIn 0.2s ease;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ecom-navbar__dropdown-header {
+  display: flex;
+  align-items: center;
+  padding: 1rem;
+  background: linear-gradient(135deg, #FDB515, #e6a500);
+  border-radius: 8px 8px 0 0;
+}
+
+.ecom-navbar__dropdown-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 0.75rem;
+}
+
+.ecom-navbar__dropdown-user-icon {
+  font-size: 1.2rem;
+  color: #FDB515;
+}
+
+.ecom-navbar__dropdown-user-info {
+  flex: 1;
+}
+
+.ecom-navbar__dropdown-user-name {
+  font-weight: 700;
+  color: #000;
+  font-size: 0.95rem;
+  margin-bottom: 0.2rem;
+}
+
+.ecom-navbar__dropdown-user-email {
+  color: #333;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.ecom-navbar__dropdown-divider {
+  height: 1px;
+  background-color: #e0e0e0;
+  margin: 0.5rem 0;
+}
+
+.ecom-navbar__dropdown-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  color: #333;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.ecom-navbar__dropdown-item:hover {
+  background-color: #f5f5f5;
+}
+
+.ecom-navbar__dropdown-item-icon {
+  margin-right: 0.75rem;
+  font-size: 1.1rem;
+  color: #666;
+}
+
+.ecom-navbar__dropdown-item--logout {
+  color: #e74c3c;
+}
+
+.ecom-navbar__dropdown-item--logout .ecom-navbar__dropdown-item-icon {
+  color: #e74c3c;
+}
+
+.ecom-navbar__dropdown-item--logout:hover {
+  background-color: #ffeaea;
+}
+
+/* Mobile User Info */
+.ecom-navbar__mobile-user-info {
+  padding: 1rem 0;
+  border-bottom: 1px solid #333;
+  margin-bottom: 0.5rem;
+}
+
+.ecom-navbar__mobile-user-name {
+  font-weight: 700;
+  color: #FDB515;
+  font-size: 1rem;
+  margin-bottom: 0.2rem;
+}
+
+.ecom-navbar__mobile-user-email {
+  color: #ccc;
+  font-size: 0.8rem;
+}
+
+/* Responsive Styles for Dropdown */
+@media (max-width: 1024px) {
+  .ecom-navbar__user-name {
+    display: none;
+  }
+  
+  .ecom-navbar__user-trigger {
+    padding: 0.3rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .ecom-navbar__dropdown-menu {
+    width: 250px;
+    right: -10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ecom-navbar__dropdown-menu {
+    width: 220px;
+    right: -15px;
+  }
+}
+
+/* Ensure proper z-index for dropdown */
+.ecom-navbar__icon-container {
+  position: relative;
+  margin-left: 1.5rem;
+}
+
+/* Update existing icon styles for consistency */
+.ecom-navbar__icons {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
 /* Navbar Base Styles */
 .ecom-navbar {
   background-color: #000000;
@@ -59,6 +276,88 @@
 .ecom-navbar__spacer {
   transition: height 0.3s ease;
 }
+/* Cart Icon Integration Styles */
+.ecom-navbar__cart-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ecom-navbar__cart-icon-wrapper .cart-icon-container {
+  position: relative;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  transition: background-color 0.3s ease;
+}
+
+.ecom-navbar__cart-icon-wrapper .cart-icon-container:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.ecom-navbar__cart-icon-wrapper .cart-icon {
+  width: 24px;
+  height: 24px;
+  color: currentColor;
+}
+
+.ecom-navbar__cart-icon-wrapper .cart-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+}
+
+/* Mobile Cart Styles */
+.ecom-navbar__mobile-cart-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.ecom-navbar__mobile-cart-icon {
+  display: flex;
+  align-items: center;
+}
+
+.ecom-navbar__mobile-cart-icon .cart-icon-container {
+  position: relative;
+  margin-left: 8px;
+}
+
+.ecom-navbar__mobile-cart-icon .cart-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.ecom-navbar__mobile-cart-icon .cart-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+}
+
 
 .ecom-navbar__container {
   max-width: 1400px;
@@ -187,7 +486,7 @@
 
 /* Icons */
 .ecom-navbar__icons {
-  display: none;
+  display: flex;
   align-items: center;
   flex: 0 0 auto;
 }
@@ -346,7 +645,7 @@
 }
 
 .ecom-navbar__icons{
-  display:none;
+display:flex;
 }
 
 

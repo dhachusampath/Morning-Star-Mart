@@ -77,21 +77,18 @@
 .contact-info {
   flex: 1;
   padding: 30px;
-/* Light gray background */
   border-radius: 8px;
- 
+ text-align: left;
   transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
   color: #333;
 }
 
-.contact-info:hover {
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-  transform: translateY(-5px);
-}
 
 .info-section {
   margin-bottom: 30px;
   animation: fadeInLeft 0.6s ease;
+    text-align: left;
+
 }
 
 .info-section h3 {
@@ -110,7 +107,7 @@
 
 .info-section p {
   margin: 8px 0;
-  color: #fff;
+  color: #000000;
   line-height: 1.6;
   transition: all 0.3s ease;
 }
@@ -121,7 +118,7 @@
 }
 
 .contact-link {
-  color: #fff;
+  color: #000000;
   text-decoration: none;
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   display: inline-block;

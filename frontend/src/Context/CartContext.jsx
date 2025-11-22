@@ -1,81 +1,196 @@
-// Context/CartContext.js
-import React, { createContext, useState, useEffect } from "react";
+// src/Context/CartContext.js
+import React, { createContext, useContext, useEffect, useReducer } from "react";
+import axios from "axios";
 
-export const CartContext = createContext();
+const CartContext = createContext();
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;  // ✅ Correct API URL
 
+// ----------------⭐ REDUCER ⭐------------------
+const cartReducer = (state, action) => {
+  switch (action.type) {
+    case "SET_CART_ITEMS":
+      return { ...state, items: action.payload };
+
+    case "ADD_TO_CART": {
+      const existing = state.items.find((i) => i.id === action.payload.id);
+      if (existing) {
+        return {
+          ...state,
+          items: state.items.map((item) =>
+            item.id === action.payload.id
+              ? { ...item, quantity: action.payload.quantity }
+              : item
+          ),
+        };
+      }
+      return { ...state, items: [...state.items, action.payload] };
+    }
+
+    case "UPDATE_QUANTITY":
+      return {
+        ...state,
+        items: state.items
+          .map((item) =>
+            item.id === action.payload.id
+              ? { ...item, quantity: action.payload.quantity }
+              : item
+          )
+          .filter((item) => item.quantity > 0),
+      };
+
+    case "REMOVE_FROM_CART":
+      return {
+        ...state,
+        items: state.items.filter((item) => item.id !== action.payload),
+      };
+
+    case "OPEN_CART":
+      return { ...state, isCartOpen: true };
+
+    case "CLOSE_CART":
+      return { ...state, isCartOpen: false };
+
+    case "TOGGLE_CART":
+      return { ...state, isCartOpen: !state.isCartOpen };
+
+    default:
+      return state;
+  }
+};
+
+const initialState = {
+  items: [],
+  isCartOpen: false,
+};
+
+// ----------------⭐ PROVIDER ⭐------------------
 export const CartProvider = ({ children }) => {
-  const [cart, setCart] = useState([]);
-  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [state, dispatch] = useReducer(cartReducer, initialState);
 
-  // Load cart from localStorage
+  // ⭐ GET CART FROM BACKEND (FIXED)
+  const getCartFromBackend = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+
+      const res = await axios.get(
+        `${API_BASE_URL}/api/cart`,    // ✅ Fixed URL
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      if (res.data.success && res.data.cart) {
+        dispatch({
+          type: "SET_CART_ITEMS",
+          payload: res.data.cart.cartItems.map((item) => ({
+            id: item.productId,
+            name: item.name,
+            price: item.price,
+            image: item.image,
+            quantity: item.quantity,
+          })),
+        });
+      }
+    } catch (err) {
+      console.log("Error fetching cart", err);
+    }
+  };
+
   useEffect(() => {
-    const savedCart = localStorage.getItem("cart");
-    if (savedCart) setCart(JSON.parse(savedCart));
+    getCartFromBackend();
   }, []);
 
-  // Save cart to localStorage
-  useEffect(() => {
-    localStorage.setItem("cart", JSON.stringify(cart));
-  }, [cart]);
+  // ----------------⭐ ADD TO CART ⭐------------------
+  const addToCart = async (product) => {
+    const token = localStorage.getItem("token");
 
-  const addToCart = (product, quantity = 1) => {
-    setCart((prevCart) => {
-      const existingItem = prevCart.find((item) => item.id === product.id);
-      if (existingItem) {
-        return prevCart.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
-            : item
-        );
-      }
-      return [...prevCart, { ...product, quantity }];
+    try {
+      await axios.post(
+        `${API_BASE_URL}/api/cart/add`,     // ✅ Fixed URL
+        {
+          productId: product.id,
+          quantity: product.quantity,
+          image: product.image,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+    } catch (err) {
+      console.log("Add to cart error:", err);
+    }
+
+    dispatch({ type: "ADD_TO_CART", payload: product });
+  };
+
+  // ----------------⭐ UPDATE QUANTITY ⭐------------------
+  const updateQuantityBackend = async (productId, newQty) => {
+    // Update UI instantly
+    dispatch({
+      type: "UPDATE_QUANTITY",
+      payload: { id: productId, quantity: newQty },
     });
-    setIsCartOpen(true); // Open cart when item is added
+
+    const token = localStorage.getItem("token");
+
+    try {
+      await axios.put(
+        `${API_BASE_URL}/api/cart/quantity`,     // ✅ Fixed URL
+        { productId, quantity: newQty },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+    } catch (err) {
+      console.log("Quantity update error:", err);
+    }
   };
 
-  const removeFromCart = (productId) => {
-    setCart((prevCart) => prevCart.filter((item) => item.id !== productId));
+  // ----------------⭐ REMOVE ITEM ⭐------------------
+  const removeFromCart = async (productId) => {
+    dispatch({ type: "REMOVE_FROM_CART", payload: productId });
+
+    const token = localStorage.getItem("token");
+
+    try {
+      await axios.delete(
+        `${API_BASE_URL}/api/cart/${productId}`,   // ✅ Fixed URL
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+    } catch (err) {
+      console.log("Delete error:", err);
+    }
   };
 
-  const updateQuantity = (productId, newQuantity) => {
-    if (newQuantity < 1) return removeFromCart(productId);
-    setCart((prevCart) =>
-      prevCart.map((item) =>
-        item.id === productId ? { ...item, quantity: newQuantity } : item
-      )
-    );
+  // ----------------⭐ HELPERS ⭐------------------
+  const getCartItemsCount = () => {
+    const unique = new Set();
+    state.items.forEach((item) => unique.add(item.id));
+    return unique.size;
   };
 
-  const clearCart = () => {
-    setCart([]);
-  };
-
-  const toggleCart = () => setIsCartOpen(!isCartOpen);
-
-  const closeCart = () => setIsCartOpen(false);
-
-  const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
-  const cartTotal = cart.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0
-  );
+  const getCartTotal = () =>
+    state.items.reduce((t, i) => t + i.price * i.quantity, 0);
 
   return (
     <CartContext.Provider
       value={{
-        cart,
+        items: state.items,
+        isCartOpen: state.isCartOpen,
+
         addToCart,
+        updateQuantityBackend,
         removeFromCart,
-        updateQuantity,
-        clearCart,
-        cartCount,
-        cartTotal,
-        isCartOpen,
-        toggleCart,
-        closeCart,
+        getCartFromBackend,
+
+        openCart: () => dispatch({ type: "OPEN_CART" }),
+        closeCart: () => dispatch({ type: "CLOSE_CART" }),
+        toggleCart: () => dispatch({ type: "TOGGLE_CART" }),
+
+        getCartItemsCount,
+        getCartTotal,
       }}
     >
       {children}
     </CartContext.Provider>
   );
 };
+
+export const useCart = () => useContext(CcartContext);

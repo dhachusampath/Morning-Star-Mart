@@ -47,6 +47,7 @@
 .blb-filter-sidebar {
   width: 400px;
   background: white;
+  height: 100%;
   border-radius: 12px;
   padding: 20px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
@@ -85,6 +86,7 @@
 /* Filter Sections */
 .blb-filter-section {
   margin-bottom: 25px;
+  padding: 10px;
   border-bottom: 1px solid #ecf0f1;
   padding-bottom: 20px;
 }
@@ -446,6 +448,7 @@
 .blb-product-rating {
   display: flex;
   justify-content: center;
+  align-items:center;
   gap: 4px;
   margin: 8px 0;
 }
@@ -533,6 +536,31 @@
 .blb-view-btn:disabled {
   background-color: #95a5a6;
   cursor: not-allowed;
+}
+
+/* message when no category picked */
+.blb-no-category {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+}
+
+.blb-select-category-message {
+  text-align: center;
+  background: #fff;
+  border-radius: 8px;
+  padding: 28px;
+  box-shadow: 0 6px 18px rgba(12, 20, 40, 0.04);
+}
+
+.blb-reset-small {
+  padding: 6px 10px;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
 }
 
 /* No Products Message */
@@ -760,6 +788,9 @@
     text-align: center;
   }
 }
+
+
+
 
 /* Smooth transitions for all interactive elements */
 .blb-filter-section,

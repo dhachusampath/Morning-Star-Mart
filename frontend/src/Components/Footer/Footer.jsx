@@ -11,7 +11,12 @@ import {
 import { Link } from "react-router-dom";
 import { MdEmail, MdPhone, MdLocationOn } from "react-icons/md";
 import "./Footer.css";
-
+import image1 from "../../assets/Footerlogos/1.png"
+import image2 from "../../assets/Footerlogos/2.png"
+import image3 from "../../assets/Footerlogos/3.png"
+import image4 from "../../assets/Footerlogos/4.png"
+import image5 from "../../assets/Footerlogos/5.png"
+import image6 from "../../assets/Footerlogos/6.png"
 const Footer = () => {
   // Function to handle WhatsApp redirection
   const handleWhatsAppClick = (number) => {
@@ -60,7 +65,7 @@ const Footer = () => {
             <ul className="gym-footer__list">
               <li className="gym-footer__list-item">
                 <a
-                  href="https://morningstarmart.com/"
+                  href="/"
                   className="gym-footer__link"
                 >
                   Home
@@ -68,7 +73,7 @@ const Footer = () => {
               </li>
               <li className="gym-footer__list-item">
                 <a
-                  href="https://morningstarmart.com/categories"
+                  href="/categories"
                   className="gym-footer__link"
                 >
                   Shop
@@ -76,7 +81,7 @@ const Footer = () => {
               </li>
               <li className="gym-footer__list-item">
                 <a
-                  href="https://morningstarmart.com/about"
+                  href="/about"
                   className="gym-footer__link"
                 >
                   About Us
@@ -84,7 +89,7 @@ const Footer = () => {
               </li>
               <li className="gym-footer__list-item">
                 <a
-                  href="https://morningstarmart.com/contact"
+                  href="/contact"
                   className="gym-footer__link"
                 >
                   Contact
@@ -113,7 +118,7 @@ const Footer = () => {
             <ul className="gym-footer__list">
               <li className="gym-footer__list-item">
                 <a
-                  href="https://morningstarmart.com/categories"
+                  href="/categories"
                   className="gym-footer__link"
                 >
                   All Products
@@ -121,26 +126,10 @@ const Footer = () => {
               </li>
               <li className="gym-footer__list-item">
                 <a
-                  href="https://morningstarmart.com/#best-sellers"
+                  href="#best-sellers"
                   className="gym-footer__link"
                 >
                   Best Sellers
-                </a>
-              </li>
-              <li className="gym-footer__list-item">
-                <a
-                  href="https://morningstarmart.com/#special-price"
-                  className="gym-footer__link"
-                >
-                  Special Price
-                </a>
-              </li>
-              <li className="gym-footer__list-item">
-                <a
-                  href="https://morningstarmart.com/"
-                  className="gym-footer__link gym-footer__website-link"
-                >
-                  Visit Our Website
                 </a>
               </li>
             </ul>
@@ -171,7 +160,7 @@ const Footer = () => {
                 <MdEmail className="gym-footer__contact-icon" />
                 <a
                   href="mailto:healthylife@morningstarmart.com"
-                  className="gym-footer__email-link"
+                  className="gym-footer__email-link" style={{textDecoration:"none", color:"white"}}
                 >
                   healthylife@morningstarmart.com
                 </a>
@@ -182,6 +171,19 @@ const Footer = () => {
 
         {/* Footer Bottom Section */}
         <div className="gym-footer__bottom">
+
+          {/* Payment Logos Section */}
+<div className="gym-footer__payments">
+  <img src={image1} alt="Visa" />
+  <img src={image2}  alt="MasterCard" />
+  <img src={image3}  alt="American Express" />
+  <img src={image4}  alt="Dialog Genie" />
+  <img src={image5}  alt="eZ Cash" />
+  <img src={image6}  alt="Koko" />
+</div>
+
+
+
           <div className="gym-footer__social">
             <a
               href="https://www.facebook.com/profile.php?id=61578327072065"
@@ -206,20 +208,12 @@ const Footer = () => {
           <div className="gym-footer__copyright">
             <p>
               &copy; {new Date().getFullYear()}{" "}
-              <a
-                href="https://morningstarmart.com/"
-                className="gym-footer__copyright-link"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Morning Star Mart
-              </a>
-              . All rights reserved. Developed by{" "}
+                Morning Star Mart              . All rights reserved. Developed by{" "}
               <a
                 href="https://yatratechs.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="gym-footer__copyright-link"
+                className="gym-footer__copyright-link" style={{textDecoration:"none"}}
               >
                 YatraTechs
               </a>

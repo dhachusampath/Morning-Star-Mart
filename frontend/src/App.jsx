@@ -6,44 +6,69 @@ import Home from "./Pages/Home";
 import About from "./Pages/About";
 import Categories from "./Categories/Categories";
 import WhatsAppFloatIcon from "./Components/WhatsAppFloatIcon/WhatsAppFloatIcon";
-import { CartProvider } from "./Context/CartContext";
-import SideCartPanel from "./Context/CartSlideBar";
-import CartOverlay from "./Components/CartOverlay";
 import ScrollToTop from "./Components/ScrollTop";
 import ProductPage from "./Components/Product/ProductPage";
-import FullCart from "./Components/FullCart/FullCart";
-import Checkout from "./Components/Checkout/Checkout";
 import ContactPage from "./Pages/ContactPage";
 import TermsConditions from "./Pages/Policies/TermsConditions";
 import PrivacyPolicy from "./Pages/Policies/RefundPolicy";
 import RefundPolicy from "./Pages/Policies/ReturnPolicy";
+import { UserProvider } from "./Context/UserContext";
+import BlogPage from "./Pages/Blogs/page/BlogPage";
+import BlogList from "./Pages/Blogs/page/BlogList";
+import { CartProvider } from "./Context/CartContext"; // ✅ Keep this
+import CartSidebar from "./Components/Cart/CartSidebar";
+import Profile from "./Pages/Profiles/Profile";
+import CheckoutPage from "./Components/Checkout/Checkout";
 
+import AuthPage from "./Components/Auth/AuthModal";
+import MyOrders from "./Components/MyOrders/MyOrders";
+import OrderFailed from "./Components/OrderResult/OrderFailed";
+import OrderSuccess from "./Components/OrderResult/OrderSuccess";
 
 const App = () => {
   return (
     <BrowserRouter>
-      <CartProvider>
-        <Navbar />
-        <SideCartPanel />
-        <CartOverlay />
-        <ScrollToTop />
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/categories" element={<Categories />} />
-          <Route path="/cart" element={<FullCart />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/product/:id" element={<ProductPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          {/* Policy Routes */}
-          <Route path="/terms-conditions" element={<TermsConditions />} />
-          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-          <Route path="/refund-policy" element={<RefundPolicy />} />
-      
-        </Routes>
-        <WhatsAppFloatIcon />
-        <Footer />
-      </CartProvider>
+      <UserProvider>
+        {/* ✅ Wrap everything inside CartProvider */}
+        <CartProvider>
+          <Navbar />
+          <ScrollToTop />
+
+          <CartSidebar />
+
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/categories" element={<Categories />} />
+            <Route path="/product/:id" element={<ProductPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/account" element={<AuthPage />} />
+
+            {/* Policy Routes */}
+            <Route path="/terms-conditions" element={<TermsConditions />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/refund-policy" element={<RefundPolicy />} />
+
+            <Route path="/blog" element={<BlogList />} />
+            <Route path="/omega-blog" element={<BlogPage />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/my-orders" element={<MyOrders />} />
+            <Route
+  path="/order-success"
+  element={<OrderSuccess orderId={new URLSearchParams(window.location.search).get("orderId")} />}
+/>
+<Route
+  path="/order-failed"
+  element={<OrderFailed orderId={new URLSearchParams(window.location.search).get("orderId")} />}
+/>
+
+          </Routes>
+
+          <WhatsAppFloatIcon />
+          <Footer />
+        </CartProvider>
+      </UserProvider>
     </BrowserRouter>
   );
 };

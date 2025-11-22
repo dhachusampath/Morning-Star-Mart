@@ -1,104 +1,106 @@
+// Categories.jsx
 import React, { useState, useEffect } from "react";
-import {
-  FiFilter,
-  FiChevronDown,
-  FiChevronUp,
-  FiEye,
-  FiHeart,
-} from "react-icons/fi";
+import { FiFilter, FiChevronDown, FiChevronUp } from "react-icons/fi";
 import { FaStar, FaStarHalfAlt, FaRegStar } from "react-icons/fa";
 import { Link, useLocation } from "react-router-dom";
 import "./Categories.css";
+import { useUser } from "../Context/UserContext";
+
 
 const Categories = () => {
+  
+  const { API_BASE_URL  } = useUser();
+  // Filters: we keep price + in-stock only
   const [filters, setFilters] = useState({
     minPrice: 0,
     maxPrice: 60000,
     inStockOnly: false,
-    category: "all",
   });
 
   const [products, setProducts] = useState([]);
   const [filteredItems, setFilteredItems] = useState([]);
   const [showNoProducts, setShowNoProducts] = useState(false);
-  const [availabilityOpen, setAvailabilityOpen] = useState(true);
+
+  // UI state
   const [priceOpen, setPriceOpen] = useState(true);
-  const [categoryOpen, setCategoryOpen] = useState(true);
+  const [categoryOpen, setCategoryOpen] = useState(true); // <-- added to fix your error
   const [drawerOpen, setDrawerOpen] = useState(window.innerWidth > 768);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Category state: start with nothing selected (user must click)
+  const [selectedCategory, setSelectedCategory] = useState("All");
+
   const location = useLocation();
 
-  // Fetch products from backend API
+  // Use a static list (or fetch categories API if you have one)
+  const categoriesList = ["All", "Beauty", "Fitness", "Health"];
+
+  // fetch visible products endpoint
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         setLoading(true);
-        const response = await fetch("https://api.morningstarmart.com/api/products/visible");
-        
-        if (!response.ok) {
-          throw new Error(`Failed to fetch products: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        setProducts(data);
-        setFilteredItems(data);
+        const resp = await fetch(`${API_BASE_URL }/api/products`);
+        if (!resp.ok)
+          throw new Error(`Failed to fetch products: ${resp.status}`);
+        const data = await resp.json();
+        setProducts(Array.isArray(data) ? data : []);
+        // don't setFilteredItems here - we only compute when category selected
       } catch (err) {
         console.error("Error fetching products:", err);
-        setError(err.message);
+        setError(err.message || "Failed to load products");
       } finally {
         setLoading(false);
       }
     };
-
     fetchProducts();
   }, []);
 
-  // Get unique categories from fetched products - with safety checks
-  const categories = [
-    "all",
-    ...new Set(products
-      .filter(product => product && product.category) // Filter out undefined products/categories
-      .map((product) => product.category)
-    ),
-  ];
-
-  // Handle category from navigation state
+  // If navigation provides a category, preselect
   useEffect(() => {
     if (location.state?.category) {
-      setFilters((prev) => ({
-        ...prev,
-        category: location.state.category,
-      }));
+      setSelectedCategory(location.state.category);
     }
   }, [location.state]);
 
-  // Filter products based on current filters
-  useEffect(() => {
-    if (!products.length) return;
+  // Filtering logic (price + inStock + category). Only active when category selected.
+useEffect(() => {
+  if (!products.length) {
+    setFilteredItems([]);
+    setShowNoProducts(true);
+    return;
+  }
 
-    const filtered = products.filter((item) => {
-      if (!item) return false;
-      
-      const matchesPrice =
-        item.currentPrice >= filters.minPrice && item.currentPrice <= filters.maxPrice;
-      const matchesStock = !filters.inStockOnly || item.inStock;
-      const matchesCategory =
-        filters.category === "all" || item.category === filters.category;
+  const filtered = products.filter((item) => {
+    if (!item) return false;
 
-      return matchesPrice && matchesStock && matchesCategory;
-    });
-    setFilteredItems(filtered);
-    setShowNoProducts(filtered.length === 0);
-  }, [filters, products]);
+    const matchesCategory =
+      selectedCategory === "All" ||
+      String(item.category || "").trim() === String(selectedCategory).trim();
 
+    const price = Number(item.currentPrice ?? item.price ?? 0);
+    const matchesPrice =
+      price >= (Number(filters.minPrice) || 0) &&
+      price <= (Number(filters.maxPrice) || Infinity);
+
+    const inStock = Number(item.stock ?? item.inStock ?? 0) > 0;
+    const matchesStock = !filters.inStockOnly || inStock;
+
+    return matchesCategory && matchesPrice && matchesStock;
+  });
+
+  setFilteredItems(filtered);
+  setShowNoProducts(filtered.length === 0);
+}, [filters, products, selectedCategory]);
+
+  // responsive drawer behavior
   useEffect(() => {
     const handleResize = () => {
-      const isNowMobile = window.innerWidth <= 768;
-      setIsMobile(isNowMobile);
-      setDrawerOpen(!isNowMobile);
+      const nowMobile = window.innerWidth <= 768;
+      setIsMobile(nowMobile);
+      setDrawerOpen(!nowMobile);
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -109,113 +111,106 @@ const Categories = () => {
       minPrice: 0,
       maxPrice: 60000,
       inStockOnly: false,
-      category: "all",
     });
-  };
-
-  const handleCategoryChange = (category) => {
-    setFilters({ ...filters, category });
+    setSelectedCategory(null); // reset selection as well
   };
 
   const renderStars = (rating) => {
-    if (!rating) return null;
-    
+    if (!rating && rating !== 0) return null;
+    const r = Number(rating) || 0;
+    const full = Math.floor(r);
+    const half = r - full >= 0.5;
     const stars = [];
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 !== 0;
-
-    for (let i = 0; i < fullStars; i++) {
-      stars.push(<FaStar key={i} className="blb-star-icon" />);
-    }
-
-    if (hasHalfStar) {
+    for (let i = 0; i < full; i++)
+      stars.push(<FaStar key={`f-${i}`} className="blb-star-icon" />);
+    if (half)
       stars.push(<FaStarHalfAlt key="half" className="blb-star-icon" />);
-    }
-
-    const emptyStars = 5 - stars.length;
-    for (let i = 0; i < emptyStars; i++) {
-      stars.push(<FaRegStar key={`empty-${i}`} className="blb-star-icon" />);
-    }
-
+    const empties = 5 - stars.length;
+    for (let i = 0; i < empties; i++)
+      stars.push(<FaRegStar key={`e-${i}`} className="blb-star-icon" />);
     return stars;
+  };
+
+  // Build image URL safely (handles items that start with "/" already)
+  const buildImageUrl = (path) => {
+    if (!path) return "/placeholder-image.jpg";
+    if (typeof path !== "string") return "/placeholder-image.jpg";
+    if (path.startsWith("http://") || path.startsWith("https://")) return path;
+    if (path.startsWith("/")) return `${API_BASE_URL }${path}`;
+    return `${API_BASE_URL }/uploads/${path}`;
   };
 
   const ProductItem = ({ product }) => {
     if (!product) return null;
 
-    const [liked, setLiked] = useState(false);
-    const [isHovering, setIsHovering] = useState(false);
-    
-    // Use backend field names with safety checks
-    const discountPercent = product.originalPrice && product.currentPrice 
-      ? Math.round(
-          ((product.originalPrice - product.currentPrice) / product.originalPrice) * 100
-        )
-      : 0;
+    const mainImagePath =
+      Array.isArray(product.mediaGallery) && product.mediaGallery.length
+        ? product.mediaGallery[0]
+        : (product.bannerImages && product.bannerImages[0]) || null;
 
-    // Use first main image or fallback
-    const mainImage = product.mainImages?.[0]?.url || 
-                     product.images?.[0] || 
-                     "/placeholder-image.jpg";
+    const mainImage = buildImageUrl(mainImagePath);
+    const inStock = Number(product.stock ?? product.inStock ?? 0) > 0;
+
+    const original = Number(product.originalPrice ?? 0);
+    const current = Number(product.currentPrice ?? 0);
+    const discountPercent =
+      original > 0 && current < original
+        ? Math.round(((original - current) / original) * 100)
+        : 0;
 
     return (
       <div className="blb-product-card">
-        <div className="blb-product-actions"></div>
-
         {discountPercent > 0 && (
           <div className="blb-discount-badge">{discountPercent}% OFF</div>
         )}
 
-        <div
-          className="blb-product-image-container"
-          onMouseEnter={() => setIsHovering(true)}
-          onMouseLeave={() => setIsHovering(false)}
-        >
-          <Link to={`/product/${product.id || product._id}`} state={{ product }}>
+        <div className="blb-product-image-container">
+          <Link to={`/product/${product.id}`}>
             <img
-              src={`https://api.morningstarmart.com/uploads/${mainImage}`}
-              alt={product.hint || "Product image"}
-              className={`blb-product-image ${
-                isHovering ? "blb-image-hover" : ""
-              }`}
+              src={mainImage}
+              alt={product.title || "Product image"}
+              className="blb-product-image"
             />
           </Link>
-          {!product.inStock && (
-            <div className="blb-out-of-stock">Out of Stock</div>
-          )}
+          {!inStock && <div className="blb-out-of-stock">Out of Stock</div>}
         </div>
 
-        <h3 className="blb-product-title">{product.hint || "Product"}</h3>
-        <div className="blb-product-rating">
-          {renderStars(product.rating)}
-          <span className="blb-rating-count">({product.rating || 0})</span>
-        </div>
+        <h3 className="blb-product-title">{product.title || "Product"}</h3>
 
-        <div className="blb-price-container">
-          {discountPercent > 0 ? (
-            <>
-              <span className="blb-original-price">
-                Rs.{(product.originalPrice || 0).toLocaleString()}
+        {(() => {
+          const calcAvgRating = () => {
+            if (product.customerReviews?.length > 0) {
+              const total = product.customerReviews.reduce(
+                (sum, r) => sum + (r.rating || 0),
+                0
+              );
+              return total / product.customerReviews.length;
+            }
+            return Number(product.rating ?? 0);
+          };
+          const averageRating = calcAvgRating();
+          const reviewCount =
+            product.customerReviews?.length ?? product.reviewCount ?? 0;
+
+          return (
+            <div className="blb-product-rating">
+              {renderStars(averageRating)}
+              <span className="blb-rating-value">
+                {averageRating.toFixed(1)}
               </span>
-              <span className="blb-discount-price">
-                Rs.{(product.currentPrice || 0).toLocaleString()}
-              </span>
-            </>
-          ) : (
-            <span className="blb-final-price">
-              Rs.{(product.currentPrice || 0).toLocaleString()}
-            </span>
-          )}
-        </div>
+              <span className="blb-rating-count">({reviewCount} reviews)</span>
+            </div>
+          );
+        })()}
 
         <div className="blb-product-cta">
           <Link
-            to={`/product/${product.id || product._id}`}
+            to={`/product/${product.id}`}
             state={{ product }}
             className="blb-product-link"
           >
-            <button className="blb-view-btn" disabled={!product.inStock}>
-              {product.inStock ? "View Details" : "Notify Me"}
+            <button className="blb-view-btn" disabled={!inStock}>
+              {inStock ? "View Details" : "Notify Me"}
             </button>
           </Link>
         </div>
@@ -228,7 +223,7 @@ const Categories = () => {
       return (
         <div className="blb-product-grid">
           <div className="blb-loading">
-            <div className="blb-loading-spinner"></div>
+            <div className="blb-loading-spinner" />
             <p>Loading products...</p>
           </div>
         </div>
@@ -242,12 +237,27 @@ const Categories = () => {
             <div className="blb-error-icon">⚠️</div>
             <h3 className="blb-error-title">Error loading products</h3>
             <p className="blb-error-message">{error}</p>
-            <button 
-              className="blb-retry-btn" 
+            <button
+              className="blb-retry-btn"
               onClick={() => window.location.reload()}
             >
               Try Again
             </button>
+          </div>
+        </div>
+      );
+    }
+
+    // If no category selected, show prompt
+    if (!selectedCategory) {
+      return (
+        <div className="blb-product-grid blb-no-category">
+          <div className="blb-select-category-message">
+            <h3>Please select a category</h3>
+            <p>
+              Choose a category from the filters to view products. For example,
+              click <strong>Fitness</strong>.
+            </p>
           </div>
         </div>
       );
@@ -273,21 +283,11 @@ const Categories = () => {
 
     return (
       <div className="blb-product-grid">
-        {filteredItems.map((product) => (
-          <ProductItem key={product._id || product.id} product={product} />
+        {filteredItems.map((p) => (
+          <ProductItem key={p.id ?? p._id} product={p} />
         ))}
       </div>
     );
-  };
-
-  const getCategoryDisplayName = (category) => {
-    if (!category) return "All Products";
-    if (category === "all") return "All Products";
-    
-    // Add safety check for category string
-    if (typeof category !== 'string') return "All Products";
-    
-    return category.charAt(0).toUpperCase() + category.slice(1) + " Products";
   };
 
   return (
@@ -297,8 +297,7 @@ const Categories = () => {
           className="blb-filter-button"
           onClick={() => setDrawerOpen(true)}
         >
-          <FiFilter size={20} className="blb-filter-icon" />
-          Filters
+          <FiFilter size={20} className="blb-filter-icon" /> Filters
         </button>
       )}
 
@@ -307,7 +306,7 @@ const Categories = () => {
       )}
 
       <div className="blb-content-wrapper">
-        <div
+        <aside
           className={`blb-filter-sidebar ${
             drawerOpen ? "blb-sidebar-open" : ""
           }`}
@@ -323,13 +322,102 @@ const Categories = () => {
           )}
 
           <div className="blb-filter-content">
-            <h1 className="blb-category-title">Categories</h1>
+            <h1 className="blb-category-title">Filters</h1>
             <p className="blb-product-count">
               {loading ? "Loading..." : `${filteredItems.length} products`}
             </p>
 
-            {/* Category Filter */}
+            {/* Availability / Price */}
             <div className="blb-filter-section">
+              <div
+                className="blb-filter-header"
+                onClick={() => setPriceOpen(!priceOpen)}
+              >
+                <span className="blb-filter-label">AVAILABILITY & PRICE</span>
+                <span>
+                  {priceOpen ? (
+                    <FiChevronUp className="blb-dropdown-icon" />
+                  ) : (
+                    <FiChevronDown className="blb-dropdown-icon" />
+                  )}
+                </span>
+              </div>
+              {priceOpen && (
+                <>
+                  <div className="blb-checkbox-group">
+                    <label className="blb-checkbox-label">
+                      <input
+                        type="checkbox"
+                        className="blb-checkbox"
+                        checked={filters.inStockOnly}
+                        onChange={(e) =>
+                          setFilters({
+                            ...filters,
+                            inStockOnly: e.target.checked,
+                          })
+                        }
+                      />
+                      <span className="blb-checkbox-text">In stock only</span>
+                    </label>
+                  </div>
+
+                  <div className="blb-price-range">
+                    <div className="blb-price-inputs">
+                      <div className="blb-price-input-group">
+                        <label className="blb-price-label">From</label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={filters.minPrice}
+                          onChange={(e) =>
+                            setFilters({
+                              ...filters,
+                              minPrice: parseInt(e.target.value) || 0,
+                            })
+                          }
+                          className="blb-price-input"
+                        />
+                      </div>
+                      <div className="blb-price-input-group">
+                        <label className="blb-price-label">To</label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={filters.maxPrice}
+                          onChange={(e) =>
+                            setFilters({
+                              ...filters,
+                              maxPrice: parseInt(e.target.value) || 0,
+                            })
+                          }
+                          className="blb-price-input"
+                        />
+                      </div>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="60000"
+                      value={filters.maxPrice}
+                      onChange={(e) =>
+                        setFilters({
+                          ...filters,
+                          maxPrice: parseInt(e.target.value),
+                        })
+                      }
+                      className="blb-price-slider"
+                    />
+                    <div className="blb-price-range-values">
+                      <span>Rs.0</span>
+                      <span>Rs.60000</span>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* CATEGORY FILTER */}
+            <div className="blb-filter-section" style={{ marginTop: 12 }}>
               <div
                 className="blb-filter-header"
                 onClick={() => setCategoryOpen(!categoryOpen)}
@@ -343,132 +431,28 @@ const Categories = () => {
                   )}
                 </span>
               </div>
+
               {categoryOpen && (
-                <div className="blb-category-list">
-                  {categories.length > 0 ? (
-                    categories.map((category) => (
-                      <button
-                        key={category}
-                        className={`blb-category-btn ${
-                          filters.category === category ? "active" : ""
-                        }`}
-                        onClick={() => handleCategoryChange(category)}
-                      >
-                        {category === "all"
-                          ? "All Products"
-                          : typeof category === 'string' 
-                            ? category.charAt(0).toUpperCase() + category.slice(1)
-                            : category}
-                      </button>
-                    ))
-                  ) : (
-                    <p className="blb-no-categories">No categories available</p>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Availability Filter */}
-            <div className="blb-filter-section">
-              <div
-                className="blb-filter-header"
-                onClick={() => setAvailabilityOpen(!availabilityOpen)}
-              >
-                <span className="blb-filter-label">AVAILABILITY</span>
-                <span>
-                  {availabilityOpen ? (
-                    <FiChevronUp className="blb-dropdown-icon" />
-                  ) : (
-                    <FiChevronDown className="blb-dropdown-icon" />
-                  )}
-                </span>
-              </div>
-              {availabilityOpen && (
                 <div className="blb-checkbox-group">
-                  <label className="blb-checkbox-label">
-                    <input
-                      type="checkbox"
-                      className="blb-checkbox"
-                      checked={filters.inStockOnly}
-                      onChange={(e) =>
-                        setFilters({
-                          ...filters,
-                          inStockOnly: e.target.checked,
-                        })
-                      }
-                    />
-                    <span className="blb-checkbox-text">In stock only</span>
-                  </label>
-                </div>
-              )}
-            </div>
-
-            {/* Price Filter */}
-            <div className="blb-filter-section">
-              <div
-                className="blb-filter-header"
-                onClick={() => setPriceOpen(!priceOpen)}
-              >
-                <span className="blb-filter-label">PRICE</span>
-                <span>
-                  {priceOpen ? (
-                    <FiChevronUp className="blb-dropdown-icon" />
-                  ) : (
-                    <FiChevronDown className="blb-dropdown-icon" />
-                  )}
-                </span>
-              </div>
-              {priceOpen && (
-                <div className="blb-price-range">
-                  <div className="blb-price-inputs">
-                    <div className="blb-price-input-group">
-                      <label className="blb-price-label">From</label>
+                  {categoriesList.map((cat) => (
+                    <label key={cat} className="blb-checkbox-label">
                       <input
-                        type="number"
-                        min={0}
-                        value={filters.minPrice}
-                        onChange={(e) =>
-                          setFilters({
-                            ...filters,
-                            minPrice: parseInt(e.target.value) || 0,
-                          })
-                        }
-                        className="blb-price-input"
+                        type="radio"
+                        name="category"
+                        className="blb-checkbox"
+                        checked={selectedCategory === cat}
+                        onChange={() => setSelectedCategory(cat)}
                       />
-                    </div>
-                    <div className="blb-price-input-group">
-                      <label className="blb-price-label">To</label>
-                      <input
-                        type="number"
-                        min={0}
-                        max={60000}
-                        value={filters.maxPrice}
-                        onChange={(e) =>
-                          setFilters({
-                            ...filters,
-                            maxPrice: parseInt(e.target.value) || 0,
-                          })
-                        }
-                        className="blb-price-input"
-                      />
-                    </div>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="60000"
-                    value={filters.maxPrice}
-                    onChange={(e) =>
-                      setFilters({
-                        ...filters,
-                        maxPrice: parseInt(e.target.value),
-                      })
-                    }
-                    className="blb-price-slider"
-                  />
-                  <div className="blb-price-range-values">
-                    <span>Rs.0</span>
-                    <span>Rs.60000</span>
+                      <span className="blb-checkbox-text">{cat}</span>
+                    </label>
+                  ))}
+                  <div style={{ marginTop: 8 }}>
+                    <button
+                      className="blb-reset-small"
+                      onClick={() => setSelectedCategory(null)}
+                    >
+                      Clear
+                    </button>
                   </div>
                 </div>
               )}
@@ -478,14 +462,16 @@ const Categories = () => {
               Reset Filters
             </button>
           </div>
-        </div>
+        </aside>
 
-        <div className="blb-product-listing">
+        <main className="blb-product-listing">
           <div className="blb-sorting-header">
             <h1 className="blb-filter-title">
-              {getCategoryDisplayName(filters.category)}
+              {selectedCategory
+                ? `${selectedCategory} Products`
+                : "All Products"}
             </h1>
-            <select className="blb-sort-dropdown">
+            <select className="blb-sort-dropdown" onChange={() => {}}>
               <option value="">Sort By</option>
               <option value="bestselling">Best Selling</option>
               <option value="highlow">Price: High to Low</option>
@@ -493,8 +479,9 @@ const Categories = () => {
               <option value="alpha">Alphabetical</option>
             </select>
           </div>
+
           <ProductList />
-        </div>
+        </main>
       </div>
     </div>
   );
