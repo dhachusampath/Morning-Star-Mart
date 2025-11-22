@@ -7,8 +7,8 @@ const router = express.Router();
 const transporter = nodemailer.createTransport({
   service: 'gmail', // You can use other services like 'smtp.example.com'
   auth: {
-    user: process.env.EMAIL_USER, // Your email address
-    pass: process.env.EMAIL_PASS  // Your email password or app-specific password
+    user: process.env.MAIL_USER, // Your email address
+    pass: process.env.MAIL_PASS  // Your email password or app-specific password
   }
 });
 

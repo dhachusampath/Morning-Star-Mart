@@ -1,33 +1,20 @@
-const mongoose=  require('mongoose');
+// models/CartModel.js
+const mongoose = require("mongoose");
 
 const CartItemSchema = new mongoose.Schema({
-product:{
-  type:mongoose.Schema.Types.ObjectId,
-  ref:"Product",
-  required:true,
-},
-quantity:{
-  type:Number,
-  required:true,
-  min:1,
-  default:1,
-},
-selected:{
-  type:Boolean,
-  default:true,
-}
+  productId: { type: mongoose.Schema.Types.ObjectId, ref: "MorningMartProduct", required: true },
+  name: { type: String, required: true },
+  price: { type: Number, required: true },
+  image: { type: String, required: true },
+  quantity: { type: Number, default: 1 }, // ⭐ Quantity stored here
 });
 
-const CartSchema = new mongoose.Schema({
-  user:{
-    type:mongoose.Schema.Types.ObjectId,
-    ref:"User",
-    required:true,
-    unique:true,
+const CartSchema = new mongoose.Schema(
+  {
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: "MorningmartUsers", unique: true, required: true },
+    cartItems: [CartItemSchema],
   },
-  items:[CartItemSchema],
-},{
-  timestamps:true
-})
+  { timestamps: true }
+);
 
-module.exports = mongoose.model("Cart",CartSchema);
+module.exports = mongoose.model("MorningMartCart", CartSchema);

@@ -1,15 +1,18 @@
 const express = require("express");
 const router = express.Router();
-const cartController = require("../controllers/cartController");
-const { protect } = require("../middleware/auth");
+const cartController = require("../controllers/CartController");
+const auth = require("../middleware/authMiddleware");
 
-// Protected routes (require authentication)
-router.use(protect);
+// Add item to cart
+router.post("/add", auth, cartController.addToCart);
 
-router.get("/", cartController.getCart);
-router.post("/", cartController.addToCart);
-router.put("/:itemId", cartController.updateCartItem);
-router.delete("/:itemId", cartController.removeFromCart);
-router.delete("/", cartController.clearCart);
+// Get user cart
+router.get("/", auth, cartController.getCart);
+
+// Update quantity  ⭐ FRONTEND WILL CALL THIS
+router.put("/quantity", auth, cartController.updateQuantity);
+
+// Remove item from cart
+router.delete("/:productId", auth, cartController.removeItem);
 
 module.exports = router;

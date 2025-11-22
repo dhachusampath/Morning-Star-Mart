@@ -1,21 +1,27 @@
-const express = require('express');
-const { createOrder, getOrders } = require('../controllers/orderController.js');
-const multer = require('multer');
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, 'uploads/'); // Specify the folder to store images
-  },
-  filename: (req, file, cb) => {
-    cb(null, `${Date.now()}-${file.originalname}`);
-  }
-});
-
-const upload = multer({ storage: storage });
+const express = require("express");
+const {
+  createOrder,
+  verifyPayment,
+  paymentCallback,
+  paymentWebhook,
+  getAllOrders,
+  getOrdersByUser,
+  getOrderById,
+  createOrderCOD,
+} = require("../controllers/orderController");
 
 const router = express.Router();
 
-router.post('/create', upload.single('paymentScreenshot'), createOrder);
-router.get('/:userId', getOrders);
+// PAYMENT ROUTES
+router.post("/create", createOrder);
+router.get("/verify/:transactionId", verifyPayment);
+router.post("/payments/webhook", paymentWebhook);
+router.get("/callback", paymentCallback);
+router.post("/create-cod", createOrderCOD);
+
+// ORDER RETRIEVAL ROUTES
+router.get("/all", getAllOrders);             
+router.get("/user/:userId", getOrdersByUser); 
+router.get("/:orderId", getOrderById);        
 
 module.exports = router;

@@ -1,251 +1,281 @@
-// const OrderModel = require('../models/OrderModel.js');
-// const CartModel = require('../models/CartModel.js');
+// controllers/OrderController.js
 
-// // Create a new order
-// const createOrder = async (req, res) => {
-//   const { userId, items, subtotal, total, shippingDetails, paymentMethod, paymentDetails, transactionId } = req.body;
+const axios = require("axios");
+const Order = require("../models/OrderModel");
+const dotenv = require("dotenv");
 
-//   try {
-//     // Validate the presence of required fields
-//     if (!shippingDetails.phone) {
-//       return res.status(400).json({ error: 'Phone number is required for shipping details' });
-//     }
-    
-//     // Validate payment details based on the payment method
-//     if (paymentMethod === 'UPI' && !paymentDetails.upiId) {
-//       return res.status(400).json({ error: 'UPI ID is required for UPI payments' });
-//     }
-//     if (paymentMethod === 'Bank' && (!paymentDetails.bankDetails || !paymentDetails.bankDetails.accountNumber)) {
-//       return res.status(400).json({ error: 'Bank details are required for Bank payments' });
-//     }
+// ⭐ Correct email functions
+const { 
+  sendClientMail, 
+  sendAdminMail, 
+  sendStatusUpdateEmail 
+} = require("../utils/sendEmail");
 
-//     // Create a new order
-//     const newOrder = new OrderModel({
-//       userId,
-//       items,
-//       subtotal,
-//       total,
-//       shippingDetails,
-//       paymentMethod,
-//       paymentDetails,
-//       transactionId,
-//     });
+dotenv.config();
 
-//     const savedOrder = await newOrder.save();
+const GENIE_BASE = process.env.GENIE_BASE_URL;
 
-//     // Clear the cart after order is placed
-//     await CartModel.findOneAndUpdate({ userId }, { items: [] }); // Update to clear items from cart
+// Genie Headers
+const headers = {
+  Authorization: process.env.GENIE_APP_KEY,
+  "X-APP-ID": process.env.GENIE_APP_ID,
+  "Content-Type": "application/json",
+};
 
-//     res.status(201).json(savedOrder);
-//   } catch (err) {
-//     res.status(400).json({ error: err.message });
-//   }
-// };
+// -----------------------------------------------------
+// ⭐ Auto Generate Next Order Number + MM Format
+// -----------------------------------------------------
+const generateOrderNumber = async () => {
+  const lastOrder = await Order.findOne().sort({ orderNumber: -1 });
 
-// // Get orders by user
-// const getOrders = async (req, res) => {
-//   const { userId } = req.params;
+  const nextNumber = lastOrder?.orderNumber ? lastOrder.orderNumber + 1 : 1;
 
-//   try {
-//     // Find orders by userId and populate userId with name and items.productId with product details
-//     const orders = await OrderModel.find({ userId })
-//       .populate('userId', 'name') // Populate the userId with only the name field
-//       .populate('items.productId'); // Populate the productId in items
+  const formattedOrderId = `MM-${String(nextNumber).padStart(3, "0")}`;
 
-//     res.status(200).json(orders);
-//   } catch (err) {
-//     res.status(400).json({ error: err.message });
-//   }
-// };
+  return { nextNumber, formattedOrderId };
+};
 
-// module.exports = {
-//   createOrder,
-//   getOrders,
-// };
-const OrderModel = require('../models/OrderModel.js');
-const CartModel = require('../models/CartModel.js');
-const nodemailer = require('nodemailer');
-const fs = require('fs');
-const path = require('path');
 
-// Create a new order
+// -----------------------------------------------------
+// 1️⃣ ONLINE PAYMENT ORDER (GENIE)
+// -----------------------------------------------------
 const createOrder = async (req, res) => {
-  const { userId, items, subtotal, total, shippingDetails, paymentMethod, paymentDetails, transactionId } = req.body;
-
-  // Assuming screenshot file is uploaded using multer
-  const screenshot = req.file ? req.file.path : null;
-
   try {
-    // Validate shipping details and payment details based on the payment method
-    if (!shippingDetails.email) {
-      return res.status(400).json({ error: 'Buyer email is required in shipping details.' });
-    }
+    const data = req.body;
 
-    // Create a new order
-    const newOrder = new OrderModel({
-      userId,
-      items,
-      subtotal,
-      total,
-      shippingDetails,
-      paymentMethod,
-      paymentDetails: {
-        screenshot // Include the screenshot file path
-      },
-      transactionId
+    if (!data.userId)
+      return res.status(400).json({ success: false, message: "userId required" });
+
+    // GET ORDER ID
+    const { nextNumber, formattedOrderId } = await generateOrderNumber();
+
+    const originalAmount = Number(data.total);
+    const amountLKR = Math.round(originalAmount * 100);
+
+    // CREATE ORDER FIRST
+    const newOrder = await Order.create({
+      orderId: formattedOrderId,
+      orderNumber: nextNumber,
+      userId: data.userId,
+      ...data,
+      total: originalAmount,
+      paymentMethod: "ONLINE",
+      status: "PENDING",
+      shippingStatus: "PROCESSING",
     });
 
-    // Save the order to the database
-    const savedOrder = await newOrder.save();
+    // GENIE PAYMENT PAYLOAD
+    const payload = {
+      amount: amountLKR,
+      currency: "LKR",
+      localId: formattedOrderId,
+      redirectUrl: `${process.env.REDIRECT_URL}?orderId=${formattedOrderId}`,
+      webhook: `${process.env.BACKEND_URL}/api/orders/payments/webhook`,
+      customerReference: formattedOrderId,
+    };
 
-    // Populate the product details in items
-    const populatedOrder = await OrderModel.findById(savedOrder._id)
-      .populate('items.productId', 'name images price'); // Populate product details
+    const response = await axios.post(
+      `${GENIE_BASE}/public/v2/transactions`,
+      payload,
+      { headers }
+    );
 
-    // Clear the cart after order is placed
-    await CartModel.findOneAndUpdate({ userId }, { items: [] });
-
-    // Set up nodemailer transporter
-    const transporter = nodemailer.createTransport({
-      service: 'Gmail',
-      auth: {
-        user: "lecotrus2019@gmail.com",
-        pass: "ubrv oyyg jqlm xoka", // Make sure to use environment variables for sensitive data
-      },
+    // SAVE TRANSACTION ID
+    await Order.findByIdAndUpdate(newOrder._id, {
+      transactionId: response.data.id,
+      genieTransaction: response.data,
     });
 
-    // Buyer email template
-    const buyerEmailTemplate = `
-      <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #f9f9f9; border: 1px solid #ddd; border-radius: 10px;">
-        <h2 style="color: #333;">Order Confirmation</h2>
-        <p style="font-size: 16px;">Thank you for your order! Your order ID is <strong>${populatedOrder._id}</strong>.</p>
-        <p style="font-size: 16px;">We will notify you once it ships.</p>
+    return res.json({
+      success: true,
+      paymentUrl: response.data.shortUrl || response.data.url,
+      orderId: formattedOrderId,
+      transactionId: response.data.id,
+    });
 
-        <h3 style="color: #333;">Order Details</h3>
-        <ul style="list-style-type: none; padding: 0;">
-          ${populatedOrder.items.map(item => `
-            <li style="background-color: #fff; margin-bottom: 15px; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
-              <div style="display: flex; align-items: center;">
-                <img src="https://lecotrus.com/api/images/${item.productId.images[0]}" alt="${item.productId.name}" style="width: 80px; height: 80px; object-fit: cover; margin-right: 15px; border-radius: 5px;" />
-                <div>
-                  <p style="margin: 0; font-weight: bold;">${item.productId.name}</p>
-                  <p style="margin: 5px 0;">Quantity: ${item.quantity}</p>
-                  <p style="margin: 5px 0;">Price: ₹${item.productId.price.toFixed(2)}</p>
-                </div>
-              </div>
-            </li>
-          `).join('')}
-        </ul>
-
-        <h3 style="color: #333;">Total: ₹${total.toFixed(2)}</h3>
-        <p style="font-size: 16px;">Your order will be processed shortly. You can track the status of your order in your account.</p>
-        
-        <div style="text-align: center; margin-top: 20px;">
-          <a href="https://yourstore.com/account/orders" 
-             style="background-color: #4CAF50; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold;">
-            Visit Your Account
-          </a>
-          <p style="margin-top: 10px; font-size: 14px; color: #555;">or <a href="https://yourstore.com" style="color: #4CAF50; text-decoration: none;">return to our store</a> for more shopping!</p>
-        </div>
-
-        <p style="color: #555; margin-top: 20px; font-size: 14px;">If you have any questions, feel free to contact our support team.</p>
-        <p style="font-size: 12px; color: #aaa;">This is an automated message, please do not reply.</p>
-      </div>
-    `;
-
-    const buyerMailOptions = {
-      from: "lecotrus2019@gmail.com",
-      to: shippingDetails.email,
-      subject: 'Order Confirmation',
-      html: buyerEmailTemplate,
-    };
-
-    // Send email to the buyer
-    await transporter.sendMail(buyerMailOptions);
-
-    // Seller email template
-    const sellerEmailTemplate = `
-      <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #f9f9f9; border: 1px solid #ddd; border-radius: 10px;">
-        <h2 style="color: #333;">New Order Received</h2>
-        <p>A new order has been placed! Here are the details:</p>
-
-        <h3>Order Details</h3>
-        <p><strong>Order ID:</strong> ${populatedOrder._id}</p>
-        <p><strong>Buyer Email:</strong> ${shippingDetails.email}</p>
-        <p><strong>Buyer Mobile Number:</strong> ${shippingDetails.phoneNumber}</p>
-        <p><strong>Total:</strong> ₹${total.toFixed(2)}</p>
-
-        <h3>Items Ordered:</h3>
-        <ul style="list-style-type: none; padding: 0;">
-          ${populatedOrder.items.map(item => `
-            <li style="background-color: #fff; margin-bottom: 15px; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
-              <div style="display: flex; align-items: center;">
-                <img src="https://lecotrus.com/api/images/${item.productId.images[0]}" alt="${item.productId.name}" style="width: 80px; height: 80px; object-fit: cover; margin-right: 15px; border-radius: 5px;" />
-                <div>
-                  <p style="margin: 0;"><strong>${item.productId.name}</strong></p>
-                  <p style="margin: 5px 0;">Quantity: ${item.quantity}</p>
-                  <p style="margin: 5px 0;">Price: ₹${item.productId.price.toFixed(2)}</p>
-                </div>
-              </div>
-            </li>
-          `).join('')}
-        </ul>
-
-        <p style="margin-top: 20px;">Please proceed with the fulfillment process. Click the button below to manage the order.</p>
-        
-        <div style="text-align: center; margin-top: 30px;">
-          <a href="https://yourstore.com/admin/orders/${populatedOrder._id}" 
-             style="background-color: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">
-            Go to Store
-          </a>
-        </div>
-
-        <p style="color: #555; margin-top: 40px; font-size: 12px;">If you have any questions, feel free to contact us.</p>
-      </div>
-    `;
-
-    const sellerMailOptions = {
-      from: "official@lecotrus.com",
-      to: "lecotrus2019@gmail.com",
-      subject: 'New Order Received',
-      html: sellerEmailTemplate,
-    };
-
-    // Send email to the seller
-    await transporter.sendMail(sellerMailOptions);
-
-    // Send the populated order details in response
-    res.status(201).json(populatedOrder);
   } catch (err) {
-    // Clean up the uploaded screenshot if there's an error
-    if (screenshot) {
-      fs.unlink(screenshot, (err) => {
-        if (err) console.error('Error deleting file:', err);
-      });
-    }
-    res.status(500).json({ error: 'Order creation failed', details: err });
+    console.log("🔥 Online Order Error:", err.message);
+    return res.status(500).json({ success: false, error: err.message });
   }
 };
 
-// Get orders by user
-const getOrders = async (req, res) => {
-  const { userId } = req.params;
 
+// -----------------------------------------------------
+// 2️⃣ COD ORDER CREATION
+// -----------------------------------------------------
+const createOrderCOD = async (req, res) => {
   try {
-    // Find orders by userId and populate user and product details
-    const orders = await OrderModel.find({ userId })
-      .populate('items.productId', 'name images price')
-      .sort({ createdAt: -1 });
+    const data = req.body;
 
-    // Send the orders in the response
-    res.status(200).json(orders);
+    if (!data.userId)
+      return res.status(400).json({ success: false, message: "userId required" });
+
+    const { nextNumber, formattedOrderId } = await generateOrderNumber();
+
+    const order = await Order.create({
+      orderId: formattedOrderId,
+      orderNumber: nextNumber,
+      userId: data.userId,
+      items: data.items,
+      shipping: data.shipping,
+      billing: data.billing,
+      subtotal: data.subtotal,
+      shippingFee: data.shippingFee,
+      tax: data.tax,
+      coupon: data.coupon,
+      total: data.total,
+      email: data.email,
+      paymentMethod: "COD",
+      status: "PENDING",
+      shippingStatus: "PROCESSING",
+    });
+
+    // 📧 Send Email to Client & Admin
+    sendClientMail(order);
+    sendAdminMail(order);
+
+    return res.json({ success: true, orderId: formattedOrderId });
+
   } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch orders', details: err });
+    console.log("❌ COD Error:", err.message);
+    return res.status(500).json({ success: false, error: err.message });
   }
 };
 
-// Export the controller functions
+
+// -----------------------------------------------------
+// 3️⃣ VERIFY PAYMENT STATUS (ONLINE)
+// -----------------------------------------------------
+const verifyPayment = async (req, res) => {
+  try {
+    const { transactionId } = req.params;
+
+    const trxRes = await axios.get(
+      `${GENIE_BASE}/public/transactions/${transactionId}`,
+      { headers }
+    );
+
+    const status = trxRes.data.state;
+
+    const order = await Order.findOne({ transactionId });
+    if (!order) {
+      return res.json({ success: false, message: "Order not found" });
+    }
+
+    if (status === "CONFIRMED") {
+      order.status = "PAID";
+      order.paymentVerifiedAt = new Date();
+      await order.save();
+
+      // online payment success email
+      sendClientMail(order);
+      sendAdminMail(order);
+    } 
+    else if (["FAILED", "CANCELLED"].includes(status)) {
+      order.status = "FAILED";
+      await order.save();
+    }
+
+    return res.json({ success: true, order, status });
+
+  } catch (err) {
+    console.log("❌ verifyPayment Error:", err.message);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+
+// -----------------------------------------------------
+// 4️⃣ WEBHOOK (ONLINE)
+// -----------------------------------------------------
+const paymentWebhook = async (req, res) => {
+  try {
+    const { transactionId, state } = req.body;
+
+    const order = await Order.findOne({ transactionId });
+    if (!order) return res.json({ success: false });
+
+    if (state === "CONFIRMED") {
+      order.status = "PAID";
+      order.paymentVerifiedAt = new Date();
+      await order.save();
+
+      sendClientMail(order);
+      sendAdminMail(order);
+    } 
+    else if (["FAILED", "CANCELLED"].includes(state)) {
+      order.status = "FAILED";
+      await order.save();
+    }
+
+    return res.json({ success: true });
+
+  } catch (err) {
+    return res.status(500).json({ success: false });
+  }
+};
+
+
+// -----------------------------------------------------
+// 5️⃣ CALLBACK
+// -----------------------------------------------------
+const paymentCallback = (req, res) => {
+  const { orderId, transactionId } = req.query;
+  return res.redirect(
+    `${process.env.REDIRECT_URL}?orderId=${orderId}&transactionId=${transactionId}`
+  );
+};
+
+
+// -----------------------------------------------------
+// 6️⃣ GET ALL ORDERS
+// -----------------------------------------------------
+const getAllOrders = async (req, res) => {
+  try {
+    const orders = await Order.find().sort({ createdAt: -1 });
+    res.json({ success: true, orders });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+
+// -----------------------------------------------------
+// 7️⃣ GET USER ORDERS
+// -----------------------------------------------------
+const getOrdersByUser = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const orders = await Order.find({ userId }).sort({ createdAt: -1 });
+    res.json({ success: true, orders });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+
+// -----------------------------------------------------
+// 8️⃣ GET SINGLE ORDER
+// -----------------------------------------------------
+const getOrderById = async (req, res) => {
+  try {
+    const { orderId } = req.params;
+    const order = await Order.findOne({ orderId });
+    if (!order) return res.json({ success: false, message: "Not found" });
+    res.json({ success: true, order });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+
 module.exports = {
   createOrder,
-  getOrders,
+  createOrderCOD,
+  verifyPayment,
+  paymentWebhook,
+  paymentCallback,
+  getAllOrders,
+  getOrdersByUser,
+  getOrderById,
 };
