@@ -1,0 +1,171 @@
+.mm-report-container {
+  padding: 30px;
+  font-family: 'Poppins', sans-serif;
+  color: white;
+}
+
+.mm-report-title {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.mm-report-selector {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.mm-report-dropdown {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: none;
+  background: #222;
+  color: #fff;
+  font-size: 16px;
+  outline: none;
+}
+
+.mm-export-btn {
+  padding: 10px 16px;
+  border: none;
+  background: #007bff;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.mm-export-btn:hover {
+  background: #0056c1;
+}
+
+.mm-report-table-wrapper {
+  background: #1b1b1b;
+  padding: 20px;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+.mm-report-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.mm-report-table th {
+  background: #121212;
+  padding: 12px;
+  color: #00d4ff;
+  text-align: left;
+  border-bottom: 2px solid #2f2f2f;
+}
+
+.mm-report-table td {
+  padding: 10px;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.mm-report-empty {
+  margin-top: 20px;
+  text-align: center;
+  color: #ccc;
+}
+.mm-report-container {
+  padding: 30px;
+  color: #fff;
+}
+
+.mm-report-title {
+  font-size: 26px;
+  margin-bottom: 20px;
+  font-weight: 700;
+}
+
+.mm-report-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.mm-report-select {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #222;
+  color: white;
+  border: none;
+}
+
+.mm-date-display {
+  padding: 10px 14px;
+  background: #333;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid #444;
+}
+
+.mm-calendar-box {
+  position: absolute;
+  z-index: 50;
+  margin-top: 10px;
+  background: #111;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.mm-apply-btn {
+  margin-top: 10px;
+  padding: 8px 12px;
+  width: 100%;
+  background: #28a745;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+}
+
+.mm-export-btn {
+  padding: 10px 14px;
+  background: #007bff;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  border: none;
+  transition: 0.3s;
+}
+
+.mm-export-btn:hover {
+  background: #005fcc;
+}
+
+.mm-report-table-wrapper {
+  margin-top: 20px;
+  background: #181818;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.mm-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: white;
+}
+
+.mm-report-table th {
+  padding: 12px;
+  background: #202020;
+  text-align: left;
+}
+
+.mm-report-table td {
+  padding: 10px;
+  border-bottom: 1px solid #333;
+}
+
+.mm-empty-report {
+  text-align: center;
+  padding: 20px;
+  color: #bbb;
+}

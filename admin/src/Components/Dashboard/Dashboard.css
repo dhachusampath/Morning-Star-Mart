@@ -1,0 +1,138 @@
+/* MAIN DASHBOARD */
+.admin-dashboard {
+  padding: 30px;
+  font-family: "Poppins", sans-serif;
+  background: #fafafa; /* light clean background */
+  min-height: 100vh;
+}
+
+/* TITLE */
+.admin-title {
+  font-size: 28px;
+  margin-bottom: 18px;
+  font-weight: 700;
+  color: #111;
+}
+
+/* METRICS GRID */
+.admin-metrics-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+/* METRIC CARD */
+.admin-metric-card {
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: 0.25s ease-in-out;
+  color: black;
+}
+
+.admin-metric-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+/* ICONS */
+.admin-icon {
+  font-size: 34px;
+  margin-bottom: 12px;
+  color: #333;
+}
+
+/* NUMBERS */
+.admin-metric-card h3 {
+  font-size: 22px;
+  color: #111;
+  font-weight: 700;
+}
+
+/* LABEL */
+.admin-metric-card p {
+  margin-top: 5px;
+  color: #666;
+  font-size: 14px;
+}
+
+/* CHARTS ROW */
+.admin-charts-row {
+  margin-top: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+}
+
+/* CHART BOX */
+.admin-chart-box {
+  background: white;
+  color: black;
+  padding: 20px;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.admin-chart-box h3 {
+  font-size: 18px;
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: #111;
+}
+
+/* TOP PRODUCTS */
+.admin-top-products {
+  margin: 40px 0px;
+}
+
+.admin-top-products h2 {
+  margin-bottom: 12px;
+  color: #111;
+}
+
+/* TABLE */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+/* HEADERS */
+.admin-table th {
+  padding: 14px;
+  background: #f2f2f2;
+  font-size: 14px;
+  font-weight: 600;
+  color: black;
+  text-align: left;
+  border-bottom: 1px solid #e6e6e6;
+}
+
+/* ROWS */
+.admin-table td {
+  padding: 14px;
+  font-size: 14px;
+  color: #333;
+  border-bottom: 1px solid #eee;
+}
+
+/* LOADING */
+.admin-loading {
+  padding: 40px;
+  text-align: center;
+  font-size: 18px;
+  color: #333;
+}

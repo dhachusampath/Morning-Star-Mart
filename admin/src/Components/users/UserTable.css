@@ -1,0 +1,157 @@
+/* ================= TABLE WRAPPER ================= */
+.user-table-wrapper {
+  padding: 30px;
+  color: #000000;
+  background-color: #000000;
+}
+
+.user-table-title {
+  font-size: 24px;
+  margin-bottom: 20px;
+  color: white;
+  font-weight: 600;
+}
+
+/* ================= TABLE ================= */
+.user-table {
+  width: 100%;
+  border-collapse: collapse;
+  backdrop-filter: blur(12px);
+  background-color: white;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.user-table th {
+  background-color: white;
+  color: #000000;
+  padding: 14px;
+  text-align: left;
+  font-weight: 500;
+}
+
+.user-table td {
+  padding: 12px;
+  border-bottom: 1px solid #333;
+  color: #000000;
+}
+
+.user-avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* ================= VIEW BUTTON ================= */
+.view-btn {
+  background: #1f1f1f;
+  border: none;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: white;
+  transition: 0.2s;
+}
+
+.view-btn:hover {
+  background: #333;
+}
+
+/* ================= MODAL OVERLAY ================= */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 998;
+}
+
+/* ================= MODAL BOX ================= */
+.modal-box {
+  width: 460px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: rgba(20, 20, 20, 0.95);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 25px;
+  border-radius: 2px;
+  position: relative;
+  animation: popup 0.25s ease;
+  color: #fff;
+}
+
+@keyframes popup {
+  0% { transform: scale(0.9); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Close Button */
+.modal-close {
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: white;
+}
+
+/* Title */
+.modal-title {
+  font-size: 21px;
+  font-weight: 600;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+/* Avatar */
+.modal-avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 100px;
+  object-fit: cover;
+  margin: 0 auto 15px auto;
+  border: 2px solid #444;
+  display: block;
+}
+
+/* ================= USER DETAILS ================= */
+.modal-section p {
+  margin: 7px 0;
+  line-height: 1.45;
+}
+
+.modal-section strong {
+  color: #cfcfcf;
+}
+
+/* ================= BILLING ================= */
+.billing-title {
+  margin-top: 20px;
+  font-size: 18px;
+  font-weight: 600;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #444;
+}
+
+.billing-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.12);
+  padding: 12px;
+  border-radius: 12px;
+  margin-top: 12px;
+  color: #ddd;
+}
+
+.billing-card p {
+  margin: 4px 0;
+}
+
+.no-billing {
+  color: #888;
+  margin-top: 10px;
+}
