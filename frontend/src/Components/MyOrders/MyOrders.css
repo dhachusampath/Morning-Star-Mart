@@ -1,0 +1,460 @@
+/* MAIN WRAPPER */
+.myorders-wrapper {
+  width: 100%;
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 0 20px;
+  font-family: "Poppins", sans-serif;
+}
+
+.myorders-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 25px;
+  text-align: center;
+  color: #222;
+}
+
+/* EMPTY STATE */
+.myorders-empty {
+  text-align: center;
+  font-size: 18px;
+  padding: 20px;
+  color: #777;
+}
+
+/* ORDER LIST */
+.myorders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+/* ORDER CARD */
+.myorders-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+  border: 1px solid #f0f0f0;
+  transition: 0.3s;
+}
+
+.myorders-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+}
+
+/* HEADER */
+.myorders-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.myorders-status {
+  padding: 6px 14px;
+  border-radius: 30px;
+  font-size: 13px;
+  color: #fff;
+  text-transform: uppercase;
+}
+
+/* STATUS COLORS */
+.myorders-status.PAID {
+  background: #28a745;
+}
+.myorders-status.PENDING {
+  background: #ff9800;
+}
+.myorders-status.FAILED {
+  background: #dc3545;
+}
+
+/* ITEM BLOCK */
+.myorders-items {
+  margin-top: 20px;
+  border-top: 1px solid #eee;
+  padding-top: 15px;
+}
+
+.myorders-items-title {
+  font-weight: 600;
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.myorders-item {
+  display: flex;
+  gap: 15px;
+  background: #fafafa;
+  padding: 12px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  transition: 0.2s;
+}
+
+.myorders-item:hover {
+  background: #f2f2f2;
+}
+
+.myorders-item-img {
+  width: 70px;
+  height: 70px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.myorders-item-info p {
+  margin: 3px 0;
+}
+
+.myorders-item-name {
+  font-weight: 600;
+  color: #222;
+}
+
+.myorders-item-price {
+  font-weight: 600;
+  color: #444;
+}
+
+/* FOOTER */
+.myorders-footer {
+  border-top: 1px solid #eee;
+  margin-top: 15px;
+  padding-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.myorders-date {
+  color: #666;
+  font-size: 13px;
+}
+
+/* NO LOGIN */
+.myorders-no-login {
+  text-align: center;
+  padding: 40px;
+  font-size: 20px;
+  color: #444;
+}
+
+/* LOADER */
+.myorders-loader {
+  text-align: center;
+  padding: 40px;
+  font-size: 20px;
+  color: #444;
+}
+
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .myorders-card {
+    padding: 15px;
+  }
+  .myorders-item {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .myorders-item-img {
+    margin: 0 auto;
+  }
+}
+.myorders-track-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  background: #25D366;
+  color: white;
+  font-weight: 600;
+  border-radius: 5px;
+  text-decoration: none;
+  transition: 0.3s ease;
+  white-space: nowrap;
+}
+
+.myorders-track-btn:hover {
+  background: #1da851;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .myorders-track-btn {
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+}
+/* FILTER BAR */
+.myorders-filter-bar {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.myorders-filter-search,
+.myorders-filter-select {
+  padding: 10px 14px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 15px;
+  background: #fff;
+  outline: none;
+}
+
+.myorders-filter-search:focus,
+.myorders-filter-select:focus {
+  border-color: #000;
+}
+
+.myorders-filter-search {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* WHATSAPP BUTTON */
+.myorders-track-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  background: #25D366;
+  color: white;
+  font-weight: 600;
+  border-radius: 5px;
+  text-decoration: none;
+  transition: 0.3s ease;
+  white-space: nowrap;
+}
+
+.myorders-track-btn:hover {
+  background: #1da851;
+}
+
+/* MOBILE UI */
+@media (max-width: 600px) {
+  .myorders-filter-bar {
+    flex-direction: column;
+  }
+  .myorders-filter-search,
+  .myorders-filter-select {
+    width: 100%;
+  }
+  .myorders-track-btn {
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+}
+/* ---------- MAIN WRAPPER ---------- */
+.myorders-wrapper {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 20px;
+}
+
+/* ---------- TITLE ---------- */
+.myorders-title {
+  font-size: 26px;
+  margin-bottom: 20px;
+  font-weight: 700;
+}
+
+/* ---------- FILTER BAR ---------- */
+.myorders-filter-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.myorders-filter-search,
+.myorders-filter-select {
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  flex: 1;
+  min-width: 150px;
+  font-size: 15px;
+}
+
+/* ---------- CARD ---------- */
+.myorders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.myorders-card {
+  border: 1px solid #ddd;
+  background: #fff;
+  padding: 16px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+/* ---------- CARD HEADER ---------- */
+.myorders-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.myorders-status {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* Status Colors */
+.myorders-status.PAID {
+  background: #0aaf54;
+}
+.myorders-status.PENDING {
+  background: #f2a400;
+}
+.myorders-status.FAILED {
+  background: #d9534f;
+}
+
+/* ---------- ITEMS BLOCK ---------- */
+.myorders-items-title {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.myorders-item {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.myorders-item:last-child {
+  border-bottom: none;
+}
+
+.myorders-item-img {
+  width: 55px;
+  height: 55px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #f5f5f5;
+}
+
+.myorders-item-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.myorders-item-name {
+  font-weight: 600;
+}
+
+.myorders-item-price {
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+/* ---------- FOOTER ---------- */
+.myorders-footer {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* ---------- REQUEST TRACK BUTTON ---------- */
+.myorders-track-btn {
+  background: #25D366;
+  color: white;
+  padding: 10px 14px;
+  font-size: 14px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.myorders-track-btn:hover {
+  background: #1eb454;
+}
+
+/* ---------- TRACKING BOX ---------- */
+.tracking-box {
+  background: #f7f9ff;
+  padding: 12px 14px;
+  border-left: 4px solid #4169e1;
+  max-width: 100%;
+}
+
+.tracking-box p {
+  margin: 6px 0;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Tracking Link */
+.tracking-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  color: #4169e1;
+}
+
+.tracking-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- LOADER ---------- */
+.myorders-loader {
+  font-size: 18px;
+  text-align: center;
+  padding: 30px;
+}
+
+/* ---------- EMPTY TEXT ---------- */
+.myorders-empty {
+  text-align: center;
+  margin-top: 40px;
+  font-size: 16px;
+}
+
+/* ---------- MOBILE RESPONSIVE ---------- */
+@media (max-width: 600px) {
+  .myorders-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .tracking-box {
+    width: 100%;
+  }
+
+  .myorders-track-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

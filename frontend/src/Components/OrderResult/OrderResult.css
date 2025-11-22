@@ -1,0 +1,121 @@
+/* WRAPPERS */
+.mm-success-wrapper,
+.mm-fail-wrapper {
+  width: 100%;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f2f2f2, #ffffff);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+/* CARDS */
+.mm-success-card,
+.mm-fail-card {
+  background: #fff;
+  padding: 40px;
+  border-radius: 16px;
+  max-width: 450px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+  animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ICONS */
+.mm-success-icon {
+  font-size: 70px;
+  color: #28a745;
+  margin-bottom: 15px;
+}
+
+.mm-fail-icon {
+  font-size: 70px;
+  color: #dc3545;
+  margin-bottom: 15px;
+}
+
+/* TITLES */
+.mm-success-title,
+.mm-fail-title {
+  font-size: 30px;
+  font-weight: 700;
+  color: #222;
+  margin-bottom: 10px;
+}
+
+.mm-success-text,
+.mm-fail-text {
+  font-size: 17px;
+  color: #555;
+}
+
+/* ORDER ID BLOCK */
+.mm-success-order,
+.mm-fail-order {
+  margin-top: 20px;
+  font-weight: 600;
+  color: #333;
+  font-size: 16px;
+}
+
+.mm-success-id,
+.mm-fail-id {
+  background: #f7f7f7;
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 5px;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  color: #222;
+}
+
+/* BUTTONS */
+.mm-success-btn,
+.mm-fail-btn {
+  display: inline-block;
+  margin-top: 25px;
+  padding: 12px 32px;
+  background: #000;
+  color: #fff;
+  border-radius: 50px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.3s ease;
+}
+
+.mm-success-btn:hover,
+.mm-fail-btn:hover {
+  background: #333;
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 480px) {
+  .mm-success-card,
+  .mm-fail-card {
+    padding: 25px;
+  }
+
+  .mm-success-title,
+  .mm-fail-title {
+    font-size: 25px;
+  }
+
+  .mm-success-icon,
+  .mm-fail-icon {
+    font-size: 50px;
+  }
+}

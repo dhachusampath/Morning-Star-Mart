@@ -1,0 +1,263 @@
+/* ======================================
+   GLOBAL BACKGROUND
+====================================== */
+.msm-profile-wrapper {
+  display: flex;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #3A2B1A 0%, #0D0A07 100%);
+  font-family: "Segoe UI", sans-serif;
+}
+
+/* ======================================
+   SIDEBAR
+====================================== */
+.msm-sidebar {
+  width: 260px;
+  background: #1A140E;
+  padding: 25px 20px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 3px 0 15px rgba(0,0,0,0.3);
+  color: white;
+}
+
+.msm-lang-tag {
+  background: #F4C542;
+  color: #000;
+  padding: 12px 25px;
+  border-radius: 25px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+/* Sidebar items */
+.msm-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  margin-bottom: 12px;
+  background: #2b1f1200;
+  border-radius: 2px;
+  color: #eee;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.msm-sidebar-item.active {
+  background: #3A2B1A;
+  border-left: 4px solid #F4C542;
+  color: #F4C542;
+  font-weight: 600;
+}
+
+/* ======================================
+   MAIN AREA
+====================================== */
+.msm-main {
+  flex: 1;
+  padding: 40px;
+  background: transparent !important;
+  color: white;
+}
+
+/* GLASS CARD */
+.msm-profile-card {
+
+  border-radius: 28px;
+  padding: 40px;
+  max-width: 900px;
+  margin: auto;
+
+  box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+}
+
+/* ======================================
+   PROFILE IMAGE
+====================================== */
+.msm-avatar-section {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.msm-avatar-wrapper {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  border: 4px solid #F4C542;
+  margin: auto;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.msm-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.msm-upload-btn {
+  margin-top: 10px;
+  padding: 6px 16px;
+  background: black;
+  color: white;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.msm-upload-btn input {
+  display: none;
+}
+
+.msm-profile-name {
+  margin-top: 15px;
+  font-size: 22px;
+  color: #F4C542;
+  font-weight: 700;
+}
+
+/* ======================================
+   INPUT FIELDS
+====================================== */
+.msm-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.msm-input-group {
+  margin-bottom: 18px;
+}
+
+.msm-input-group label {
+  color: #F4C542;
+  font-weight: 600;
+  margin-bottom: 5px;
+  display: block;
+}
+
+.msm-input-group input {
+  width: 100%;
+  padding: 14px;
+  background: rgba(255,255,255,0.1);
+
+  border-radius: 12px;
+  color: white;
+}
+
+/* ================================
+   PASSWORD MODAL
+================================ */
+.msm-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+.msm-modal {
+  width: 420px;
+  background: #1a140e;
+  border: 2px solid #f4c542;
+  border-radius: 18px;
+  padding: 25px;
+  color: white;
+  box-shadow: 0 0 25px rgba(0,0,0,0.4);
+}
+
+.msm-modal h3 {
+  color: #f4c542;
+  margin-bottom: 20px;
+  font-size: 22px;
+  text-align: center;
+}
+
+.msm-modal-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.msm-cancel-btn {
+  background: #333;
+  padding: 10px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: white;
+  border: none;
+}
+
+.msm-cancel-btn:hover {
+  background: #444;
+}
+
+.msm-input-group input:disabled {
+  opacity: 0.4;
+}
+
+/* SECTION HEADER */
+.msm-section-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.msm-section-row h3 {
+  color: #F4C542;
+  font-size: 20px;
+}
+
+.msm-edit-icon {
+  cursor: pointer;
+  color: #F4C542;
+}
+
+/* ======================================
+   BILLING CARD
+====================================== */
+.msm-address-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 20px;
+  border-radius: 15px;
+  margin-bottom: 15px;
+}
+
+/* ======================================
+   BUTTONS
+====================================== */
+.msm-submit-btn,
+.msm-add-btn {
+  background: #F4C542;
+  padding: 12px 22px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  margin-top: 8px;
+  color: black;
+  transition: 0.2s;
+}
+
+.msm-add-btn {
+  padding: 10px 18px;
+}
+
+.msm-submit-btn:hover,
+.msm-add-btn:hover {
+  background: #D9A134;
+}

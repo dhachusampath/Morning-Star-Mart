@@ -1,0 +1,141 @@
+// src/components/CartSidebar/CartSidebar.jsx
+import React, { useEffect, useState } from "react";
+import { FiX, FiPlus, FiMinus, FiShoppingBag } from "react-icons/fi";
+import { useCart } from "../../Context/CartContext";
+import { useNavigate } from "react-router-dom";
+import "./CartSidebar.css";
+import { useUser } from "../../Context/UserContext";
+const CartSidebar = () => {
+  const {
+    items,
+    isCartOpen,
+    closeCart,
+    updateQuantityBackend,
+    removeFromCart,
+    getCartTotal,
+    getCartItemsCount,
+  } = useCart();
+
+  const navigate = useNavigate();
+
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  if (!isCartOpen) return null;
+
+  const handleProceedToCheckout = () => {
+    closeCart();
+    navigate("/checkout");
+  };
+  const handleProceedToContinueshopping = () => {
+    closeCart();
+    navigate("/categories");
+  };
+  return (
+    <div className="cart-sidebar-overlay" onClick={closeCart}>
+      <div
+        className={`cart-sidebar ${isMobile ? "cart-full-mobile" : ""}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="cart-header">
+          <h2>Shopping Cart ({getCartItemsCount()})</h2>
+          <button className="close-cart" onClick={closeCart}>
+            <FiX size={24} />
+          </button>
+        </div>
+
+        <div className="cart-content">
+          {items.length === 0 ? (
+            <div className="empty-cart">
+              <FiShoppingBag size={48} className="empty-cart-icon" />
+              <p>Your cart is empty</p>
+              <button className="continue-shopping" onClick={closeCart}>
+                Continue Shopping
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="cart-items">
+                {items.map((item) => (
+                  <div key={item.id} className="cart-item">
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="cart-item-image"
+                    />
+
+                    <div className="cart-item-details">
+                      <h4 className="cart-item-name">{item.name}</h4>
+                      <p className="cart-item-price">
+                        Rs.{item.price.toLocaleString()}
+                      </p>
+
+                      <div className="cart-item-quantity">
+                        {/* ➖ DECREASE */}
+                        <button
+                          onClick={() => {
+                            const newQty = Math.max(1, item.quantity - 1);
+                            updateQuantityBackend(item.id, newQty);
+                          }}
+                          className="quantity-btn"
+                        >
+                          <FiMinus size={14} />
+                        </button>
+
+                        <span className="quantity-value">{item.quantity}</span>
+
+                        {/* ➕ INCREASE */}
+                        <button
+                          onClick={() => {
+                            const newQty = item.quantity + 1;
+                            updateQuantityBackend(item.id, newQty);
+                          }}
+                          className="quantity-btn"
+                        >
+                          <FiPlus size={14} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <button
+                      className="remove-item"
+                      onClick={() => removeFromCart(item.id)}
+                    >
+                      <FiX size={16} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <div className="cart-footer">
+                <div className="cart-total">
+                  <span>Total:</span>
+                  <span>Rs.{getCartTotal().toLocaleString()}</span>
+                </div>
+
+                <button
+                  className="checkout-btn"
+                  onClick={handleProceedToCheckout}
+                >
+                  Proceed to Checkout
+                </button>
+
+                <button className="continue-shopping"
+                   onClick={handleProceedToContinueshopping} >
+                  Continue Shopping
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CartSidebar;
