@@ -16,7 +16,8 @@ const CartSidebar = () => {
     getCartItemsCount,
   } = useCart();
 
-  const navigate = useNavigate();
+const navigate = useNavigate();
+const { isAuthenticated } = useUser();
 
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
@@ -28,10 +29,16 @@ const CartSidebar = () => {
 
   if (!isCartOpen) return null;
 
-  const handleProceedToCheckout = () => {
-    closeCart();
-    navigate("/checkout");
-  };
+const handleProceedToCheckout = () => {
+  closeCart();
+
+  if (!isAuthenticated) {
+    navigate("/account");   // Redirect to login page
+    return;
+  }
+
+  navigate("/checkout");   // Redirect to checkout
+};
   const handleProceedToContinueshopping = () => {
     closeCart();
     navigate("/categories");
