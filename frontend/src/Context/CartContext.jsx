@@ -193,4 +193,4 @@ export const CartProvider = ({ children }) => {
   );
 };
 
-export const useCart = () => useContext(CcartContext);
+export const useCart = () => useContext(CartContext);
