@@ -125,6 +125,7 @@ exports.createProduct = async (req, res) => {
       stock,
       isVisible,
       rating,
+      category,
       reviewCount,
       bannerImages,
       mediaGallery,
