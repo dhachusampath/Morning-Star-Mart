@@ -19,6 +19,7 @@ import {
 import "./ProductPage.css";
 
 import { useCart } from "../../Context/CartContext";
+import { useUser } from "../../Context/UserContext";
 
 const ProductPage = () => {
 
