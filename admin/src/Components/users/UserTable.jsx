@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Eye, X } from "lucide-react";
-import "./UserTable.css";
 import { useStore } from "../../context/Store";
+import "./UserTable.css";
 
 
 const UsersTable = () => {
