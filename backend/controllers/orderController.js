@@ -36,9 +36,6 @@ const generateOrderNumber = async () => {
 };
 
 
-// -----------------------------------------------------
-// 1️⃣ ONLINE PAYMENT ORDER (GENIE)
-// -----------------------------------------------------
 const createOrder = async (req, res) => {
   try {
     const data = req.body;
@@ -46,25 +43,11 @@ const createOrder = async (req, res) => {
     if (!data.userId)
       return res.status(400).json({ success: false, message: "userId required" });
 
-    // GET ORDER ID
+    // Generate Order ID but DO NOT save into DB
     const { nextNumber, formattedOrderId } = await generateOrderNumber();
 
-    const originalAmount = Number(data.total);
-    const amountLKR = Math.round(originalAmount * 100);
+    const amountLKR = Math.round(Number(data.total) * 100);
 
-    // CREATE ORDER FIRST
-    const newOrder = await Order.create({
-      orderId: formattedOrderId,
-      orderNumber: nextNumber,
-      userId: data.userId,
-      ...data,
-      total: originalAmount,
-      paymentMethod: "ONLINE",
-      status: "PENDING",
-      shippingStatus: "PROCESSING",
-    });
-
-    // GENIE PAYMENT PAYLOAD
     const payload = {
       amount: amountLKR,
       currency: "LKR",
@@ -80,29 +63,22 @@ const createOrder = async (req, res) => {
       { headers }
     );
 
-    // SAVE TRANSACTION ID
-    await Order.findByIdAndUpdate(newOrder._id, {
-      transactionId: response.data.id,
-      genieTransaction: response.data,
-    });
-
     return res.json({
       success: true,
-      paymentUrl: response.data.shortUrl || response.data.url,
+      paymentUrl: response.data.shortUrl,
       orderId: formattedOrderId,
       transactionId: response.data.id,
+      orderPayload: data  // Will be used in webhook
     });
 
   } catch (err) {
-    console.log("🔥 Online Order Error:", err.message);
+    console.error("🔥 Online Order Error:", err.message);
     return res.status(500).json({ success: false, error: err.message });
   }
 };
 
 
-// -----------------------------------------------------
-// 2️⃣ COD ORDER CREATION
-// -----------------------------------------------------
+
 const createOrderCOD = async (req, res) => {
   try {
     const data = req.body;
@@ -116,21 +92,12 @@ const createOrderCOD = async (req, res) => {
       orderId: formattedOrderId,
       orderNumber: nextNumber,
       userId: data.userId,
-      items: data.items,
-      shipping: data.shipping,
-      billing: data.billing,
-      subtotal: data.subtotal,
-      shippingFee: data.shippingFee,
-      tax: data.tax,
-      coupon: data.coupon,
-      total: data.total,
-      email: data.email,
+      ...data,
       paymentMethod: "COD",
       status: "PENDING",
       shippingStatus: "PROCESSING",
     });
 
-    // 📧 Send Email to Client & Admin
     sendClientMail(order);
     sendAdminMail(order);
 
@@ -143,9 +110,7 @@ const createOrderCOD = async (req, res) => {
 };
 
 
-// -----------------------------------------------------
-// 3️⃣ VERIFY PAYMENT STATUS (ONLINE)
-// -----------------------------------------------------
+
 const verifyPayment = async (req, res) => {
   try {
     const { transactionId } = req.params;
@@ -185,35 +150,40 @@ const verifyPayment = async (req, res) => {
 };
 
 
-// -----------------------------------------------------
-// 4️⃣ WEBHOOK (ONLINE)
-// -----------------------------------------------------
 const paymentWebhook = async (req, res) => {
   try {
-    const { transactionId, state } = req.body;
+    const { transactionId, state, customerReference, orderPayload } = req.body;
 
-    const order = await Order.findOne({ transactionId });
-    if (!order) return res.json({ success: false });
+    // Ignore if not success
+    if (state !== "CONFIRMED") return res.json({ success: true });
 
-    if (state === "CONFIRMED") {
-      order.status = "PAID";
-      order.paymentVerifiedAt = new Date();
-      await order.save();
+    // Avoid double saving
+    const existingOrder = await Order.findOne({ orderId: customerReference });
+    if (existingOrder) return res.json({ success: true });
 
-      sendClientMail(order);
-      sendAdminMail(order);
-    } 
-    else if (["FAILED", "CANCELLED"].includes(state)) {
-      order.status = "FAILED";
-      await order.save();
-    }
+    // SAVE ORDER NOW — ONLY ON SUCCESS
+    const order = await Order.create({
+      orderId: customerReference,
+      transactionId,
+      ...orderPayload,   // all user/cart/shipping/billing details
+      status: "PAID",
+      shippingStatus: "PROCESSING",
+      paymentVerifiedAt: new Date(),
+      paymentMethod: "ONLINE",
+    });
+
+    sendClientMail(order);
+    sendAdminMail(order);
 
     return res.json({ success: true });
 
   } catch (err) {
+    console.error("❌ Webhook Error:", err.message);
     return res.status(500).json({ success: false });
   }
 };
+
+
 
 
 // -----------------------------------------------------
