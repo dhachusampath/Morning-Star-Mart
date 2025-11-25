@@ -103,7 +103,7 @@ const CheckoutPage = () => {
 
     try {
       const payload = {
-        userId: user?._id || null,
+        userId: user?._id || user?.id || null,
         items,
         shipping,
         billing,
