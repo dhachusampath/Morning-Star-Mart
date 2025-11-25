@@ -2,15 +2,17 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Eye, X } from "lucide-react";
 import "./UserTable.css";
+import { useStore } from "../../context/Store";
 
-const API = "http://localhost:5000/api/auth";
 
 const UsersTable = () => {
+
+  const { API_BASE_URL } = useStore();
   const [users, setUsers] = useState([]);
   const [selected, setSelected] = useState(null);
 
   useEffect(() => {
-    axios.get(`${API}/all-users`).then((res) => {
+    axios.get(`${API_BASE_URL}/api/auth/all-users`).then((res) => {
       if (res.data.success) {
         setUsers(res.data.users);
       }
