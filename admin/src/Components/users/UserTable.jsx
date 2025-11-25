@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Eye, X } from "lucide-react";
-import { useStore } from "../../context/Store";
 import "./UserTable.css";
 
 
 const UsersTable = () => {
 
-  const { API_BASE_URL } = useStore();
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
   const [users, setUsers] = useState([]);
   const [selected, setSelected] = useState(null);
 
