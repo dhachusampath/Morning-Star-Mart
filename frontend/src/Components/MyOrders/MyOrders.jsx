@@ -13,7 +13,7 @@ const MyOrders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const userId = user?._id;
+const userId = user?._id || user?.id || null;
 
   // FILTER STATES
   const [statusFilter, setStatusFilter] = useState("ALL");
