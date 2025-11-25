@@ -287,13 +287,12 @@ const BestSellers = () => {
                           className="ecom-bestsellers__action-button ecom-bestsellers__action-button--wishlist"
                           onClick={() => handleAddToWishlist(product._id || product.id)}
                         >
-                          <FiHeart className="ecom-bestsellers__action-icon" />
                         </button>
                       </div>
                     </div>
                     <div className="ecom-bestsellers__product-info">
                       <h3 className="ecom-bestsellers__product-name">
-                        {product.hint || "Product"}
+                        {product.title}
                       </h3>
                       <div className="ecom-bestsellers__product-rating">
                         {[...Array(5)].map((_, i) => (
