@@ -155,6 +155,50 @@
   background: none;
   outline: none;
 }
+/* DROPDOWN BASE */
+.dropdown-uni {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 6px;
+  color: #d1d5db;
+}
+
+.dropdown-uni:hover {
+  background: #1f2937;
+  color: #fff;
+}
+
+/* DROPDOWN LIST */
+.dropdown-list-uni {
+  margin-left: 35px;
+  margin-top: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+/* DROPDOWN ITEM */
+.dropdown-item-uni {
+  color: #9ca3af;
+  text-decoration: none;
+  padding: 6px 10px;
+  font-size: 14px;
+  border-radius: 4px;
+}
+
+.dropdown-item-uni:hover {
+  background: #374151;
+  color: #fff;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
 /* HEADER ICONS */
 .header-actions-uni {

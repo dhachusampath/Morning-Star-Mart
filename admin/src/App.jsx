@@ -9,6 +9,7 @@ import AllOrders from "./Components/AllOrders/AllOrders";
 import AdminLogin from "./Components/AdminLogin/AdminLogin";
 import PrivateRoute from "./PrivateRoute";
 import Reports from "./Components/Reports/Reports";
+import ProductReview from "./Components/ProductReview/ProductReview";
 import { StoreProvider } from "./Components/context/Store";
 
 const App = () => {
@@ -67,6 +68,16 @@ const App = () => {
             <PrivateRoute>
               <Sidebar>
                 <Reports />
+              </Sidebar>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/product-review"
+          element={
+            <PrivateRoute>
+              <Sidebar>
+                <ProductReview />
               </Sidebar>
             </PrivateRoute>
           }

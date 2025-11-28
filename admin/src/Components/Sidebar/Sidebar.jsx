@@ -19,6 +19,7 @@ import "./Sidebar.css";
 const DashboardLayout = ({ children }) => {
   const [isOpen, setIsOpen] = useState(true);
   const navigate = useNavigate();
+  const [productOpen, setProductOpen] = useState(false);
 
   // LOGOUT FUNCTION
   const handleLogout = () => {
@@ -52,9 +53,21 @@ const DashboardLayout = ({ children }) => {
               <Users size={18} /> {isOpen && <span>Users</span>}
             </NavLink>
 
-<NavLink to="/products" className="menu-item-uni">
-  <Boxes size={18} /> {isOpen && <span>Products</span>}
-</NavLink>
+<div className="menu-item-uni dropdown-uni" onClick={() => setProductOpen(!productOpen)}>
+  <Boxes size={18} />
+  {isOpen && <span>Products</span>}
+</div>
+
+{/* DROPDOWN ITEMS */}
+{productOpen && (
+  <div className="dropdown-list-uni">
+    <NavLink to="/products" className="dropdown-item-uni">All Products</NavLink>
+    <NavLink to="/product-review" className="dropdown-item-uni">Review Management</NavLink>
+    <NavLink to="/product-seo" className="dropdown-item-uni">SEO Tags Update</NavLink>
+    <NavLink to="/product-inventory" className="dropdown-item-uni">Inventory</NavLink>
+  </div>
+)}
+
 
 <NavLink to="/allorders" className="menu-item-uni">
   <ClipboardList size={18} /> {isOpen && <span>Orders</span>}
