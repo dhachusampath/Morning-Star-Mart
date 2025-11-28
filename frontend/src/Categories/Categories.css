@@ -6,6 +6,237 @@
   padding: 20px;
 }
 
+
+
+
+/* DISCOUNT BADGE */
+.catp-discount-badge {
+  position: absolute;
+  top: -22px;
+  left: 0;
+  background: #ff603d;
+  color: #fff;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 4px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+/* CART ICON */
+.blb-floating-cart {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #0a7cff;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 50px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.blb-cart-count {
+  background: #fff;
+  color: #0a7cff;
+  padding: 3px 8px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* CART SIDEBAR */
+.blb-cart-sidebar {
+  position: fixed;
+  top: 0;
+  right: -350px;
+  width: 350px;
+  height: 100%;
+  background: #fff;
+  box-shadow: -4px 0 16px rgba(0,0,0,0.1);
+  padding: 20px;
+  transition: right 0.3s ease;
+  z-index: 9999;
+  overflow-y: auto;
+}
+
+.blb-cart-sidebar.open {
+  right: 0;
+}
+
+.blb-cart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.blb-cart-close {
+  background: none;
+  border: none;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.blb-cart-empty {
+  margin-top: 40px;
+  text-align: center;
+  color: #666;
+}
+
+.blb-cart-items {
+  margin-top: 20px;
+}
+
+.blb-cart-item {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.blb-cart-item img {
+  width: 60px;
+  height: 60px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.blb-cart-item h4 {
+  font-size: 15px;
+  margin: 0;
+}
+
+/* CLEAN PRICE SECTION */
+.catp-price-section {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.catp-price-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+
+
+/* TWO BUTTON CTA AREA */
+.blb-product-cta-two {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.blb-view-btn,
+.blb-add-cart-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+/* VIEW DETAILS BUTTON */
+.blb-view-btn {
+  background-color: #FDB515;
+  color: black;
+}
+
+.blb-view-btn:hover {
+  background-color: #e4a20d;
+  transform: translateY(-2px);
+}
+
+/* ADD TO CART BUTTON */
+.blb-add-cart-btn {
+  background-color: #0a7cff;
+  color: white;
+}
+
+.blb-add-cart-btn:hover {
+  background-color: #006be6;
+  transform: translateY(-2px);
+}
+
+.blb-add-cart-btn:disabled,
+.blb-view-btn:disabled {
+  background-color: #b5b5b5 !important;
+  cursor: not-allowed;
+  transform: none;
+}
+
+
+/* Prevent buttons from stacking too early */
+.blb-product-cta-two {
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+/* Button text should not wrap */
+.blb-view-btn,
+.blb-add-cart-btn {
+  white-space: nowrap;
+}
+
+/* Medium screens: Reduce gap slightly */
+@media (max-width: 768px) {
+  .blb-product-cta-two {
+    gap: 6px;
+  }
+}
+
+/* Small screens (phones): stack vertically only when needed */
+@media (max-width: 420px) {
+  .blb-product-cta-two {
+    flex-direction: column;
+  }
+
+  .blb-view-btn,
+  .blb-add-cart-btn {
+    width: 100%;
+  }
+}
+
+
+/* CURRENT PRICE */
+.catp-current-price {
+  font-size: 22px;
+  font-weight: 700;
+  color: #000;
+}
+
+/* ORIGINAL PRICE */
+.catp-original-price {
+  font-size: 15px;
+  color: #888;
+  text-decoration: line-through;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .catp-current-price {
+    font-size: 20px;
+  }
+  .catp-original-price {
+    font-size: 13px;
+  }
+  .catp-discount-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+}
+
+
 .blb-content-wrapper {
   display: flex;
   gap: 30px;
@@ -507,36 +738,14 @@
 }
 
 /* CTA Button */
-.blb-product-cta {
-  margin-top: auto;
-}
 
 .blb-product-link {
   text-decoration: none;
 }
 
-.blb-view-btn {
-  width: 100%;
-  padding: 12px;
-  background-color: #FDB515;
-  color: rgb(0, 0, 0);
-  border: none;
-  border-radius: 3px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
 
-.blb-view-btn:hover {
-  background-color: #eba816;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
 
-.blb-view-btn:disabled {
-  background-color: #95a5a6;
-  cursor: not-allowed;
-}
+
 
 /* message when no category picked */
 .blb-no-category {

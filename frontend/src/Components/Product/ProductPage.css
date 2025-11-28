@@ -164,11 +164,58 @@
 }
 
 .review-modal-image-box img {
-  width: 100%;
+
   height: 90px;
   object-fit: cover;
   border-radius: 8px;
 }
+
+/* WRAPPER — ALWAYS CENTERED */
+.pp-write-review-btn-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 25px;
+  margin-bottom: 20px;
+}
+
+/* BUTTON STYLE */
+.pp-write-review-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #ff8a00, #ff3d00);
+  color: #fff;
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  transition: 0.3s ease;
+  box-shadow: 0px 4px 12px rgba(255, 88, 0, 0.25);
+}
+
+/* HOVER EFFECT (Desktop) */
+.pp-write-review-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0px 6px 16px rgba(255, 88, 0, 0.4);
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 768px) {
+  .pp-write-review-btn {
+    width: 90%;
+    justify-content: center;
+    font-size: 15px;
+    padding: 12px 22px;
+    border-radius: 40px;
+  }
+}
+
+
+
 
 .review-modal-remove-image {
   position: absolute;
@@ -225,6 +272,84 @@
     padding: 20px;
   }
 }
+
+/* DARK OVERLAY */
+.msm-review-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(10, 10, 10, 0.8);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+/* MODAL BOX (ONLY IMAGE) */
+.msm-review-image-modal {
+  position: relative;
+  width: 90%;
+  max-width: 900px;
+  max-height: 90vh;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* CLOSE BUTTON */
+.msm-review-close-btn {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  background: #ffffff;
+  color: #000;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  z-index: 10;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+}
+
+/* IMAGE WRAPPER */
+.msm-review-image-wrapper {
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* BIG REVIEW IMAGE */
+.msm-review-big-image {
+  width: 100%;
+  height: auto;
+  max-height: 80vh;
+  border-radius: 12px;
+  object-fit: contain;
+  margin-bottom: 14px;
+  background: #000;
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 480px) {
+  .msm-review-image-modal {
+    width: 95%;
+  }
+  .msm-review-big-image {
+    max-height: 75vh;
+  }
+}
+
+
+
 
 
 /* MAIN CONTAINER */
@@ -537,6 +662,178 @@
   font-size: 15px;
   font-weight: 600;
 }
+
+
+/* --------------------------- */
+/* WHATSAPP ENQUIRY BUTTON */
+/* --------------------------- */
+.pp-whatsapp-enquiry {
+  margin-top: 15px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.pp-whatsapp-btn {
+  background-color: #25d366;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: none;
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  width: fit-content;
+  transition: 0.3s ease;
+}
+
+.pp-whatsapp-btn img {
+  width: 22px;
+  height: 22px;
+}
+
+.pp-whatsapp-btn:hover {
+  background-color: #1ebc57;
+}
+
+/* --------------------------- */
+/* SOCIAL SHARE ICONS */
+/* --------------------------- */
+.pp-social-share {
+  margin-top: 20px;
+}
+
+.pp-social-share h4 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.pp-social-icons {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.pp-share-icon img {
+  width: 36px;
+  height: 36px;
+  transition: transform 0.2s ease;
+}
+
+.pp-share-icon:hover img {
+  transform: scale(1.1);
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .pp-whatsapp-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .pp-social-icons {
+    justify-content: flex-start;
+  }
+}
+
+
+/* MAIN WRAPPER */
+.pp-action-section {
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+  margin: 25px 0;
+  flex-wrap: wrap;
+}
+
+/* ADD TO CART BUTTON */
+.pp-action-addcart-btn {
+  background: #000;
+  color: #fff;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 40px;
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.pp-action-addcart-btn:hover {
+  background: #333;
+}
+
+/* QTY BOX */
+.pp-action-qty-box {
+  display: flex;
+  align-items: center;
+  padding: 10px 18px;
+  background: #f2f2f2;
+  border-radius: 40px;
+  gap: 12px;
+}
+
+.pp-action-qty-btn {
+  background: #000;
+  color: #fff;
+  border: none;
+  padding: 6px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.pp-action-qty-value {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* WHATSAPP BUTTON */
+.pp-action-whatsapp-btn {
+  background: #25d366;
+  color: #fff;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.pp-action-whatsapp-btn img {
+  width: 22px;
+  height: 22px;
+}
+
+.pp-action-whatsapp-btn:hover {
+  background: #1eb65b;
+}
+
+/* MOBILE RESPONSIVE STACK */
+@media (max-width: 600px) {
+  .pp-action-section {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .pp-action-addcart-btn,
+  .pp-action-whatsapp-btn,
+  .pp-action-qty-box {
+    width: 90%;
+    justify-content: center;
+  }
+}
+
 
 /* ----------------------------------------------------
    CLINICAL IMAGES

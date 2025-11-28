@@ -3,13 +3,17 @@ import React, { useState, useEffect } from "react";
 import { FiFilter, FiChevronDown, FiChevronUp } from "react-icons/fi";
 import { FaStar, FaStarHalfAlt, FaRegStar } from "react-icons/fa";
 import { Link, useLocation } from "react-router-dom";
-import "./Categories.css";
-import { useUser } from "../Context/UserContext";
 
+import "./Categories.css";
+
+import { useUser } from "../Context/UserContext";
+import { useCart } from "../Context/CartContext";
 
 const Categories = () => {
-  
-  const { API_BASE_URL  } = useUser();
+  const { API_BASE_URL } = useUser();
+const { addToCart, toggleCart } = useCart();
+
+
   // Filters: we keep price + in-stock only
   const [filters, setFilters] = useState({
     minPrice: 0,
@@ -42,7 +46,7 @@ const Categories = () => {
     const fetchProducts = async () => {
       try {
         setLoading(true);
-        const resp = await fetch(`${API_BASE_URL }/api/products`);
+        const resp = await fetch(`${API_BASE_URL}/api/products`);
         if (!resp.ok)
           throw new Error(`Failed to fetch products: ${resp.status}`);
         const data = await resp.json();
@@ -66,34 +70,34 @@ const Categories = () => {
   }, [location.state]);
 
   // Filtering logic (price + inStock + category). Only active when category selected.
-useEffect(() => {
-  if (!products.length) {
-    setFilteredItems([]);
-    setShowNoProducts(true);
-    return;
-  }
+  useEffect(() => {
+    if (!products.length) {
+      setFilteredItems([]);
+      setShowNoProducts(true);
+      return;
+    }
 
-  const filtered = products.filter((item) => {
-    if (!item) return false;
+    const filtered = products.filter((item) => {
+      if (!item) return false;
 
-    const matchesCategory =
-      selectedCategory === "All" ||
-      String(item.category || "").trim() === String(selectedCategory).trim();
+      const matchesCategory =
+        selectedCategory === "All" ||
+        String(item.category || "").trim() === String(selectedCategory).trim();
 
-    const price = Number(item.currentPrice ?? item.price ?? 0);
-    const matchesPrice =
-      price >= (Number(filters.minPrice) || 0) &&
-      price <= (Number(filters.maxPrice) || Infinity);
+      const price = Number(item.currentPrice ?? item.price ?? 0);
+      const matchesPrice =
+        price >= (Number(filters.minPrice) || 0) &&
+        price <= (Number(filters.maxPrice) || Infinity);
 
-    const inStock = Number(item.stock ?? item.inStock ?? 0) > 0;
-    const matchesStock = !filters.inStockOnly || inStock;
+      const inStock = Number(item.stock ?? item.inStock ?? 0) > 0;
+      const matchesStock = !filters.inStockOnly || inStock;
 
-    return matchesCategory && matchesPrice && matchesStock;
-  });
+      return matchesCategory && matchesPrice && matchesStock;
+    });
 
-  setFilteredItems(filtered);
-  setShowNoProducts(filtered.length === 0);
-}, [filters, products, selectedCategory]);
+    setFilteredItems(filtered);
+    setShowNoProducts(filtered.length === 0);
+  }, [filters, products, selectedCategory]);
 
   // responsive drawer behavior
   useEffect(() => {
@@ -136,8 +140,8 @@ useEffect(() => {
     if (!path) return "/placeholder-image.jpg";
     if (typeof path !== "string") return "/placeholder-image.jpg";
     if (path.startsWith("http://") || path.startsWith("https://")) return path;
-    if (path.startsWith("/")) return `${API_BASE_URL }${path}`;
-    return `${API_BASE_URL }/uploads/${path}`;
+    if (path.startsWith("/")) return `${API_BASE_URL}${path}`;
+    return `${API_BASE_URL}/uploads/${path}`;
   };
 
   const ProductItem = ({ product }) => {
@@ -153,17 +157,35 @@ useEffect(() => {
 
     const original = Number(product.originalPrice ?? 0);
     const current = Number(product.currentPrice ?? 0);
+
     const discountPercent =
       original > 0 && current < original
         ? Math.round(((original - current) / original) * 100)
         : 0;
 
+    const calcAvgRating = () => {
+      if (product.customerReviews?.length > 0) {
+        const total = product.customerReviews.reduce(
+          (sum, r) => sum + (r.rating || 0),
+          0
+        );
+        return total / product.customerReviews.length;
+      }
+      return Number(product.rating ?? 0);
+    };
+
+    const averageRating = calcAvgRating();
+    const reviewCount =
+      product.customerReviews?.length ?? product.reviewCount ?? 0;
+
     return (
       <div className="blb-product-card">
+        {/* DISCOUNT BADGE */}
         {discountPercent > 0 && (
           <div className="blb-discount-badge">{discountPercent}% OFF</div>
         )}
 
+        {/* PRODUCT IMAGE */}
         <div className="blb-product-image-container">
           <Link to={`/product/${product.id}`}>
             <img
@@ -175,35 +197,32 @@ useEffect(() => {
           {!inStock && <div className="blb-out-of-stock">Out of Stock</div>}
         </div>
 
+        {/* TITLE */}
         <h3 className="blb-product-title">{product.title || "Product"}</h3>
 
-        {(() => {
-          const calcAvgRating = () => {
-            if (product.customerReviews?.length > 0) {
-              const total = product.customerReviews.reduce(
-                (sum, r) => sum + (r.rating || 0),
-                0
-              );
-              return total / product.customerReviews.length;
-            }
-            return Number(product.rating ?? 0);
-          };
-          const averageRating = calcAvgRating();
-          const reviewCount =
-            product.customerReviews?.length ?? product.reviewCount ?? 0;
+        {/* STAR RATING */}
+        <div className="blb-product-rating">
+          {renderStars(averageRating)}
+          <span className="blb-rating-value">{averageRating.toFixed(1)}</span>
+          <span className="blb-rating-count">({reviewCount} reviews)</span>
+        </div>
 
-          return (
-            <div className="blb-product-rating">
-              {renderStars(averageRating)}
-              <span className="blb-rating-value">
-                {averageRating.toFixed(1)}
+        {/* FIXED & CLEAN PRICE SECTION */}
+        <div className="catp-price-section">
+          <div className="catp-price-wrapper">
+            <span className="catp-current-price">
+              Rs.{current.toLocaleString()}
+            </span>
+            {original > current && (
+              <span className="catp-original-price">
+                Rs.{original.toLocaleString()}
               </span>
-              <span className="blb-rating-count">({reviewCount} reviews)</span>
-            </div>
-          );
-        })()}
+            )}
+          </div>
+        </div>
 
-        <div className="blb-product-cta">
+        {/* CTA BUTTONS */}
+        <div className="blb-product-cta-two">
           <Link
             to={`/product/${product.id}`}
             state={{ product }}
@@ -213,6 +232,24 @@ useEffect(() => {
               {inStock ? "View Details" : "Notify Me"}
             </button>
           </Link>
+          <button
+            className="blb-add-cart-btn"
+            disabled={!inStock}
+         onClick={() => {
+  addToCart({
+    id: product._id || product.id,  // ensure ObjectId
+    name: product.title,
+    price: current,
+    quantity: 1,
+    image: mainImage,
+  });
+
+  toggleCart();   // THIS OPENS THE CART LIKE PRODUCT PAGE
+}}
+
+          >
+            Add to Cart
+          </button>
         </div>
       </div>
     );

@@ -22,8 +22,7 @@ import { useCart } from "../../Context/CartContext";
 import { useUser } from "../../Context/UserContext";
 
 const ProductPage = () => {
-
-  const { API_BASE_URL  } = useUser();
+  const { API_BASE_URL } = useUser();
   const { id } = useParams();
   const location = useLocation();
 
@@ -62,11 +61,16 @@ const ProductPage = () => {
   const [selectedVideoIndex, setSelectedVideoIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [hasUserReviewed, setHasUserReviewed] = useState(false);
+  const { user } = useUser(); // ⬅️ To detect logged-in user
+
   const { items, addToCart, updateQuantityBackend } = useCart();
   const { getCartItemsCount, toggleCart } = useCart();
 
   // ✅ NOW items exists — safe to compute quantity
-  const cartItem = items.find((item) => item.id === product?._id);
+  const cartItem = product
+    ? items.find((item) => item.id === product._id)
+    : null;
   const quantity = cartItem ? cartItem.quantity : 1;
 
   const videoRef = useRef(null);
@@ -79,7 +83,6 @@ const ProductPage = () => {
   const [madeForStartIndex, setMadeForStartIndex] = useState(0);
   const [thumbnailStartIndex, setThumbnailStartIndex] = useState(0);
   const [certificatesStartIndex, setCertificatesStartIndex] = useState(0);
-
 
   // Responsive items per view (1 for mobile, 4 for desktop)
   const [itemsPerView, setItemsPerView] = useState(
@@ -100,9 +103,7 @@ const ProductPage = () => {
     const fetchProduct = async () => {
       try {
         setLoading(true);
-        const response = await fetch(
-          `${API_BASE_URL}/api/products/${id}`
-        );
+        const response = await fetch(`${API_BASE_URL}/api/products/${id}`);
 
         if (!response.ok) {
           throw new Error("Failed to fetch product");
@@ -231,30 +232,30 @@ const ProductPage = () => {
       prev === 0 ? mediaGallery.length - 1 : prev - 1
     );
   };
-// ⭐ DRAG & DROP UPLOAD HANDLER
-const handleDropUpload = (e) => {
-  e.preventDefault();
+  // ⭐ DRAG & DROP UPLOAD HANDLER
+  const handleDropUpload = (e) => {
+    e.preventDefault();
 
-  const droppedFiles = Array.from(e.dataTransfer.files);
+    const droppedFiles = Array.from(e.dataTransfer.files);
 
-  const validImages = droppedFiles.filter((file) =>
-    file.type.startsWith("image/")
-  );
+    const validImages = droppedFiles.filter((file) =>
+      file.type.startsWith("image/")
+    );
 
-  if (validImages.length === 0) return;
+    if (validImages.length === 0) return;
 
-  // Convert to Base64 (same as handleImageUpload)
-  validImages.forEach((file) => {
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      setReviewForm((prev) => ({
-        ...prev,
-        images: [...prev.images, event.target.result],
-      }));
-    };
-    reader.readAsDataURL(file);
-  });
-};
+    // Convert to Base64 (same as handleImageUpload)
+    validImages.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setReviewForm((prev) => ({
+          ...prev,
+          images: [...prev.images, event.target.result],
+        }));
+      };
+      reader.readAsDataURL(file);
+    });
+  };
 
   const goToMedia = (index) => {
     setIsVideoPlaying(false);
@@ -373,26 +374,18 @@ const handleDropUpload = (e) => {
   const handleAddToCart = () => {
     if (!product) return;
 
-    // FIX IMAGE URL
     const imageUrl = product.mediaGallery?.[0]?.startsWith("http")
       ? product.mediaGallery[0]
       : `${API_BASE_URL}${product.mediaGallery?.[0]}`;
 
-    // Create the product object to send to CartContext
-    const cartItem = {
-      id: product._id,
+    addToCart({
+      id: product._id, // MUST always use product._id
       name: product.title,
       price: product.currentPrice,
       image: imageUrl,
-      quantity: quantity, // UI quantity
-    };
+      quantity: 1, // always 1 on first add
+    });
 
-    console.log("➡️ Sending to CartContext:", cartItem);
-
-    // ⭐ send ONLY to CartContext
-    addToCart(cartItem);
-
-    // Open the cart sidebar
     toggleCart();
   };
 
@@ -414,30 +407,65 @@ const handleDropUpload = (e) => {
     }));
   };
 
-const handleRatingChange = (rating) => {
-  console.log("Selected rating:", rating); // debug
-  setReviewForm((prev) => ({
-    ...prev,
-    rating: rating,
-  }));
-};
+  const handleRatingChange = (rating) => {
+    console.log("Selected rating:", rating); // debug
+    setReviewForm((prev) => ({
+      ...prev,
+      rating: rating,
+    }));
+  };
 
+  // ⭐ Fetch Reviews From Backend (Admin Panel Reviews)
+  // ⭐ Fetch Reviews From Backend
+  useEffect(() => {
+    if (!product) return;
+
+    const fetchReviews = async () => {
+      try {
+        const res = await fetch(
+          `${API_BASE_URL}/api/reviews?productId=${product._id}`
+        );
+        const data = await res.json();
+
+        if (data.success && data.reviews) {
+          setReviews(data.reviews);
+
+          // ⭐ average rating
+          if (data.reviews.length > 0) {
+            const avg =
+              data.reviews.reduce((sum, r) => sum + r.rating, 0) /
+              data.reviews.length;
+            setAverageRating(avg);
+          }
+
+          // ⭐ CHECK if logged-in user has already reviewed
+          if (user) {
+            const found = data.reviews.some(
+              (r) => r.userId === user._id && r.isAdmin === false
+            );
+            setHasUserReviewed(found);
+          }
+        }
+      } catch (err) {
+        console.log("Error loading reviews:", err);
+      }
+    };
+
+    fetchReviews();
+  }, [product, user]);
 
   const handleSubmitEnquiry = async (e) => {
     e.preventDefault();
     setFormStatus({ loading: true });
 
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/api/send-email`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(formData),
-        }
-      );
+      const response = await fetch(`${API_BASE_URL}/api/send-email`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
 
       const data = await response.json();
 
@@ -461,54 +489,59 @@ const handleRatingChange = (rating) => {
     }
   };
 
-const handleSubmitReview = async (e) => {
-  e.preventDefault();
-  setReviewStatus({ loading: true });
+  const handleSubmitReview = async (e) => {
+    e.preventDefault();
+    setReviewStatus({ loading: true });
 
-  const token = localStorage.getItem("token");
+    const token = localStorage.getItem("token");
 
-  const form = new FormData();
-  form.append("rating", reviewForm.rating);
-  form.append("reviewTitle", reviewForm.title);
-  form.append("reviewText", reviewForm.comment);
-
-  reviewForm.images.forEach((img) => {
-    form.append("images", img.file);
-  });
-
-  try {
-    const res = await fetch(`${API_BASE_URL}/api/reviews/${product._id}`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      body: form,
-    });
-
-    const data = await res.json();
-
-    if (!data.success) {
-      setReviewStatus({ success: false, message: data.message });
+    if (!token) {
+      setReviewStatus({
+        success: false,
+        message: "You must login to submit a review.",
+      });
       return;
     }
 
-    // ⭐ ADD REVIEW TO LOCAL STATE
-    setReviews((prev) => [...prev, data.review]);
+    const form = new FormData();
+    form.append("customerName", reviewForm.name);
+    form.append("rating", reviewForm.rating);
+    form.append("reviewText", reviewForm.comment);
 
-    // ⭐ ALSO UPDATE product.customerReviews
-    setProduct((prev) => ({
-      ...prev,
-      customerReviews: [...(prev.customerReviews || []), data.review]
-    }));
+    reviewForm.images.forEach((img) => {
+      form.append("reviewImages", img.file);
+    });
 
-    setReviewStatus({ success: true, message: "Review added!" });
-    setShowReviewForm(false);
+    try {
+      const res = await fetch(
+        `${API_BASE_URL}/api/user-reviews/${product._id}`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+          body: form,
+        }
+      );
 
-  } catch (error) {
-    setReviewStatus({ success: false, message: "Upload failed" });
-  }
-};
+      const data = await res.json();
 
+      if (!data.success) {
+        setReviewStatus({ success: false, message: data.message });
+        return;
+      }
+
+      // ⭐ UPDATE UI WITH NEW REVIEW
+      setReviews((prev) => [...prev, data.review]);
+      setHasUserReviewed(true); // ⭐ block button now
+
+      setReviewStatus({ success: true, message: "Review added!" });
+      setShowReviewForm(false);
+    } catch (error) {
+      setReviewStatus({
+        success: false,
+        message: "Unable to submit review. Try again.",
+      });
+    }
+  };
 
   const nextReviews = () => {
     if (reviewStartIndex + 4 < reviews.length) {
@@ -748,13 +781,7 @@ const handleSubmitReview = async (e) => {
                 {averageRating.toFixed(1)}
               </span>
             </div>
-            <span className="pp-review-count">({reviews.length} reviews)</span>
-            <button
-              className="pp-write-review-btn"
-              onClick={() => setShowReviewForm(true)}
-            >
-              Write a Review
-            </button>
+            <span className="pp-review-count">({reviews.length} reviews)</span>]
           </div>
 
           <div className="pp-price-section">
@@ -783,9 +810,7 @@ const handleSubmitReview = async (e) => {
                   <div key={index} className="pp-benefit-item">
                     {(benefit.image || benefit.icon) && (
                       <img
-                        src={`${API_BASE_URL}${
-                          benefit.image || benefit.icon
-                        }`}
+                        src={`${API_BASE_URL}${benefit.image || benefit.icon}`}
                         alt={benefit.title}
                         className="pp-benefit-icon"
                       />
@@ -801,11 +826,11 @@ const handleSubmitReview = async (e) => {
           )}
 
           {/* UPDATED ADD TO CART / QUANTITY CONTROL USING SAME CLASSES */}
-          <div className="pp-quantity-selector">
+          <div className="pp-action-section">
             {items.some((item) => item.id === product._id) ? (
-              <div className="pp-quantity-controls">
+              <div className="pp-action-qty-box">
                 <button
-                  className="pp-quantity-btn"
+                  className="pp-action-qty-btn"
                   onClick={() => {
                     const newQty = quantity - 1 < 1 ? 1 : quantity - 1;
                     updateQuantityBackend(product._id, newQty);
@@ -814,10 +839,10 @@ const handleSubmitReview = async (e) => {
                   <FiMinus size={16} />
                 </button>
 
-                <span className="pp-quantity-value">{quantity}</span>
+                <span className="pp-action-qty-value">{quantity}</span>
 
                 <button
-                  className="pp-quantity-btn"
+                  className="pp-action-qty-btn"
                   onClick={() => {
                     const newQty = quantity + 1;
                     updateQuantityBackend(product._id, newQty);
@@ -827,10 +852,92 @@ const handleSubmitReview = async (e) => {
                 </button>
               </div>
             ) : (
-              <button className="pp-buy-now-btn" onClick={handleAddToCart}>
+              <button
+                className="pp-action-addcart-btn"
+                onClick={handleAddToCart}
+              >
                 <FiShoppingBag size={18} /> Add to Cart
               </button>
             )}
+
+            <button
+              className="pp-action-whatsapp-btn"
+              onClick={() => {
+                const phone = "+94761122168";
+                const message = `Hi, I want to enquire about ${product.title}).`;
+                const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(
+                  message
+                )}`;
+                window.open(whatsappUrl, "_blank");
+              }}
+            >
+              <img
+                src="https://img.icons8.com/color/48/whatsapp.png"
+                alt="whatsapp"
+              />
+              Enquire
+            </button>
+          </div>
+
+          {/* WHATSAPP ENQUIRY BUTTON */}
+
+          {/* SOCIAL SHARE BUTTONS */}
+          <div className="pp-social-share">
+            <h4>Share This Product</h4>
+            <div className="pp-social-icons">
+              {/* Facebook */}
+              <a
+                href={`https://www.facebook.com/sharer/sharer.php?u=${window.location.href}`}
+                target="_blank"
+                className="pp-share-icon fb"
+              >
+                <img
+                  src="https://img.icons8.com/color/48/facebook.png"
+                  alt="fb"
+                />
+              </a>
+
+              {/* Twitter */}
+              <a
+                href={`https://twitter.com/intent/tweet?text=Check this product: ${product.title}&url=${window.location.href}`}
+                target="_blank"
+                className="pp-share-icon tw"
+              >
+                <img
+                  src="https://img.icons8.com/color/48/twitterx.png"
+                  alt="twitter"
+                />
+              </a>
+
+              <a
+                href={`https://www.instagram.com/?url=${encodeURIComponent(
+                  window.location.href
+                )}`}
+                target="_blank"
+                className="pp-share-icon ig"
+              >
+                <img
+                  src="https://img.icons8.com/fluency/48/instagram-new.png"
+                  alt="instagram"
+                />
+              </a>
+
+              {/* WhatsApp */}
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  `Check this product: ${product.title} - ${window.location.href}`
+                )}`}
+                target="_blank"
+                className="pp-share-icon wa"
+              >
+                <img
+                  src="https://img.icons8.com/color/48/whatsapp.png"
+                  alt="whatsapp"
+                />
+              </a>
+
+      
+            </div>
           </div>
 
           {showSuccess && (
@@ -1527,16 +1634,13 @@ const handleSubmitReview = async (e) => {
         <h2 className="pp-section-heading">Customer Reviews</h2>
 
         {reviews.length === 0 ? (
-          <p className="pp-no-reviews">
-            No reviews yet. Be the first to review this product!
-          </p>
+          <p className="pp-no-reviews">No reviews yet.</p>
         ) : (
           <div className="pp-reviews-slider-wrapper">
             <button
               className="pp-reviews-nav pp-reviews-prev"
               onClick={prevReviews}
               disabled={reviewStartIndex === 0}
-              aria-label="Previous reviews"
             >
               <FiChevronLeft size={24} />
             </button>
@@ -1548,54 +1652,56 @@ const handleSubmitReview = async (e) => {
                     key={index}
                     className="pp-review-card"
                     onClick={() => openReviewModal(review)}
+                    style={{ cursor: "pointer" }}
                   >
+                    {/* HEADER: NAME + DATE + RATING */}
                     <div className="pp-review-header">
                       <div className="pp-reviewer-info">
                         <div className="pp-reviewer-avatar">
-                          {review.customerImage ? (
-                            <img
-                              src={`${API_BASE_URL}${review.customerImage}`}
-                              alt={review.customerName}
-                            />
-                          ) : (
-                            <FiUser size={16} />
-                          )}
+                          <FiUser size={16} />
                         </div>
+
                         <div>
                           <h4 className="pp-reviewer-name">
                             {review.customerName}
                           </h4>
-                          <span className="pp-review-date">
-                            {new Date(review.reviewDate).toLocaleDateString()}
-                          </span>
+                          {review.createdAt && (
+                            <span className="pp-review-date">
+                              {new Date(review.createdAt).toLocaleDateString()}
+                            </span>
+                          )}
                         </div>
                       </div>
+
                       <div className="pp-review-rating">
                         {renderStars(review.rating)}
                       </div>
                     </div>
-                    <h5 className="pp-review-title">
-                      {review.reviewTitle || "Great Product"}
-                    </h5>
+
+                    {/* REVIEW TEXT */}
                     <p className="pp-review-comment">{review.reviewText}</p>
 
-                    {review.images && review.images.length > 0 && (
+                    {/* REVIEW IMAGES */}
+                    {review.reviewImages?.length > 0 && (
                       <div className="pp-review-images-preview">
                         <div className="pp-review-images-grid">
-                          {review.images.slice(0, 2).map((image, imgIndex) => (
-                            <div
-                              key={imgIndex}
-                              className="pp-review-image-item"
-                            >
-                              <img
-                                src={`${API_BASE_URL}${image.url}`}
-                                alt={`Review ${imgIndex + 1}`}
-                              />
-                            </div>
-                          ))}
-                          {review.images.length > 2 && (
+                          {review.reviewImages
+                            .slice(0, 2)
+                            .map((img, imgIndex) => (
+                              <div
+                                key={imgIndex}
+                                className="pp-review-image-item"
+                              >
+                                <img
+                                  src={`${API_BASE_URL}/${img}`}
+                                  alt="Review"
+                                />
+                              </div>
+                            ))}
+
+                          {review.reviewImages.length > 2 && (
                             <div className="pp-review-image-more">
-                              +{review.images.length - 2}
+                              +{review.reviewImages.length - 2}
                             </div>
                           )}
                         </div>
@@ -1612,21 +1718,23 @@ const handleSubmitReview = async (e) => {
               disabled={
                 reviewStartIndex + visibleReviews.length >= reviews.length
               }
-              aria-label="Next reviews"
             >
               <FiChevronRight size={24} />
             </button>
           </div>
         )}
 
-        <div className="pp-reviews-actions">
-          <button
-            className="pp-show-review-form-btn"
-            onClick={() => setShowReviewForm(true)}
-          >
-            Write a Review
-          </button>
-        </div>
+        {/* ⭐ Write Review Button (only if logged-in AND not reviewed yet) */}
+        {user && !hasUserReviewed && (
+          <div className="pp-write-review-btn-wrapper">
+            <button
+              className="pp-write-review-btn"
+              onClick={() => setShowReviewForm(true)}
+            >
+              <FiStar size={18} /> Write a Review
+            </button>
+          </div>
+        )}
       </div>
 
       {/* FAQ Section */}
@@ -1754,230 +1862,184 @@ const handleSubmitReview = async (e) => {
       )}
 
       {/* Review Form Modal */}
-{showReviewForm && (
-  <div className="review-modal-overlay">
-    <div className="review-modal-box">
-
-      {/* Close Button */}
-      <button
-        className="review-modal-close-btn"
-        onClick={() => {
-          setShowReviewForm(false);
-          setReviewStatus(null);
-        }}
-      >
-        <FiX size={24} />
-      </button>
-
-      <h2 className="review-modal-title">Write a Review</h2>
-      <p className="review-modal-subtitle">
-        Share your experience with this product
-      </p>
-
-      <form onSubmit={handleSubmitReview}>
-
-        {/* Name */}
-        <div className="review-modal-group">
-          <label htmlFor="review-name">Name*</label>
-          <input
-            type="text"
-            id="review-name"
-            name="name"
-            value={reviewForm.name}
-            onChange={handleReviewInputChange}
-            required
-          />
-        </div>
-
-        {/* Email */}
-        <div className="review-modal-group">
-          <label htmlFor="review-email">Email*</label>
-          <input
-            type="email"
-            id="review-email"
-            name="email"
-            value={reviewForm.email}
-            onChange={handleReviewInputChange}
-            required
-          />
-        </div>
-
-        {/* Rating */}
-        <div className="review-modal-rating">
-          {[1, 2, 3, 4, 5].map((star) => (
-            <span
-              key={star}
-              className={`review-modal-star ${
-                star <= reviewForm.rating ? "active" : ""
-              }`}
-              onClick={() => handleRatingChange(star)}
-            >
-              <FiStar size={24} />
-            </span>
-          ))}
-        </div>
-
-        {/* Title */}
-        <div className="review-modal-group">
-          <label htmlFor="review-title">Review Title*</label>
-          <input
-            type="text"
-            id="review-title"
-            name="title"
-            value={reviewForm.title}
-            onChange={handleReviewInputChange}
-            required
-          />
-        </div>
-
-        {/* Comment */}
-        <div className="review-modal-group">
-          <label htmlFor="review-comment">Your Review*</label>
-          <textarea
-            id="review-comment"
-            name="comment"
-            rows="4"
-            placeholder="Share your experience with this product"
-            value={reviewForm.comment}
-            onChange={handleReviewInputChange}
-            required
-          ></textarea>
-        </div>
-
-        {/* Upload Images */}
-        <div className="review-modal-group">
-          <label>Add Photos (Optional)</label>
-
-          <div
-            className="review-modal-upload-area"
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={handleDropUpload}
-          >
-            <input
-              type="file"
-              ref={fileInputRef}
-              multiple
-              accept="image/*"
-              style={{ display: "none" }}
-              onChange={handleImageUpload}
-            />
-
+      {showReviewForm && (
+        <div className="review-modal-overlay">
+          <div className="review-modal-box">
+            {/* Close Button */}
             <button
-              type="button"
-              className="review-modal-upload-btn"
-              onClick={() => fileInputRef.current?.click()}
+              className="review-modal-close-btn"
+              onClick={() => {
+                setShowReviewForm(false);
+                setReviewStatus(null);
+              }}
             >
-              Choose Images
+              <FiX size={24} />
             </button>
 
-            {/* Preview Images */}
-            {reviewForm.images.length > 0 && (
-              <div className="review-modal-image-grid">
-                {reviewForm.images.map((image, index) => (
-                  <div key={index} className="review-modal-image-box">
-                    <img src={image} alt="review" />
-                    <button
-                      type="button"
-                      className="review-modal-remove-image"
-                      onClick={() => removeImage(index)}
-                    >
-                      <FiX size={12} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+            <h2 className="review-modal-title">Write a Review</h2>
+            <p className="review-modal-subtitle">
+              Share your experience with this product
+            </p>
 
-        {/* Submit */}
-        <button
-          className="review-modal-submit"
-          disabled={reviewStatus?.loading}
-        >
-          {reviewStatus?.loading ? "Submitting..." : "Submit Review"}
-        </button>
-
-        {reviewStatus && (
-          <div
-            className={`review-modal-status ${
-              reviewStatus.success ? "success" : "error"
-            }`}
-          >
-            {reviewStatus.message}
-          </div>
-        )}
-      </form>
-    </div>
-  </div>
-)}
-
-
-      {/* Review Detail Modal */}
-{showReviewModal && selectedReview && (
-  <div className="msm-review-modal-overlay">
-    <div className="msm-review-modal">
-
-      <button
-        className="msm-review-close-btn"
-        onClick={closeReviewModal}
-      >
-        <FiX size={24} />
-      </button>
-
-      <div className="msm-review-header">
-        <div className="msm-review-user-block">
-
-          <div className="msm-review-avatar">
-            {selectedReview.customerImage ? (
-              <img
-                src={`${API_BASE_URL}${selectedReview.customerImage}`}
-                alt={selectedReview.customerName}
-              />
-            ) : (
-              <FiUser size={22} />
-            )}
-          </div>
-
-          <div className="msm-review-user-info">
-            <h3 className="msm-review-username">{selectedReview.customerName}</h3>
-            <span className="msm-review-date">
-              {new Date(selectedReview.reviewDate).toLocaleDateString()}
-            </span>
-          </div>
-        </div>
-
-        <div className="msm-review-rating">
-          {renderStars(selectedReview.rating)}
-        </div>
-      </div>
-
-      <h2 className="msm-review-title">
-        {selectedReview.reviewTitle || "Customer Review"}
-      </h2>
-
-      <p className="msm-review-text">{selectedReview.reviewText}</p>
-
-      {selectedReview.images?.length > 0 && (
-        <div className="msm-review-images-section">
-          <h4 className="msm-review-img-heading">Customer Photos</h4>
-
-          <div className="msm-review-images-grid">
-            {selectedReview.images.map((image, index) => (
-              <div key={index} className="msm-review-image-box">
-                <img
-                  src={`${API_BASE_URL}${image.url}`}
-                  alt={`Review ${index + 1}`}
+            <form onSubmit={handleSubmitReview}>
+              {/* Name */}
+              <div className="review-modal-group">
+                <label htmlFor="review-name">Name*</label>
+                <input
+                  type="text"
+                  id="review-name"
+                  name="name"
+                  value={reviewForm.name}
+                  onChange={handleReviewInputChange}
+                  required
                 />
               </div>
-            ))}
+
+              {/* Email */}
+              <div className="review-modal-group">
+                <label htmlFor="review-email">Email*</label>
+                <input
+                  type="email"
+                  id="review-email"
+                  name="email"
+                  value={reviewForm.email}
+                  onChange={handleReviewInputChange}
+                  required
+                />
+              </div>
+
+              {/* Rating */}
+              <div className="review-modal-rating">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <span
+                    key={star}
+                    className={`review-modal-star ${
+                      star <= reviewForm.rating ? "active" : ""
+                    }`}
+                    onClick={() => handleRatingChange(star)}
+                  >
+                    <FiStar size={24} />
+                  </span>
+                ))}
+              </div>
+
+              {/* Title */}
+              <div className="review-modal-group">
+                <label htmlFor="review-title">Review Title*</label>
+                <input
+                  type="text"
+                  id="review-title"
+                  name="title"
+                  value={reviewForm.title}
+                  onChange={handleReviewInputChange}
+                  required
+                />
+              </div>
+
+              {/* Comment */}
+              <div className="review-modal-group">
+                <label htmlFor="review-comment">Your Review*</label>
+                <textarea
+                  id="review-comment"
+                  name="comment"
+                  rows="4"
+                  placeholder="Share your experience with this product"
+                  value={reviewForm.comment}
+                  onChange={handleReviewInputChange}
+                  required
+                ></textarea>
+              </div>
+
+              {/* Upload Images */}
+              <div className="review-modal-group">
+                <label>Add Photos (Optional)</label>
+
+                <div
+                  className="review-modal-upload-area"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={handleDropUpload}
+                >
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    multiple
+                    accept="image/*"
+                    style={{ display: "none" }}
+                    onChange={handleImageUpload}
+                  />
+
+                  <button
+                    type="button"
+                    className="review-modal-upload-btn"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    Choose Images
+                  </button>
+
+                  {/* Preview Images */}
+                  {reviewForm.images.length > 0 && (
+                    <div className="review-modal-image-grid">
+                      {reviewForm.images.map((image, index) => (
+                        <div key={index} className="review-modal-image-box">
+                          <img src={image} alt="review" />
+                          <button
+                            type="button"
+                            className="review-modal-remove-image"
+                            onClick={() => removeImage(index)}
+                          >
+                            <FiX size={12} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Submit */}
+              <button
+                className="review-modal-submit"
+                disabled={reviewStatus?.loading}
+              >
+                {reviewStatus?.loading ? "Submitting..." : "Submit Review"}
+              </button>
+
+              {reviewStatus && (
+                <div
+                  className={`review-modal-status ${
+                    reviewStatus.success ? "success" : "error"
+                  }`}
+                >
+                  {reviewStatus.message}
+                </div>
+              )}
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Review Detail Modal */}
+      {showReviewModal && selectedReview && (
+        <div className="msm-review-modal-overlay">
+          <div className="msm-review-image-modal">
+            <button className="msm-review-close-btn" onClick={closeReviewModal}>
+              <FiX size={28} />
+            </button>
+
+            <div className="msm-review-image-wrapper">
+              {selectedReview.reviewImages?.map((img, index) => (
+                <img
+                  key={index}
+                  src={`${API_BASE_URL}/${img}`}
+                  alt="Review"
+                  className="msm-review-big-image"
+                />
+              ))}
+            </div>
           </div>
         </div>
       )}
     </div>
-  </div>
-)}
-</div>
   );
 };
 
