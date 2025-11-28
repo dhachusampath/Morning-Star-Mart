@@ -5,7 +5,7 @@ exports.addToCart = async (req, res) => {
   try {
     const { productId, quantity, image } = req.body;
     const userId = req.userId;
-       console.log("🔥 ADD TO CART API HIT");
+    console.log("🔥 ADD TO CART API HIT");
     console.log("➡ USER:", userId);
     console.log("➡ BODY:", req.body);
 
@@ -70,10 +70,10 @@ exports.updateQuantity = async (req, res) => {
   try {
     const { productId, quantity } = req.body;
     const userId = req.userId;
-  console.log("🔥 UPDATE QUANTITY API HIT");
-  console.log("➡ USER:", userId);
-  console.log("➡ PRODUCT:", productId);
-  console.log("➡ NEW QTY:", quantity);
+    console.log("🔥 UPDATE QUANTITY API HIT");
+    console.log("➡ USER:", userId);
+    console.log("➡ PRODUCT:", productId);
+    console.log("➡ NEW QTY:", quantity);
     const cart = await Cart.findOne({ userId });
     if (!cart)
       return res.status(404).json({ success: false, msg: "Cart not found" });
@@ -136,6 +136,3 @@ exports.removeItem = async (req, res) => {
 };
 
 console.log("🔥 ADD TO CART API HIT");
-
-
-

@@ -10,8 +10,6 @@ const PORT = process.env.PORT || 5000;
 // Middleware
 app.use(cors());
 
-
-
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
@@ -20,8 +18,9 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 const productRoutes = require("./routes/productRoutes");
 const userRoutes = require("./routes/userRoutes");
 const cartRoutes = require("./routes/cartRoutes");
-const orderRoutes = require('./routes/orderRoutes');
-
+const orderRoutes = require("./routes/orderRoutes");
+const reviewRoutes = require("./routes/reviewRoutes");
+const userReviewRoutes = require("./routes/userReviewRoutes");
 app.use("/api/products", productRoutes);
 app.use("/api/auth", userRoutes);
 app.use("/api/cart", cartRoutes);
@@ -29,6 +28,8 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/shipping", require("./routes/ShippingRoutes"));
 app.use("/api/admin", require("./routes/adminRoutes"));
 app.use("/api/reports", require("./routes/reportsRoutes"));
+app.use("/api/reviews", reviewRoutes);
+app.use("/api/user-reviews", userReviewRoutes);
 
 // MongoDB Connection
 mongoose
