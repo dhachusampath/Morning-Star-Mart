@@ -1,0 +1,190 @@
+/* MAIN CONTAINER */
+.pr-container-uni {
+  padding: 25px;
+  color: #fff;
+}
+
+/* HEADER */
+.pr-header-uni {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pr-add-btn-uni {
+  background: #2563eb;
+  color: #fff;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+/* FILTER ROW */
+.pr-filter-row-uni {
+  margin-top: 20px;
+  display: flex;
+  gap: 15px;
+}
+
+.pr-select-uni {
+  background: #1f2937;
+  border: 1px solid #374151;
+  padding: 10px;
+  border-radius: 8px;
+  color: #fff;
+  min-width: 180px;
+}
+
+.pr-filter-btn-uni {
+  padding: 10px 14px;
+  background: #10b981;
+  border-radius: 8px;
+  color: #fff;
+}
+
+/* FORM WRAPPER */
+.pr-form-wrapper {
+  margin-top: 20px;
+  background: #0f172a;
+  padding: 25px;
+  border-radius: 16px;
+  border: 1px solid #1e293b;
+  box-shadow: 0 0 20px rgba(0,0,0,0.2);
+  animation: fadeSlide 0.3s ease;
+}
+
+/* Form Header */
+.pr-form-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pr-close-uni {
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* FORM ROWS */
+.pr-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-top: 15px;
+}
+
+/* Inputs matching your theme */
+.pr-row input,
+.pr-row textarea,
+.pr-row select {
+  background: #1e293b;
+  border: 1px solid #334155;
+  padding: 12px;
+  border-radius: 10px;
+  color: #fff;
+}
+
+.pr-row textarea {
+  height: 45px;
+}
+
+/* Image upload */
+.pr-file-uni {
+  background: #1e293b;
+  border: 1px solid #334155;
+  padding: 12px;
+  border-radius: 10px;
+  color: #fff;
+}
+
+/* PREVIEW */
+.pr-preview-row-uni {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.pr-preview-uni {
+  width: 65px;
+  height: 65px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+/* BUTTON */
+.pr-save-btn-uni {
+  background: #2563eb;
+  padding: 12px;
+  width: 200px;
+  border-radius: 10px;
+  color: #fff;
+  margin-top: 10px;
+  font-weight: 600;
+}
+
+/* REVIEW LIST */
+.pr-list-uni {
+  margin-top: 30px;
+  display: grid;
+  gap: 20px;
+}
+
+.pr-card-uni {
+  background: #1f2937;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #374151;
+}
+
+.pr-card-head {
+  display: flex;
+  justify-content: space-between;
+}
+
+.pr-admin-tag-uni {
+  background: #2563eb;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+/* STARS */
+.pr-stars-uni {
+  margin: 8px 0;
+  color: #fbbf24;
+  display: flex;
+  gap: 5px;
+}
+
+/* REVIEW IMAGES */
+.pr-img-list-uni {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.pr-img-uni {
+  width: 70px;
+  height: 70px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+/* ACTIONS */
+.pr-actions-uni {
+  margin-top: 15px;
+  display: flex;
+  gap: 10px;
+}
+
+.pr-actions-uni button {
+  background: #374151;
+  border: none;
+  padding: 8px;
+  color: #fff;
+  border-radius: 6px;
+}
