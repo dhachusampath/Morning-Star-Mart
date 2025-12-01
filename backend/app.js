@@ -30,6 +30,7 @@ app.use("/api/admin", require("./routes/adminRoutes"));
 app.use("/api/reports", require("./routes/reportsRoutes"));
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/user-reviews", userReviewRoutes);
+app.use('/api/product-seo',require('./routes/productSEORoutes'));
 
 // MongoDB Connection
 mongoose
