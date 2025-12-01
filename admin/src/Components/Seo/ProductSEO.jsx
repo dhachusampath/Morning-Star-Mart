@@ -2,8 +2,10 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import Select from "react-select";
 import "./Seo.css";
-
+import { useStore } from "../context/Store";
 const ProductSEO = () => {
+  const { API_BASE_URL } = useStore();
+
   const [products, setProducts] = useState([]);
   const [productId, setProductId] = useState("");
   const [metaTitle, setMetaTitle] = useState("");
@@ -41,10 +43,11 @@ const ProductSEO = () => {
   const filterData = () => {
     const lower = searchText.toLowerCase();
 
-    const filtered = seoList.filter((item) =>
-      item.productTitle.toLowerCase().includes(lower) ||
-      item.metaTitle.toLowerCase().includes(lower) ||
-      item.metaDescription.toLowerCase().includes(lower)
+    const filtered = seoList.filter(
+      (item) =>
+        item.productTitle.toLowerCase().includes(lower) ||
+        item.metaTitle.toLowerCase().includes(lower) ||
+        item.metaDescription.toLowerCase().includes(lower)
     );
 
     setFilteredList(filtered);
@@ -62,7 +65,7 @@ const ProductSEO = () => {
 
     if (!productId) return setMessage("⚠ Select a product");
 
-    await axios.post(`/api/product-seo/${productId}`, {
+    await axios.post(`${API_BASE_URL}/api/product-seo/${productId}`, {
       metaTitle,
       metaDescription,
     });
@@ -84,17 +87,14 @@ const ProductSEO = () => {
 
   return (
     <div className="seo-wrapper">
-
       <h2 className="page-title">SEO Tags Update</h2>
 
       {message && <div className="alert-box">{message}</div>}
 
       <div className="seo-card">
-
         <h3 className="card-title">{isEditing ? "Edit SEO" : "Add SEO"}</h3>
 
         <div className="form-row">
-
           <div className="form-group">
             <label>Select Product</label>
             <Select
@@ -122,13 +122,11 @@ const ProductSEO = () => {
               placeholder="Enter Meta Description"
             ></textarea>
           </div>
-
         </div>
 
         <button className="add-btn" onClick={handleSave}>
           {isEditing ? "Update SEO" : "Save SEO"}
         </button>
-
       </div>
 
       {/* 🔍 Search Filter Section */}
@@ -166,8 +164,15 @@ const ProductSEO = () => {
                 <td>{item.metaTitle}</td>
                 <td>{item.metaDescription.substring(0, 50)}...</td>
                 <td>
-                  <button className="edit-btn" onClick={() => editSEO(item)}>Edit</button>
-                  <button className="delete-btn" onClick={() => deleteSEO(item._id)}>Delete</button>
+                  <button className="edit-btn" onClick={() => editSEO(item)}>
+                    Edit
+                  </button>
+                  <button
+                    className="delete-btn"
+                    onClick={() => deleteSEO(item._id)}
+                  >
+                    Delete
+                  </button>
                 </td>
               </tr>
             ))}
@@ -182,7 +187,6 @@ const ProductSEO = () => {
           </tbody>
         </table>
       </div>
-
     </div>
   );
 };
