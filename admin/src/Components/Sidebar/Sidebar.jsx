@@ -11,7 +11,7 @@ import {
   Search,
   LogOut,
   Boxes,
-  ClipboardList
+  ClipboardList,
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import "./Sidebar.css";
@@ -38,7 +38,10 @@ const DashboardLayout = ({ children }) => {
               <LayoutDashboard className="brand-icon-uni" />
               {isOpen && <span className="brand-text-uni">Admin</span>}
             </div>
-            <button className="menu-toggle-uni" onClick={() => setIsOpen(!isOpen)}>
+            <button
+              className="menu-toggle-uni"
+              onClick={() => setIsOpen(!isOpen)}
+            >
               <Menu size={20} />
             </button>
           </div>
@@ -53,26 +56,34 @@ const DashboardLayout = ({ children }) => {
               <Users size={18} /> {isOpen && <span>Users</span>}
             </NavLink>
 
-<div className="menu-item-uni dropdown-uni" onClick={() => setProductOpen(!productOpen)}>
-  <Boxes size={18} />
-  {isOpen && <span>Products</span>}
-</div>
+            <div
+              className="menu-item-uni dropdown-uni"
+              onClick={() => setProductOpen(!productOpen)}
+            >
+              <Boxes size={18} />
+              {isOpen && <span>Products</span>}
+            </div>
 
-{/* DROPDOWN ITEMS */}
-{productOpen && (
-  <div className="dropdown-list-uni">
-    <NavLink to="/products" className="dropdown-item-uni">All Products</NavLink>
-    <NavLink to="/product-review" className="dropdown-item-uni">Review Management</NavLink>
-    <NavLink to="/product-seo" className="dropdown-item-uni">SEO Tags Update</NavLink>
-    <NavLink to="/product-inventory" className="dropdown-item-uni">Inventory</NavLink>
-  </div>
-)}
+            {productOpen && (
+              <div className="dropdown-list-uni">
+                <NavLink to="/products" className="dropdown-item-uni">
+                  All Products
+                </NavLink>
+                <NavLink to="/product-review" className="dropdown-item-uni">
+                  Review Management
+                </NavLink>
+                <NavLink to="/product-seo" className="dropdown-item-uni">
+                  SEO Tags Update
+                </NavLink>
+                <NavLink to="/product-inventory" className="dropdown-item-uni">
+                  Inventory
+                </NavLink>
+              </div>
+            )}
 
-
-<NavLink to="/allorders" className="menu-item-uni">
-  <ClipboardList size={18} /> {isOpen && <span>Orders</span>}
-</NavLink>
-
+            <NavLink to="/allorders" className="menu-item-uni">
+              <ClipboardList size={18} /> {isOpen && <span>Orders</span>}
+            </NavLink>
 
             <NavLink to="/report" className="menu-item-uni">
               <FileText size={18} /> {isOpen && <span>Reports</span>}

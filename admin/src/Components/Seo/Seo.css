@@ -1,0 +1,152 @@
+/* Dark Page Wrapper */
+.seo-wrapper {
+  padding: 30px;
+  background: #0f172a !important;
+  min-height: 100vh;
+  color: #fff;
+}
+
+/* Page Title */
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 25px;
+  color: #fff;
+}
+
+/* Notification Box */
+.alert-box {
+  background: #1e293b;
+  padding: 12px;
+  border-left: 4px solid #38bdf8;
+  margin-bottom: 20px;
+  color: #fff;
+  border-radius: 6px;
+}
+
+/* Form Card */
+.seo-card {
+  background: #1e293b;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 40px;
+}
+
+.card-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+/* Input Groups */
+.form-group label {
+  margin-bottom: 6px;
+  color: #cbd5e1;
+  font-size: 15px;
+  display: block;
+}
+
+input,
+textarea {
+  width: 100%;
+  background: #0f172a;
+  border: 1px solid #334155;
+  padding: 12px;
+  border-radius: 8px;
+  color: #fff;
+}
+
+textarea {
+  min-height: 90px;
+}
+
+/* Save Button */
+.add-btn {
+  width: 100%;
+  background: #3b82f6;
+  padding: 12px;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 17px;
+  margin-top: 15px;
+  cursor: pointer;
+}
+
+/* ------------------ FILTER SECTION ------------------ */
+
+.filter-section {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 25px;
+  margin-top: -20px;
+}
+
+.search-input {
+  flex: 1;
+  background: #1e293b;
+  border: 1px solid #334155;
+  padding: 12px;
+  border-radius: 8px;
+  color: #fff;
+}
+
+.filter-btn {
+  background: #38bdf8;
+  padding: 12px 20px;
+  border-radius: 8px;
+  color: #000;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+
+/* Table Container */
+.seo-table-card {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+/* Table */
+.seo-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.seo-table th,
+.seo-table td {
+  padding: 12px;
+  border-bottom: 1px solid #334155;
+}
+
+.seo-table th {
+  color: #cbd5e1;
+  text-align: left;
+}
+
+/* Action Buttons */
+.edit-btn {
+  background: #fbbf24;
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: white;
+  margin-right: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+.delete-btn {
+  background: #ef4444;
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.empty {
+  text-align: center;
+  padding: 18px;
+  color: #94a3b8;
+}

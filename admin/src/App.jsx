@@ -10,81 +10,105 @@ import AdminLogin from "./Components/AdminLogin/AdminLogin";
 import PrivateRoute from "./PrivateRoute";
 import Reports from "./Components/Reports/Reports";
 import ProductReview from "./Components/ProductReview/ProductReview";
+import ProductSEO from "./Components/Seo/ProductSEO";
+
 import { StoreProvider } from "./Components/context/Store";
 
 const App = () => {
   return (
-        <StoreProvider>
-    <BrowserRouter>
-      <Routes>
-        <Route path="/admin-login" element={<AdminLogin />} />
+    <StoreProvider>
+      <BrowserRouter>
+        <Routes>
 
-        <Route
-          path="/"
-          element={
-            <PrivateRoute>
-              <Sidebar>
-                <Dashboard />
-              </Sidebar>
-            </PrivateRoute>
-          }
-        />
+          {/* LOGIN */}
+          <Route path="/admin-login" element={<AdminLogin />} />
 
-        <Route
-          path="/products"
-          element={
-            <PrivateRoute>
-              <Sidebar>
-                <ProductsPage />
-              </Sidebar>
-            </PrivateRoute>
-          }
-        />
+          {/* DASHBOARD */}
+          <Route
+            path="/"
+            element={
+              <PrivateRoute>
+                <Sidebar>
+                  <Dashboard />
+                </Sidebar>
+              </PrivateRoute>
+            }
+          />
 
-        <Route
-          path="/users"
-          element={
-            <PrivateRoute>
-              <Sidebar>
-                <UserPage />
-              </Sidebar>
-            </PrivateRoute>
-          }
-        />
+          {/* PRODUCTS */}
+          <Route
+            path="/products"
+            element={
+              <PrivateRoute>
+                <Sidebar>
+                  <ProductsPage />
+                </Sidebar>
+              </PrivateRoute>
+            }
+          />
 
-        <Route
-          path="/allorders"
-          element={
-            <PrivateRoute>
-              <Sidebar>
-                <AllOrders />
-              </Sidebar>
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/report"
-          element={
-            <PrivateRoute>
-              <Sidebar>
-                <Reports />
-              </Sidebar>
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/product-review"
-          element={
-            <PrivateRoute>
-              <Sidebar>
-                <ProductReview />
-              </Sidebar>
-            </PrivateRoute>
-          }
-        />
-      </Routes>
-    </BrowserRouter>
-        </StoreProvider>
+          {/* USERS */}
+          <Route
+            path="/users"
+            element={
+              <PrivateRoute>
+                <Sidebar>
+                  <UserPage />
+                </Sidebar>
+              </PrivateRoute>
+            }
+          />
+
+          {/* ORDERS */}
+          <Route
+            path="/allorders"
+            element={
+              <PrivateRoute>
+                <Sidebar>
+                  <AllOrders />
+                </Sidebar>
+              </PrivateRoute>
+            }
+          />
+
+          {/* REPORT */}
+          <Route
+            path="/report"
+            element={
+              <PrivateRoute>
+                <Sidebar>
+                  <Reports />
+                </Sidebar>
+              </PrivateRoute>
+            }
+          />
+
+          {/* PRODUCT REVIEW */}
+          <Route
+            path="/product-review"
+            element={
+              <PrivateRoute>
+                <Sidebar>
+                  <ProductReview />
+                </Sidebar>
+              </PrivateRoute>
+            }
+          />
+
+          {/* ⭐ SEO PAGE ROUTE (FINAL FIX) */}
+          <Route
+            path="/product-seo"
+            element={
+              <PrivateRoute>
+                <Sidebar>
+                  <ProductSEO />
+                </Sidebar>
+              </PrivateRoute>
+            }
+          />
+        </Routes>
+      </BrowserRouter>
+    </StoreProvider>
   );
 };
 

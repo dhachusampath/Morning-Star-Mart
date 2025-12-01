@@ -14,7 +14,6 @@ import { useNavigate } from "react-router-dom";
 import { useStore } from "../../context/Store";
 
 export default function ManageProducts({ onEdit }) {
-
   const { API_BASE_URL } = useStore();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
