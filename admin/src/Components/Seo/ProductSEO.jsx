@@ -3,6 +3,7 @@ import axios from "axios";
 import Select from "react-select";
 import "./Seo.css";
 import { useStore } from "../context/Store";
+
 const ProductSEO = () => {
   const { API_BASE_URL } = useStore();
 
@@ -16,43 +17,76 @@ const ProductSEO = () => {
   const [filteredList, setFilteredList] = useState([]);
 
   const [isEditing, setIsEditing] = useState(false);
-
   const [searchText, setSearchText] = useState("");
 
-  // Load products
+  /* ------------------------- LOAD PRODUCTS ------------------------- */
   useEffect(() => {
-    axios.get("/api/products").then((res) => {
-      const list = Array.isArray(res.data) ? res.data : res.data.products || [];
-      setProducts(list.map((p) => ({ value: p._id, label: p.title })));
-    });
-  }, []);
+    axios
+      .get(`${API_BASE_URL}/api/products`)
+      .then((res) => {
+        let list = [];
 
-  // Load SEO list
+        // Accept ANY backend format (local or production)
+        if (Array.isArray(res.data)) {
+          list = res.data;
+        } else if (Array.isArray(res.data.products)) {
+          list = res.data.products;
+        } else if (Array.isArray(res.data.data)) {
+          list = res.data.data;
+        } else {
+          console.warn("❌ Unexpected products response:", res.data);
+          list = [];
+        }
+
+        setProducts(
+          list.map((p) => ({
+            value: p._id,
+            label: p.title,
+          }))
+        );
+      })
+      .catch((err) => console.error("Products Load Error:", err));
+  }, [API_BASE_URL]);
+
+  /* ------------------------- LOAD SEO LIST ------------------------- */
   const loadSeoList = () => {
-    axios.get("/api/product-seo").then((res) => {
-      setSeoList(res.data || []);
-      setFilteredList(res.data || []);
-    });
+    axios
+      .get(`${API_BASE_URL}/api/product-seo`)
+      .then((res) => {
+        let list = [];
+
+        if (Array.isArray(res.data)) list = res.data;
+        else if (Array.isArray(res.data.data)) list = res.data.data;
+        else if (Array.isArray(res.data.seo)) list = res.data.seo;
+        else {
+          console.warn("❌ Unexpected SEO response:", res.data);
+        }
+
+        setSeoList(list);
+        setFilteredList(list);
+      })
+      .catch((err) => console.error("SEO Load Error:", err));
   };
 
   useEffect(() => {
     loadSeoList();
   }, []);
 
-  // Filter Function
+  /* ------------------------- FILTER FUNCTION ------------------------- */
   const filterData = () => {
     const lower = searchText.toLowerCase();
 
     const filtered = seoList.filter(
       (item) =>
-        item.productTitle.toLowerCase().includes(lower) ||
-        item.metaTitle.toLowerCase().includes(lower) ||
-        item.metaDescription.toLowerCase().includes(lower)
+        (item.productTitle || "").toLowerCase().includes(lower) ||
+        (item.metaTitle || "").toLowerCase().includes(lower) ||
+        (item.metaDescription || "").toLowerCase().includes(lower)
     );
 
     setFilteredList(filtered);
   };
 
+  /* ------------------------- EDIT SEO ------------------------- */
   const editSEO = (item) => {
     setProductId(item.product);
     setMetaTitle(item.metaTitle);
@@ -60,10 +94,14 @@ const ProductSEO = () => {
     setIsEditing(true);
   };
 
+  /* ------------------------- SAVE / UPDATE SEO ------------------------- */
   const handleSave = async (e) => {
     e.preventDefault();
 
-    if (!productId) return setMessage("⚠ Select a product");
+    if (!productId) {
+      setMessage("⚠ Select a product");
+      return;
+    }
 
     await axios.post(`${API_BASE_URL}/api/product-seo/${productId}`, {
       metaTitle,
@@ -76,11 +114,13 @@ const ProductSEO = () => {
     setMetaTitle("");
     setMetaDescription("");
     setIsEditing(false);
+
     loadSeoList();
   };
 
+  /* ------------------------- DELETE SEO ------------------------- */
   const deleteSEO = async (id) => {
-    await axios.delete(`/api/product-seo/${id}`);
+    await axios.delete(`${API_BASE_URL}/api/product-seo/${id}`);
     setMessage("🗑 Deleted Successfully");
     loadSeoList();
   };
@@ -91,6 +131,7 @@ const ProductSEO = () => {
 
       {message && <div className="alert-box">{message}</div>}
 
+      {/* FORM CARD */}
       <div className="seo-card">
         <h3 className="card-title">{isEditing ? "Edit SEO" : "Add SEO"}</h3>
 
@@ -129,7 +170,7 @@ const ProductSEO = () => {
         </button>
       </div>
 
-      {/* 🔍 Search Filter Section */}
+      {/* SEARCH FILTER */}
       <div className="filter-section">
         <input
           type="text"
@@ -146,6 +187,7 @@ const ProductSEO = () => {
 
       <h3 className="table-title">Saved SEO List</h3>
 
+      {/* SEO TABLE */}
       <div className="seo-table-card">
         <table className="seo-table">
           <thead>
@@ -162,7 +204,7 @@ const ProductSEO = () => {
               <tr key={item._id}>
                 <td>{item.productTitle}</td>
                 <td>{item.metaTitle}</td>
-                <td>{item.metaDescription.substring(0, 50)}...</td>
+                <td>{(item.metaDescription || "").substring(0, 50)}...</td>
                 <td>
                   <button className="edit-btn" onClick={() => editSEO(item)}>
                     Edit
