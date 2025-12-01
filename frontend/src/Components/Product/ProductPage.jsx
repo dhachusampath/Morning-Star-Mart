@@ -35,6 +35,7 @@ const ProductPage = () => {
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [selectedReview, setSelectedReview] = useState(null);
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -88,6 +89,82 @@ const ProductPage = () => {
   const [itemsPerView, setItemsPerView] = useState(
     window.innerWidth < 768 ? 1 : 4
   );
+
+
+    const[seoData,setSeoData] = useState(null);
+
+
+   // ⭐ FETCH SEO DETAILS
+// After product is fetched
+// ⭐ FETCH SEO DETAILS (runs when product loads)
+useEffect(() => {
+  console.log("🔍 Checking if product loaded for SEO...", product);
+
+  if (!product?._id) {
+    console.log("⛔ product._id NOT ready yet. Waiting...");
+    return;
+  }
+
+  console.log("✅ product._id ready:", product._id);
+  console.log("🌐 Fetching SEO from:", `${API_BASE_URL}/api/product-seo/${product._id}`);
+
+  const fetchSEO = async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/product-seo/${product._id}`);
+
+      if (!res.ok) {
+        console.log("❌ SEO fetch failed. Response not OK");
+        return;
+      }
+
+      const data = await res.json();
+      console.log("🎉 SEO DATA RECEIVED:", data);
+
+      setSeoData(data);
+    } catch (err) {
+      console.log("🔥 SEO fetch ERROR:", err);
+    }
+  };
+
+  fetchSEO();
+}, [product]);   // <--- IMPORTANT FIX
+// ⭐ APPLY SEO TO <head> WHEN seoData CHANGES
+useEffect(() => {
+  console.log("📌 Checking seoData for applying meta:", seoData);
+
+  if (!seoData) {
+    console.log("⛔ No SEO data yet.");
+    return;
+  }
+
+  // ---- TITLE ----
+  if (seoData.metaTitle) {
+    document.title = seoData.metaTitle;
+    console.log("🏷️ Title applied:", seoData.metaTitle);
+  }
+
+  // ---- DESCRIPTION ----
+  let desc = document.querySelector("meta[name='description']");
+  if (!desc) {
+    desc = document.createElement("meta");
+    desc.name = "description";
+    document.head.appendChild(desc);
+  }
+  desc.setAttribute("content", seoData.metaDescription || "");
+  console.log("📝 Description applied:", seoData.metaDescription);
+
+  // ---- CANONICAL ----
+  let canonical = document.querySelector("link[rel='canonical']");
+  if (!canonical) {
+    canonical = document.createElement("link");
+    canonical.rel = "canonical";
+    document.head.appendChild(canonical);
+  }
+  const canonicalURL = `${window.location.origin}/product/${id}`;
+  canonical.setAttribute("href", canonicalURL);
+  console.log("🔗 Canonical link applied:", canonicalURL);
+}, [seoData]);
+
 
   useEffect(() => {
     const handleResize = () => {
@@ -148,6 +225,9 @@ const ProductPage = () => {
       setLoading(false);
     }
   }, [id, location.state]);
+
+
+  
 
   // Combine images and videos into a single media array
   const getMediaItems = () => {

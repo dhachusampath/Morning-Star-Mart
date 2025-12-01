@@ -10,6 +10,23 @@ import {
 import banner from "../assets/about.jpg";
 
 const About = () => {
+  useEffect(() => {
+    document.title = "About us | Morning Star Mart";
+
+    const descriptionContent =
+      "MorningStarMart, Sri Lanka’s trusted online health supplement store, offering vitamins, wellness products, and daily nutrition essentials for better living.";
+
+    let metaDescription = document.querySelector("meta[name='description']");
+
+    if (metaDescription) {
+      metaDescription.setAttribute("content", descriptionContent);
+    } else {
+      metaDescription = document.createElement("meta");
+      metaDescription.name = "description";
+      metaDescription.content = descriptionContent;
+      document.head.appendChild(metaDescription);
+    }
+  }, []);
   // Statistics data
   const statistics = [
     { value: "95%", label: "Positive Reviews" },
