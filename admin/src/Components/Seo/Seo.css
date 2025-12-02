@@ -1,152 +1,234 @@
-/* Dark Page Wrapper */
-.seo-wrapper {
-  padding: 30px;
-  background: #0f172a !important;
+/* ===========================================
+   GLOBAL WRAPPER
+=========================================== */
+.seoUni-wrapper {
+  background: #0f172a;
   min-height: 100vh;
-  color: #fff;
-}
-
-/* Page Title */
-.page-title {
-  font-size: 28px;
-  font-weight: 700;
-  margin-bottom: 25px;
-  color: #fff;
-}
-
-/* Notification Box */
-.alert-box {
-  background: #1e293b;
-  padding: 12px;
-  border-left: 4px solid #38bdf8;
-  margin-bottom: 20px;
-  color: #fff;
-  border-radius: 6px;
-}
-
-/* Form Card */
-.seo-card {
-  background: #1e293b;
   padding: 25px;
-  border-radius: 12px;
-  margin-bottom: 40px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
 }
 
-.card-title {
+/* ===========================================
+   TOP FILTER BAR
+=========================================== */
+.seoUni-topbar {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: #16233a;
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px solid #223044;
+}
+
+.seoUni-search {
+  flex: 1;
+  padding: 12px 15px;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  color: #000;
+  font-size: 15px;
+  outline: none;
+}
+
+/* React-select white styling */
+.seoUni-select__control {
+  background: white !important;
+  border-radius: 10px !important;
+  border: 1px solid #cbd5e1 !important;
+  min-height: 46px !important;
+}
+
+.seoUni-select__menu {
+  background: white !important;
+}
+
+.seoUni-select__option {
+  color: black !important;
+}
+
+.seoUni-select__single-value {
+  color: black !important;
+}
+
+.seoUni-filter-select {
+  width: 260px;
+}
+
+.seoUni-filter-btn {
+  background: #0fb980;
+  padding: 12px 20px;
+  font-weight: 600;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* ===========================================
+   FORM CARD
+=========================================== */
+.seoUni-card {
+  background: #16233a;
+  padding: 25px;
+  border-radius: 14px;
+  border: 1px solid #223044;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.seoUni-card-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+/* INPUTS */
+.seoUni-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.seoUni-form-group label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.seoUni-input {
+  width: 100%;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 12px 15px;
+  font-size: 15px;
+  color: black;
+  outline: none;
+  resize: none;     /* 👈 no scrollbars */
+}
+
+/* SAVE BUTTON */
+.seoUni-save-btn {
+  background: #3b82f6;
+  padding: 14px;
+  width: 100%;
+  border-radius: 10px;
+  border: none;
+  margin-top: 10px;
+  font-size: 16px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ===========================================
+   TABLE SECTION
+=========================================== */
+.seoUni-table-card {
+  background: #16233a;
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px solid #223044;
+  overflow-x: auto;
+}
+
+.seoUni-table-title {
   font-size: 20px;
   font-weight: 700;
   margin-bottom: 15px;
 }
 
-/* Input Groups */
-.form-group label {
-  margin-bottom: 6px;
-  color: #cbd5e1;
-  font-size: 15px;
-  display: block;
-}
-
-input,
-textarea {
+.seoUni-table {
   width: 100%;
-  background: #0f172a;
-  border: 1px solid #334155;
-  padding: 12px;
-  border-radius: 8px;
-  color: #fff;
+  border-collapse: collapse;
 }
 
-textarea {
-  min-height: 90px;
+.seoUni-table th,
+.seoUni-table td {
+  padding: 14px;
+  border-bottom: 1px solid #223044;
+  font-size: 14px;
 }
 
-/* Save Button */
-.add-btn {
-  width: 100%;
-  background: #3b82f6;
-  padding: 12px;
+.seoUni-edit-btn {
+  background: #eab308;
+  padding: 6px 12px;
+  border-radius: 6px;
   color: white;
+  font-weight: 600;
   border: none;
-  border-radius: 8px;
-  font-size: 17px;
-  margin-top: 15px;
+  margin-right: 8px;
   cursor: pointer;
 }
 
-/* ------------------ FILTER SECTION ------------------ */
-
-.filter-section {
-  display: flex;
-  gap: 15px;
-  margin-bottom: 25px;
-  margin-top: -20px;
-}
-
-.search-input {
-  flex: 1;
-  background: #1e293b;
-  border: 1px solid #334155;
-  padding: 12px;
-  border-radius: 8px;
-  color: #fff;
-}
-
-.filter-btn {
-  background: #38bdf8;
-  padding: 12px 20px;
-  border-radius: 8px;
-  color: #000;
+.seoUni-delete-btn {
+  background: #ef4444;
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: white;
   font-weight: 600;
   border: none;
   cursor: pointer;
 }
 
-/* Table Container */
-.seo-table-card {
-  background: #1e293b;
-  padding: 20px;
-  border-radius: 12px;
-}
-
-/* Table */
-.seo-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.seo-table th,
-.seo-table td {
-  padding: 12px;
-  border-bottom: 1px solid #334155;
-}
-
-.seo-table th {
-  color: #cbd5e1;
-  text-align: left;
-}
-
-/* Action Buttons */
-.edit-btn {
-  background: #fbbf24;
-  padding: 6px 12px;
-  border-radius: 6px;
-  color: white;
-  margin-right: 8px;
-  border: none;
-  cursor: pointer;
-}
-
-.delete-btn {
-  background: #ef4444;
-  padding: 6px 12px;
-  border-radius: 6px;
-  color: white;
-  border: none;
-  cursor: pointer;
-}
-
-.empty {
+.seoUni-empty {
   text-align: center;
-  padding: 18px;
-  color: #94a3b8;
+  padding: 20px;
+  opacity: 0.6;
+}
+
+/* ===========================================
+   ALERT MESSAGE
+=========================================== */
+.seoUni-alert {
+  background: #16a34a;
+  padding: 14px;
+  border-radius: 10px;
+  color: white;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* ===========================================
+   RESPONSIVE DESIGN
+=========================================== */
+
+/* TABLET (≤ 992px) */
+@media (max-width: 992px) {
+  .seoUni-topbar {
+    flex-wrap: wrap;
+  }
+
+  .seoUni-filter-select {
+    width: 100%;
+  }
+
+  .seoUni-filter-btn {
+    width: 100%;
+  }
+}
+
+/* MOBILE (≤ 600px) */
+@media (max-width: 600px) {
+  .seoUni-wrapper {
+    padding: 15px;
+  }
+
+  .seoUni-table th,
+  .seoUni-table td {
+    padding: 10px;
+  }
+
+  .seoUni-card {
+    padding: 18px;
+  }
+
+  .seoUni-input {
+    font-size: 14px;
+  }
 }
