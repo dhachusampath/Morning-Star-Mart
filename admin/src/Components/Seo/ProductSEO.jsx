@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import Select from "react-select";
+
+import { useStore } from "../context/Store";
 import "./Seo.css";
 
 const ProductSEO = () => {
+  const { API_BASE_URL } = useStore();
   const [products, setProducts] = useState([]);
   const [productId, setProductId] = useState("");
   const [metaTitle, setMetaTitle] = useState("");
@@ -18,7 +21,7 @@ const ProductSEO = () => {
 
   /* ---------------- LOAD PRODUCTS ---------------- */
   useEffect(() => {
-    axios.get("/api/products").then((res) => {
+    axios.get(`${API_BASE_URL}/api/products`).then((res) => {
       const list = Array.isArray(res.data) ? res.data : res.data.products || [];
 
       setProducts(list.map((p) => ({ value: p._id, label: p.title })));
@@ -27,7 +30,9 @@ const ProductSEO = () => {
 
   /* ---------------- LOAD SEO LIST ---------------- */
   const loadSeoList = () => {
-    axios.get("/api/product-seo").then((res) => setSeoList(res.data || []));
+    axios
+      .get(`${API_BASE_URL}/api/product-seo`)
+      .then((res) => setSeoList(res.data || []));
   };
 
   useEffect(() => {
