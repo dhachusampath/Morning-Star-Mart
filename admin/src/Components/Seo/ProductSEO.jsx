@@ -62,7 +62,7 @@ const ProductSEO = () => {
     e.preventDefault();
     if (!productId) return setMessage("⚠ Select a product");
 
-    await axios.post(`/api/product-seo/${productId}`, {
+    await axios.post(`${API_BASE_URL}/api/product-seo/${productId}`, {
       metaTitle,
       metaDescription,
     });
@@ -77,7 +77,7 @@ const ProductSEO = () => {
   };
 
   const deleteSEO = async (id) => {
-    await axios.delete(`/api/product-seo/${id}`);
+    await axios.delete(`${API_BASE_URL}/api/product-seo/${id}`);
     setMessage("🗑 Deleted");
     loadSeoList();
   };
