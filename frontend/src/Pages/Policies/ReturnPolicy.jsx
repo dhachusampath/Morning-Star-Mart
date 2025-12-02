@@ -1,7 +1,25 @@
-import React from "react";
+import React ,{useEffect}from "react";
 import "./Policies.css";
 
 const ReturnPolicy = () => {
+
+
+    useEffect(() => {
+    document.title = "Refund & Return Policy | Morning Star Mart Sri Lanka";
+
+    const description =
+      "Read MorningStarMart’s Refund Policy to understand our process for returns, refunds, and exchanges, ensuring a smooth, secure shopping experience.";
+
+    let metaTag = document.querySelector("meta[name='description']");
+    if (metaTag) {
+      metaTag.setAttribute("content", description);
+    } else {
+      const newMeta = document.createElement("meta");
+      newMeta.name = "description";
+      newMeta.content = description;
+      document.head.appendChild(newMeta);
+    }
+  }, []);
   return (
     <div className="policy-container">
       <div className="policy-content">

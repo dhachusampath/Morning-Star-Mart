@@ -441,6 +441,40 @@
   padding-top: 10px;
 }
 
+
+/* PAYMENT LOGOS ROW */
+.chk-pay-logos {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.chk-pay-logos img {
+  height: 42px;
+  width: auto;
+  object-fit: contain;
+  filter: grayscale(0%);
+  transition: 0.2s ease;
+}
+
+.chk-pay-logos img:hover {
+  filter: none;
+  transform: scale(1.05);
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .chk-pay-logos {
+    gap: 10px;
+  }
+
+  .chk-pay-logos img {
+    height: 28px;
+  }
+}
+
 /* SUCCESS PAGE */
 .chk-success {
   text-align: center;
@@ -614,5 +648,12 @@
 
   .chk-place-btn {
     font-size: 16px;
+  }
+}
+
+
+@media screen and (max-width:768px){
+  .chk-content{
+    display:block;
   }
 }

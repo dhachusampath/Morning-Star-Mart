@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {
   FiShoppingCart,
-  FiHeart,
   FiChevronLeft,
   FiChevronRight,
   FiEye,
@@ -9,10 +8,12 @@ import {
 import "./BestSellers.css";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { useUser } from "../../Context/UserContext";
+import { useCart } from "../../Context/CartContext";
 
 const BestSellers = () => {
-
   const { API_BASE_URL } = useUser();
+  const { addToCart, toggleCart } = useCart();
+
   const [activeTab, setActiveTab] = useState("all");
   const [hoveredProduct, setHoveredProduct] = useState(null);
   const [visibleCards, setVisibleCards] = useState(4);
@@ -22,25 +23,21 @@ const BestSellers = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Get router location and params
-  const location = useLocation();
-  const { id } = useParams();
+  useLocation();
+  useParams();
 
-  // Fetch products from backend API
+  // Fetch products
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         setLoading(true);
         const response = await fetch(`${API_BASE_URL}/api/products`);
-        
-        if (!response.ok) {
-          throw new Error(`Failed to fetch products: ${response.status}`);
-        }
-        
+
+        if (!response.ok) throw new Error(`Error: ${response.status}`);
+
         const data = await response.json();
         setProducts(data);
       } catch (err) {
-        console.error("Error fetching products:", err);
         setError(err.message);
       } finally {
         setLoading(false);
@@ -50,48 +47,43 @@ const BestSellers = () => {
     fetchProducts();
   }, []);
 
-  // Group products by category for the tabs - using backend data structure
+  // Categorize
   const categorizedProducts = {
-    all: [...products], // All products
+    all: [...products],
     supplements: products.filter(
-      (p) => p && (
-        p.hint?.includes("Multi Vitamin") ||
-        p.hint?.includes("Radiant Glow") ||
-        p.hint?.includes("Apple Cider Vinegar") ||
-        p.hint?.includes("Ashwagandha") ||
-        p.category?.toLowerCase().includes("supplement")
-      )
+      (p) =>
+        p &&
+        (p.hint?.includes("Multi Vitamin") ||
+          p.hint?.includes("Radiant Glow") ||
+          p.hint?.includes("Apple Cider Vinegar") ||
+          p.hint?.includes("Ashwagandha") ||
+          p.category?.toLowerCase().includes("supplement"))
     ),
     equipment: products.filter(
-      (p) => p && (
-        p.hint?.includes("Trio Pro") ||
-        p.hint?.includes("Wellness") ||
-        p.category?.toLowerCase().includes("equipment") ||
-        p.category?.toLowerCase().includes("combo")
-      )
+      (p) =>
+        p &&
+        (p.hint?.includes("Trio Pro") ||
+          p.hint?.includes("Wellness") ||
+          p.category?.toLowerCase().includes("equipment") ||
+          p.category?.toLowerCase().includes("combo"))
     ),
   };
 
+  // Responsive card count
   useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 768) {
-        setVisibleCards(1);
-      } else if (window.innerWidth < 1024) {
-        setVisibleCards(2);
-      } else {
-        setVisibleCards(4);
-      }
+    const resizeHandler = () => {
+      if (window.innerWidth < 768) setVisibleCards(1);
+      else if (window.innerWidth < 1024) setVisibleCards(2);
+      else setVisibleCards(4);
       setCurrentSlide(0);
     };
 
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    resizeHandler();
+    window.addEventListener("resize", resizeHandler);
+    return () => window.removeEventListener("resize", resizeHandler);
   }, []);
 
   const nextSlide = () => {
-    if (!categorizedProducts[activeTab]?.length) return;
-    
     const totalSlides = Math.ceil(
       categorizedProducts[activeTab].length / visibleCards
     );
@@ -99,77 +91,26 @@ const BestSellers = () => {
   };
 
   const prevSlide = () => {
-    if (!categorizedProducts[activeTab]?.length) return;
-    
     const totalSlides = Math.ceil(
       categorizedProducts[activeTab].length / visibleCards
     );
     setCurrentSlide((prev) => (prev - 1 + totalSlides) % totalSlides);
   };
 
-  const handleAddToWishlist = (productId) => {
-    console.log(`Added product ${productId} to wishlist`);
-  };
-
-  const handleProductClick = (productId) => {
-    setClickedProduct(productId);
-    setTimeout(() => {
-      setClickedProduct(null);
-    }, 500);
-  };
-
   const getVisibleProducts = () => {
-    if (!categorizedProducts[activeTab]?.length) return [];
-    
-    const startIndex = currentSlide * visibleCards;
-    return categorizedProducts[activeTab].slice(
-      startIndex,
-      startIndex + visibleCards
-    );
+    const start = currentSlide * visibleCards;
+    return categorizedProducts[activeTab].slice(start, start + visibleCards);
   };
 
-  // Loading state
-  if (loading) {
+  if (loading)
     return (
       <section className="ecom-bestsellers__container" id="best-sellers">
-        <div className="ecom-bestsellers__header">
-          <h2 className="ecom-bestsellers__title">Best Sellers</h2>
-          <p className="ecom-bestsellers__subtitle">
-            Daily essentials for daily life
-          </p>
-        </div>
-        <div className="ecom-bestsellers__loading">
-          <div className="ecom-bestsellers__loading-spinner"></div>
-          <p>Loading best sellers...</p>
-        </div>
+        <h2 className="ecom-bestsellers__title">Best Sellers</h2>
+        <div>Loading...</div>
       </section>
     );
-  }
 
-  // Error state
-  if (error) {
-    return (
-      <section className="ecom-bestsellers__container" id="best-sellers">
-        <div className="ecom-bestsellers__header">
-          <h2 className="ecom-bestsellers__title">Best Sellers</h2>
-          <p className="ecom-bestsellers__subtitle">
-            Daily essentials for daily life
-          </p>
-        </div>
-        <div className="ecom-bestsellers__error">
-          <div className="ecom-bestsellers__error-icon">⚠️</div>
-          <h3 className="ecom-bestsellers__error-title">Error loading products</h3>
-          <p className="ecom-bestsellers__error-message">{error}</p>
-          <button 
-            className="ecom-bestsellers__retry-btn" 
-            onClick={() => window.location.reload()}
-          >
-            Try Again
-          </button>
-        </div>
-      </section>
-    );
-  }
+  if (error) return <section>Error loading products: {error}</section>;
 
   return (
     <section className="ecom-bestsellers__container" id="best-sellers">
@@ -182,39 +123,24 @@ const BestSellers = () => {
 
       {/* Tabs */}
       <div className="ecom-bestsellers__tabs">
-        <button
-          className={`ecom-bestsellers__tab ${
-            activeTab === "all" ? "ecom-bestsellers__tab--active" : ""
-          }`}
-          onClick={() => {
-            setActiveTab("all");
-            setCurrentSlide(0);
-          }}
-        >
-          Best Sellers
-        </button>
-        <button
-          className={`ecom-bestsellers__tab ${
-            activeTab === "supplements" ? "ecom-bestsellers__tab--active" : ""
-          }`}
-          onClick={() => {
-            setActiveTab("supplements");
-            setCurrentSlide(0);
-          }}
-        >
-          Top Sellers
-        </button>
-        <button
-          className={`ecom-bestsellers__tab ${
-            activeTab === "equipment" ? "ecom-bestsellers__tab--active" : ""
-          }`}
-          onClick={() => {
-            setActiveTab("equipment");
-            setCurrentSlide(0);
-          }}
-        >
-          Trending Combo
-        </button>
+        {["all", "supplements", "equipment"].map((tab) => (
+          <button
+            key={tab}
+            className={`ecom-bestsellers__tab ${
+              activeTab === tab ? "ecom-bestsellers__tab--active" : ""
+            }`}
+            onClick={() => {
+              setActiveTab(tab);
+              setCurrentSlide(0);
+            }}
+          >
+            {tab === "all"
+              ? "Best Sellers"
+              : tab === "supplements"
+              ? "Top Sellers"
+              : "Trending Combo"}
+          </button>
+        ))}
       </div>
 
       {/* Slider */}
@@ -222,148 +148,123 @@ const BestSellers = () => {
         <button
           className="ecom-bestsellers__nav-button ecom-bestsellers__nav-button--prev"
           onClick={prevSlide}
-          disabled={currentSlide === 0 || !categorizedProducts[activeTab]?.length}
         >
-          <FiChevronLeft className="ecom-bestsellers__nav-icon" />
+          <FiChevronLeft />
         </button>
 
         <div className="ecom-bestsellers__slider">
           <div className="ecom-bestsellers__products-grid">
-            {getVisibleProducts().length > 0 ? (
-              getVisibleProducts().map((product) => {
-                if (!product) return null;
-                
-                // Calculate discount percentage
-                const discountPercent = product.originalPrice && product.currentPrice 
+            {getVisibleProducts().map((product) => {
+              const discount =
+                product.originalPrice && product.currentPrice
                   ? Math.round(
-                      ((product.originalPrice - product.currentPrice) / product.originalPrice) * 100
+                      ((product.originalPrice - product.currentPrice) /
+                        product.originalPrice) *
+                        100
                     )
                   : 0;
 
-                // Use first main image or fallback
-                const mainImage = product.mainImages?.[0]?.url || 
-                               product.images?.[0] || 
-                               "/placeholder-image.jpg";
+              return (
+                <div
+                  key={product.id}
+                  className={`ecom-bestsellers__product-card ${
+                    clickedProduct === product.id
+                      ? "ecom-bestsellers__product-card--glow"
+                      : ""
+                  }`}
+                  onMouseEnter={() => setHoveredProduct(product.id)}
+                  onMouseLeave={() => setHoveredProduct(null)}
+                >
+                  {/* IMAGE */}
+                  <div className="ecom-bestsellers__product-image-container">
+                    <img
+                      src={`${API_BASE_URL}${product.mediaGallery?.[0]}`}
+                      alt={product.title}
+                      className="ecom-bestsellers__product-image"
+                    />
 
-                return (
-                  <div
-                    key={ product.id}
-                    className={`ecom-bestsellers__product-card ${
-                      clickedProduct === ( product.id)
-                        ? "ecom-bestsellers__product-card--glow"
-                        : ""
-                    }`}
-                    onClick={() => handleProductClick( product.id)}
-                    onMouseEnter={() => setHoveredProduct( product.id)}
-                    onMouseLeave={() => setHoveredProduct(null)}
-                  >
-                    <div className="ecom-bestsellers__product-image-container">
-                      <img
-                        src={`${API_BASE_URL}${product.mediaGallery[0]}`}
-                        alt={product.hint || "Product image"}
-                        className="ecom-bestsellers__product-image"
-                      />
-                      {discountPercent > 0 && (
-                        <span className="ecom-bestsellers__discount-badge">
-                          {discountPercent}% OFF
+                    {discount > 0 && (
+                      <span className="ecom-bestsellers__discount-badge">
+                        {discount}% OFF
+                      </span>
+                    )}
+                  </div>
+
+                  {/* INFO */}
+                  <div className="ecom-bestsellers__product-info">
+                    <h3 className="ecom-bestsellers__product-name">
+                      {product.title}
+                    </h3>
+                    <div className="ecom-bestsellers__product-pricing">
+                      <span className="ecom-bestsellers__product-price">
+                        Rs.{product.currentPrice}
+                      </span>
+                      {product.originalPrice > product.currentPrice && (
+                        <span className="ecom-bestsellers__product-original-price">
+                          Rs.{product.originalPrice}
                         </span>
                       )}
-                      <div
-                        className={`ecom-bestsellers__product-actions ${
-                          hoveredProduct === ( product.id)
-                            ? "ecom-bestsellers__product-actions--visible"
-                            : ""
-                        }`}
-                      >
-                        <Link
-                          to={`/product/${product.id}`}
-                          state={{ product }}
-                        >
-                          <button className="ecom-bestsellers__action-button ecom-bestsellers__action-button--cart">
-                            <FiEye className="ecom-bestsellers__action-icon" />
-                          </button>
-                        </Link>
-                        <button
-                          className="ecom-bestsellers__action-button ecom-bestsellers__action-button--wishlist"
-                          onClick={() => handleAddToWishlist(product._id || product.id)}
-                        >
-                        </button>
-                      </div>
                     </div>
-                    <div className="ecom-bestsellers__product-info">
-                      <h3 className="ecom-bestsellers__product-name">
-                        {product.title}
-                      </h3>
-                      <div className="ecom-bestsellers__product-rating">
-                        {[...Array(5)].map((_, i) => (
-                          <span
-                            key={i}
-                            className={`ecom-bestsellers__rating-star ${
-                              i < Math.floor(product.rating || 0)
-                                ? "ecom-bestsellers__rating-star--filled"
-                                : ""
-                            }`}
-                          >
-                            ★
-                          </span>
-                        ))}
-                        <span className="ecom-bestsellers__rating-count">
-                          ({product.rating || 0})
+                    <div className="ecom-bestsellers__product-rating">
+                      {[...Array(5)].map((_, i) => (
+                        <span
+                          key={i}
+                          className={`ecom-bestsellers__rating-star ${
+                            i < Math.floor(product.rating || 0)
+                              ? "ecom-bestsellers__rating-star--filled"
+                              : ""
+                          }`}
+                        >
+                          ★
                         </span>
-                      </div>
-                      <div className="ecom-bestsellers__product-pricing">
-                        <span className="ecom-bestsellers__product-price">
-                          Rs.{(product.currentPrice || 0).toFixed(2)}
-                        </span>
-                        {product.originalPrice && product.originalPrice > product.currentPrice && (
-                          <span className="ecom-bestsellers__product-original-price">
-                            Rs.{(product.originalPrice || 0).toFixed(2)}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    {/* View Product Button */}
-                    <div className="ecom-bestsellers__view-product-button-container">
-                      <Link
-                        to={`/product/${product._id || product.id}`}
-                        state={{ product }}
-                      >
-                        <button className="ecom-bestsellers__view-product-button">
-                          View Product
-                        </button>
-                      </Link>
+                      ))}
+                      <span className="ecom-bestsellers__rating-count">
+                        ({product.rating || 0})
+                      </span>
                     </div>
                   </div>
-                );
-              })
-            ) : (
-              <div className="ecom-bestsellers__no-products">
-                <p>No products found in this category.</p>
-              </div>
-            )}
+
+                  {/* BOTTOM BUTTONS */}
+                  {/* Bottom CTA Row */}
+                  <div className="bs-bottom-btn-row">
+                    {/* View More (left) */}
+                    <Link
+                      to={`/product/${product.id}`}
+                      state={{ product }}
+                      className="bs-bottom-view-btn"
+                    >
+                      <FiEye size={18} /> View More
+                    </Link>
+
+                    {/* Add To Cart (right icon button) */}
+                    <button
+                      className="bs-bottom-add-btn"
+                      onClick={() => {
+                        addToCart({
+                          id: product._id || product.id,
+                          name: product.title,
+                          price: product.currentPrice,
+                          quantity: 1,
+                          image: `${API_BASE_URL}${product.mediaGallery?.[0]}`,
+                        });
+                        toggleCart();
+                      }}
+                    >
+                      <FiShoppingCart size={20} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
         <button
           className="ecom-bestsellers__nav-button ecom-bestsellers__nav-button--next"
           onClick={nextSlide}
-          disabled={
-            !categorizedProducts[activeTab]?.length ||
-            currentSlide ===
-            Math.ceil(categorizedProducts[activeTab].length / visibleCards) - 1
-          }
         >
-          <FiChevronRight className="ecom-bestsellers__nav-icon" />
+          <FiChevronRight />
         </button>
-      </div>
-
-      {/* View All Button */}
-      <div className="ecom-bestsellers__view-all">
-        <Link to="/categories">
-          <button className="ecom-bestsellers__view-all-button">
-            View All Fitness Products
-          </button>
-        </Link>
       </div>
     </section>
   );

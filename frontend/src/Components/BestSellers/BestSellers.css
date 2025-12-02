@@ -242,7 +242,7 @@ left: 10px;
 .ecom-bestsellers__product-rating {
   display: flex;
   align-items: center;
-  margin-bottom: 0.8rem;
+
 }
 
 .ecom-bestsellers__rating-star {
@@ -440,5 +440,107 @@ left: 10px;
   
   .ecom-bestsellers__product-price {
     font-size: 1rem;
+  }
+}
+
+/* BOTTOM ADD TO CART BUTTON WRAPPER */
+.bs-bottom-cart-btn-wrap {
+  margin-top: 14px;
+  width: 100%;
+}
+
+/* BOTTOM ADD TO CART BUTTON */
+.bs-bottom-cart-btn {
+  width: 100%;
+  background: #0a7cff;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: 0.3s ease;
+}
+
+.bs-bottom-cart-btn:hover {
+  background: #005fcc;
+}/* -----------------------------
+   BOTTOM CTA ROW (UPDATED)
+------------------------------*/
+.bs-bottom-btn-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+ 
+      padding: 0px 10px;
+  gap: 10px;
+}
+
+/* VIEW MORE BUTTON (LEFT BIG BUTTON) */
+.bs-bottom-view-btn {
+  flex: 1;
+  background: #0a7cff;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  text-decoration: none;
+  transition: 0.3s ease;
+}
+
+.bs-bottom-view-btn:hover {
+  background: #005fcc;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* CART ICON BUTTON (RIGHT CIRCLE) */
+.bs-bottom-add-btn {
+  background: #ffffff;
+  border: 2px solid #0a7cff;
+  color: #0a7cff;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 18px;
+  transition: 0.3s ease;
+}
+
+.bs-bottom-add-btn:hover {
+  background: #0a7cff;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 600px) {
+  .bs-bottom-btn-row {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .bs-bottom-view-btn {
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+
+  .bs-bottom-add-btn {
+    width: 42px;
+    height: 42px;
   }
 }

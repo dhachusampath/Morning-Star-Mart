@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./ContactPage.css";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -11,6 +11,46 @@ const ContactPage = () => {
     message: "",
   });
 
+  /* -----------------------------------------------------
+     👉 UPDATE META TITLE + DESCRIPTION (NO HELMET)
+  ----------------------------------------------------- */
+  useEffect(() => {
+    // Set Meta Title
+    document.title = "Contact | Morning Star Mart Sri Lanka";
+
+    // Set Meta Description
+    const metaDescription = document.querySelector("meta[name='description']");
+    if (metaDescription) {
+      metaDescription.setAttribute(
+        "content",
+        "Contact MorningStarMart Sri Lanka for support, product inquiries, and assistance. Get phone, email, and online help for all supplement questions."
+      );
+    } else {
+      // If meta tag does NOT exist, create it
+      const meta = document.createElement("meta");
+      meta.name = "description";
+      meta.content =
+        "Contact MorningStarMart Sri Lanka for support, product inquiries, and assistance. Get phone, email, and online help for all supplement questions.";
+      document.head.appendChild(meta);
+    }
+
+    // Canonical URL
+    const canonicalUrl = "https://morningstarmart.com/contact";
+
+    let linkTag = document.querySelector("link[rel='canonical']");
+    if (linkTag) {
+      linkTag.setAttribute("href", canonicalUrl);
+    } else {
+      const link = document.createElement("link");
+      link.rel = "canonical";
+      link.href = canonicalUrl;
+      document.head.appendChild(link);
+    }
+  }, []);
+
+  /* -----------------------------------------------------
+     FORM HANDLING
+  ----------------------------------------------------- */
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -21,13 +61,16 @@ const ContactPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch(" https://api.morningstarmart.com/api/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
+      const response = await fetch(
+        "https://api.morningstarmart.com/api/contact",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(formData),
+        }
+      );
 
       const data = await response.json();
 
@@ -55,7 +98,7 @@ const ContactPage = () => {
           <div className="contact-container">
             <div className="contact-header">
               <h1>CONTACT US</h1>
-              <h2>Feel free to get in touch with morning star Mart</h2>
+              <h2>Feel free to get in touch with Morning Star Mart</h2>
             </div>
 
             <div className="contact-content">
@@ -70,20 +113,20 @@ const ContactPage = () => {
                   <h3>Contact</h3>
                   <p>
                     <a
-                      href="mailto:support@yattatechs.com"
+                      href="mailto:healthylife@morningstarmart.com"
                       className="contact-link"
                     >
-                     healthylife@morningstarmart.com
+                      healthylife@morningstarmart.com
                     </a>
                   </p>
                   <p>
                     <a href="tel:+94114441930" className="contact-link">
                       +94114441930
-                    </a>{" "}
+                    </a>
                   </p>
                   <p>
-                    <a href="tel:94740104612" className="contact-link">
-                     +94761122168
+                    <a href="tel:+94761122168" className="contact-link">
+                      +94761122168
                     </a>
                   </p>
                 </div>
@@ -157,6 +200,7 @@ const ContactPage = () => {
           </div>
         </div>
       </div>
+
       <ToastContainer position="top-center" autoClose={3000} />
     </div>
   );

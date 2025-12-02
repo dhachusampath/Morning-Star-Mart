@@ -1,6 +1,12 @@
 // Categories.jsx
 import React, { useState, useEffect } from "react";
-import { FiFilter, FiChevronDown, FiChevronUp } from "react-icons/fi";
+import {
+  FiFilter,
+  FiChevronDown,
+  FiChevronUp,
+  FiEye,
+  FiShoppingCart,
+} from "react-icons/fi";
 import { FaStar, FaStarHalfAlt, FaRegStar } from "react-icons/fa";
 import { Link, useLocation } from "react-router-dom";
 
@@ -9,10 +15,11 @@ import "./Categories.css";
 import { useUser } from "../Context/UserContext";
 import { useCart } from "../Context/CartContext";
 
+// STATIC SEO DATA FROM GOOGLE SHEET
+
 const Categories = () => {
   const { API_BASE_URL } = useUser();
-const { addToCart, toggleCart } = useCart();
-
+  const { addToCart, toggleCart } = useCart();
 
   // Filters: we keep price + in-stock only
   const [filters, setFilters] = useState({
@@ -41,6 +48,31 @@ const { addToCart, toggleCart } = useCart();
   // Use a static list (or fetch categories API if you have one)
   const categoriesList = ["All", "Beauty", "Fitness", "Health"];
 
+  const SEO_DATA = {
+    All: {
+      title: "Health Supplement Categories | MorningStarMart",
+      description:
+        "Explore vitamins, omega-3, multivitamins, collagen, ACV tablets, and more at MorningStarMart Sri Lanka.",
+    },
+  };
+
+  // UPDATE PAGE TITLE + META DESCRIPTION
+  useEffect(() => {
+    const seo = SEO_DATA[selectedCategory] || SEO_DATA["All"];
+
+    // Update <title>
+    const titleTag = document.getElementById("dynamic-title");
+    if (titleTag) titleTag.innerText = seo.title;
+
+    // Update meta description
+    const descTag = document.getElementById("dynamic-desc");
+    if (descTag) descTag.setAttribute("content", seo.description);
+
+    // Update canonical
+    const canonicalTag = document.getElementById("dynamic-canonical");
+    if (canonicalTag) canonicalTag.setAttribute("href", window.location.href);
+  }, [selectedCategory]);
+
   // fetch visible products endpoint
   useEffect(() => {
     const fetchProducts = async () => {
@@ -50,7 +82,10 @@ const { addToCart, toggleCart } = useCart();
         if (!resp.ok)
           throw new Error(`Failed to fetch products: ${resp.status}`);
         const data = await resp.json();
-        setProducts(Array.isArray(data) ? data : []);
+        setProducts(
+          Array.isArray(data) ? data.filter((p) => p.isVisible !== false) : []
+        );
+
         // don't setFilteredItems here - we only compute when category selected
       } catch (err) {
         console.error("Error fetching products:", err);
@@ -80,6 +115,7 @@ const { addToCart, toggleCart } = useCart();
     const filtered = products.filter((item) => {
       if (!item) return false;
 
+      if (item.isVisible === false) return false;
       const matchesCategory =
         selectedCategory === "All" ||
         String(item.category || "").trim() === String(selectedCategory).trim();
@@ -185,17 +221,20 @@ const { addToCart, toggleCart } = useCart();
           <div className="blb-discount-badge">{discountPercent}% OFF</div>
         )}
 
-        {/* PRODUCT IMAGE */}
+        {/* IMAGE + HOVER CTA */}
         <div className="blb-product-image-container">
-          <Link to={`/product/${product.id}`}>
+          <Link to={`/product/${product.id}`} state={{ product }}>
             <img
               src={mainImage}
               alt={product.title || "Product image"}
               className="blb-product-image"
             />
           </Link>
+
           {!inStock && <div className="blb-out-of-stock">Out of Stock</div>}
         </div>
+
+        {/* HOVER CTA ICONS */}
 
         {/* TITLE */}
         <h3 className="blb-product-title">{product.title || "Product"}</h3>
@@ -207,7 +246,7 @@ const { addToCart, toggleCart } = useCart();
           <span className="blb-rating-count">({reviewCount} reviews)</span>
         </div>
 
-        {/* FIXED & CLEAN PRICE SECTION */}
+        {/* PRICE */}
         <div className="catp-price-section">
           <div className="catp-price-wrapper">
             <span className="catp-current-price">
@@ -220,37 +259,31 @@ const { addToCart, toggleCart } = useCart();
             )}
           </div>
         </div>
+       <div className="blb-cta-row">
+  <Link
+    to={`/product/${product.id}`}
+    className="blb-viewmore-btn"
+  >
+    <FiEye size={18} /> View More
+  </Link>
 
-        {/* CTA BUTTONS */}
-        <div className="blb-product-cta-two">
-          <Link
-            to={`/product/${product.id}`}
-            state={{ product }}
-            className="blb-product-link"
-          >
-            <button className="blb-view-btn" disabled={!inStock}>
-              {inStock ? "View Details" : "Notify Me"}
-            </button>
-          </Link>
-          <button
-            className="blb-add-cart-btn"
-            disabled={!inStock}
-         onClick={() => {
-  addToCart({
-    id: product._id || product.id,  // ensure ObjectId
-    name: product.title,
-    price: current,
-    quantity: 1,
-    image: mainImage,
-  });
+  <button
+    className="blb-addcart-btn"
+    onClick={() => {
+      addToCart({
+        id: product._id || product.id,
+        name: product.title,
+        price: current,
+        quantity: 1,
+        image: mainImage,
+      });
+      toggleCart();
+    }}
+  >
+    <FiShoppingCart size={22} />
+  </button>
+</div>
 
-  toggleCart();   // THIS OPENS THE CART LIKE PRODUCT PAGE
-}}
-
-          >
-            Add to Cart
-          </button>
-        </div>
       </div>
     );
   };
