@@ -223,3 +223,92 @@
   }
 }
 
+/* BLOG LIST MAIN WRAPPER */
+.bloglist-wrapper {
+  width: 80%;
+  margin: 60px auto;
+}
+
+/* Heading */
+.bloglist-heading {
+  font-size: 35px;
+  margin-bottom: 40px;
+  text-align: center;
+  font-weight: 700;
+}
+
+/* BLOG ITEM WRAPPER - FLEX ROW */
+.bloglist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 30px;
+}
+
+/* IMAGE SIDE */
+.bloglist-img-wrap {
+  flex: 0 0 420px;
+}
+
+.bloglist-thumb {
+  width: 465px;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* TEXT SIDE */
+.bloglist-content {
+  flex: 1;
+}
+
+.bloglist-title a {
+  font-size: 24px;
+  font-weight: 700;
+  color: #222;
+  text-decoration: none;
+}
+
+.bloglist-desc {
+  margin-top: 10px;
+  color: #555;
+  font-size: 16px;
+  line-height: 1.65;
+  text-align: justify;
+}
+
+/* DIVIDER */
+.bloglist-divider {
+  width: 100%;
+  height: 1px;
+  background: #ddd;
+  margin: 35px 0;
+}
+
+/* -------------------------------- MOBILE VIEW ---------------------------- */
+@media (max-width: 768px) {
+  .bloglist-item {
+    flex-direction: column;
+  }
+
+  .bloglist-img-wrap {
+    flex: unset;
+  }
+
+  .bloglist-thumb {
+    width: 100%;
+    height: 220px;
+  }
+
+  .bloglist-title a {
+    font-size: 20px;
+  }
+
+  .bloglist-desc {
+    font-size: 14px;
+  }
+
+  .bloglist-wrapper {
+    width: 90%;
+  }
+}
+

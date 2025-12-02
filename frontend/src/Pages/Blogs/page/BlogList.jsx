@@ -1,25 +1,54 @@
 // pages/BlogList.jsx
-import React from "react";
+import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./blog.css";
 import heroImg from "../../../Components/Product/banners.jpeg";
 
 const BlogList = () => {
+  // ====== SEO DATA (STATIC FROM GOOGLE SHEET) ======
+  const SEO_DATA = {
+    title: "Blog | Morning Star Mart Sri Lanka",
+    description:
+      "Read expert articles on vitamins, supplements, nutrition, fitness, and wellness. Stay updated with MorningStarMart Sri Lanka’s latest health tips.",
+  };
+
+  // ====== UPDATE TITLE + META DESCRIPTION ======
+  useEffect(() => {
+    // Update title
+    const titleTag = document.getElementById("dynamic-title");
+    if (titleTag) titleTag.innerText = SEO_DATA.title;
+    else document.title = SEO_DATA.title;
+
+    // Update description
+    const descTag = document.getElementById("dynamic-desc");
+    if (descTag) {
+      descTag.setAttribute("content", SEO_DATA.description);
+    }
+
+    // Update canonical
+    const canonical = document.getElementById("dynamic-canonical");
+    if (canonical) {
+      canonical.setAttribute("href", window.location.href);
+    }
+  }, []);
+
   return (
-    <div className="blog-list-container">
-      <h1 className="blog-main-heading">Morning Mart Blog</h1>
-      <Link to="/omega-blog">
-        <img src={heroImg} className="blog-list-thumb" />
-      </Link>
-      <div className="blog-item">
-        <div className="blog-list-content">
-          <h2 className="blog-list-title">
+    <div className="bloglist-wrapper">
+      <h1 className="bloglist-heading">Morning Mart Blog</h1>
+
+      <div className="bloglist-item">
+        <Link to="/omega-blog" className="bloglist-img-wrap">
+          <img src={heroImg} className="bloglist-thumb" alt="Blog Thumbnail" />
+        </Link>
+
+        <div className="bloglist-content">
+          <h2 className="bloglist-title">
             <Link to="/omega-blog">
               Discover the Top Hidden Health Benefits of 3X Omega-3 Fish Oil
             </Link>
           </h2>
 
-          <p className="blog-list-desc">
+          <p className="bloglist-desc">
             When it comes to supplements that truly make a difference in your
             health, 3X Omega-3 Fish Oil stands out. Unlike standard fish oil,
             this triple-strength formula is packed with concentrated omega-3
@@ -29,7 +58,7 @@ const BlogList = () => {
         </div>
       </div>
 
-      <div className="divider-line"></div>
+      <div className="bloglist-divider"></div>
     </div>
   );
 };
