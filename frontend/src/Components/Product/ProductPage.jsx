@@ -279,36 +279,28 @@ const ProductPage = () => {
   };
 
   const handleBuyNowRedirect = () => {
-    if (!product) return;
+  if (!product) return;
 
-    const imageUrl = product.mediaGallery?.[0]?.startsWith("http")
-      ? product.mediaGallery[0]
-      : `${API_BASE_URL}${product.mediaGallery?.[0]}`;
+  const imageUrl = product.mediaGallery?.[0]?.startsWith("http")
+    ? product.mediaGallery[0]
+    : `${API_BASE_URL}${product.mediaGallery?.[0]}`;
 
-    // If product not already in cart → add it first
-    if (!items.some((item) => item.id === product._id)) {
-      addToCart({
-        id: product._id,
-        name: product.title,
-        price: product.currentPrice,
-        image: imageUrl,
-        quantity: 1,
-      });
-    }
+  // If product not already in cart → add it first
+  if (!items.some((item) => item.id === product._id)) {
+    addToCart({
+      id: product._id,
+      name: product.title,
+      price: product.currentPrice,
+      image: imageUrl,
+      quantity: 1,
+    });
+  }
 
-    // Redirect to checkout
-    window.location.href = "/checkout";
-  };
+  // Redirect to checkout
+  window.location.href = "/checkout";
+};
 
   const mediaGallery = getMediaItems();
-
-  // 🔥 Remove videos & keep only images
-  const filteredImages = mediaGallery.filter((item) => item.type === "image");
-
-  // 🔥 Create correct index mapping back to mediaGallery
-  const imageIndexMap = mediaGallery
-    .map((item, index) => (item.type === "image" ? index : null))
-    .filter((i) => i !== null);
 
   // Calculate maximum thumbnail start index
   const maxThumbnailStartIndex = Math.max(0, mediaGallery.length - 5);
@@ -823,11 +815,11 @@ const ProductPage = () => {
           </div>
 
           {/* FIXED: Thumbnail Slider with proper navigation logic */}
-          {/* --- FIXED THUMBNAIL SLIDER (FULLY WORKING) --- */}
           {mediaGallery.length > 1 && (
             <div className="pp-thumbnail-slider-container">
               {/* PREV BUTTON */}
-              {filteredImages.length > 5 && (
+              {mediaGallery.filter((i) => !i.src.toLowerCase().endsWith(".mp4"))
+                .length > 5 && (
                 <button
                   className="pp-thumbnail-nav pp-thumbnail-prev"
                   onClick={() =>
@@ -839,37 +831,58 @@ const ProductPage = () => {
                 </button>
               )}
 
-              {/* THUMBNAIL STRIP */}
+              {/* THUMBNAILS LIST */}
               <div className="pp-thumbnail-track">
-                {filteredImages
-                  .slice(thumbnailStartIndex, thumbnailStartIndex + 5)
-                  .map((item, i) => {
-                    const actualIndex = imageIndexMap[thumbnailStartIndex + i];
+                <div className="pp-thumbnail-content">
+                  {mediaGallery
+                    // 🔥 FIX 1: remove videos
+                    .filter((item) => !item.src.toLowerCase().endsWith(".mp4"))
+                    // 🔥 FIX 2: correct slicing
+                    .slice(thumbnailStartIndex, thumbnailStartIndex + 5)
+                    .map((item, index) => {
+                      const actualIndex = thumbnailStartIndex + index;
 
-                    return (
-                      <div
-                        key={actualIndex}
-                        className={`pp-thumbnail ${
-                          currentIndex === actualIndex ? "active" : ""
-                        }`}
-                        onClick={() => goToMedia(actualIndex)}
-                      >
-                        <img src={`${API_BASE_URL}${item.src}`} alt="" />
-                      </div>
-                    );
-                  })}
+                      return (
+                        <div
+                          key={actualIndex}
+                          className={`pp-thumbnail ${
+                            currentIndex === actualIndex ? "active" : ""
+                          }`}
+                          // 🔥 FIX 3: only switch to actual image index
+                          onClick={() => goToMedia(actualIndex)}
+                        >
+                          <img
+                            src={`${API_BASE_URL}${item.src}`}
+                            alt={`Thumbnail ${actualIndex + 1}`}
+                          />
+                        </div>
+                      );
+                    })}
+                </div>
               </div>
 
               {/* NEXT BUTTON */}
-              {filteredImages.length > 5 && (
+              {mediaGallery.filter((i) => !i.src.toLowerCase().endsWith(".mp4"))
+                .length > 5 && (
                 <button
                   className="pp-thumbnail-nav pp-thumbnail-next"
                   onClick={() =>
                     setThumbnailStartIndex((prev) =>
-                      Math.min(prev + 1, filteredImages.length - 5)
+                      Math.min(
+                        prev + 1,
+                        mediaGallery.filter(
+                          (i) => !i.src.toLowerCase().endsWith(".mp4")
+                        ).length - 5
+                      )
                     )
                   }
-                  disabled={thumbnailStartIndex >= filteredImages.length - 5}
+                  disabled={
+                    thumbnailStartIndex >=
+                    mediaGallery.filter(
+                      (i) => !i.src.toLowerCase().endsWith(".mp4")
+                    ).length -
+                      5
+                  }
                 >
                   <FiChevronRight size={20} />
                 </button>
@@ -948,67 +961,71 @@ const ProductPage = () => {
           </div>
 
           {/* UPDATED ADD TO CART / QUANTITY CONTROL USING SAME CLASSES */}
-          <div className="pp-action-section">
-            {/* Quantity or Add to Cart */}
-            {items.some((item) => item.id === product._id) ? (
-              <div className="pp-action-qty-box">
-                <button
-                  className="pp-action-qty-btn"
-                  onClick={() => {
-                    const newQty = quantity - 1 < 1 ? 1 : quantity - 1;
-                    updateQuantityBackend(product._id, newQty);
-                  }}
-                >
-                  <FiMinus size={16} />
-                </button>
+        <div className="pp-action-section">
 
-                <span className="pp-action-qty-value">{quantity}</span>
+  {/* Quantity or Add to Cart */}
+  {items.some((item) => item.id === product._id) ? (
+    <div className="pp-action-qty-box">
+      <button
+        className="pp-action-qty-btn"
+        onClick={() => {
+          const newQty = quantity - 1 < 1 ? 1 : quantity - 1;
+          updateQuantityBackend(product._id, newQty);
+        }}
+      >
+        <FiMinus size={16} />
+      </button>
 
-                <button
-                  className="pp-action-qty-btn"
-                  onClick={() => {
-                    const newQty = quantity + 1;
-                    updateQuantityBackend(product._id, newQty);
-                  }}
-                >
-                  <FiPlus size={16} />
-                </button>
-              </div>
-            ) : (
-              <button
-                className="pp-action-addcart-btn"
-                onClick={handleAddToCart}
-              >
-                <FiShoppingBag size={18} /> Add to Cart
-              </button>
-            )}
+      <span className="pp-action-qty-value">{quantity}</span>
 
-            {/* Enquiry Button */}
-            <button
-              className="pp-action-whatsapp-btn"
-              onClick={() => {
-                const phone = "+94761122168";
-                const message = `Hi, I want to enquire about ${product.title}).`;
-                const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(
-                  message
-                )}`;
-                window.open(whatsappUrl, "_blank");
-              }}
-            >
-              <img
-                src="https://img.icons8.com/color/48/whatsapp.png"
-                alt="whatsapp"
-              />
-              Enquire
-            </button>
-            {/* ⭐ BUY NOW BUTTON (Redirect to checkout) */}
-            <button
-              className="pp-action-buynow-btn"
-              onClick={handleBuyNowRedirect}
-            >
-              Buy Now
-            </button>
-          </div>
+      <button
+        className="pp-action-qty-btn"
+        onClick={() => {
+          const newQty = quantity + 1;
+          updateQuantityBackend(product._id, newQty);
+        }}
+      >
+        <FiPlus size={16} />
+      </button>
+    </div>
+  ) : (
+    <button
+      className="pp-action-addcart-btn"
+      onClick={handleAddToCart}
+    >
+      <FiShoppingBag size={18} /> Add to Cart
+    </button>
+  )}
+
+
+
+  {/* Enquiry Button */}
+  <button
+    className="pp-action-whatsapp-btn"
+    onClick={() => {
+      const phone = "+94761122168";
+      const message = `Hi, I want to enquire about ${product.title}).`;
+      const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(
+        message
+      )}`;
+      window.open(whatsappUrl, "_blank");
+    }}
+  >
+    <img
+      src="https://img.icons8.com/color/48/whatsapp.png"
+      alt="whatsapp"
+    />
+    Enquire
+  </button>
+    {/* ⭐ BUY NOW BUTTON (Redirect to checkout) */}
+  <button
+    className="pp-action-buynow-btn"
+    onClick={handleBuyNowRedirect}
+  >
+    Buy Now
+  </button>
+</div>
+
 
           {/* DELIVERY INFO SECTION */}
           <div className="pp-delivery-row">
