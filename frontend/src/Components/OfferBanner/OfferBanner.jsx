@@ -10,7 +10,7 @@ const OfferBanner = () => {
       id: 1,
       title: "Summer Sale",
       image: bans,
-      buttonText: "Buy Now",
+      buttonText: "Enquiry Now",
       featured: true,
     },
     {
@@ -18,7 +18,7 @@ const OfferBanner = () => {
       title: "Limited Time",
       discount: "Buy 4 and get 20% off @ Rs.27,200",
       image: image3,
-      buttonText: "Buy Now",
+      buttonText: "Enquiry Now",
       featured: false,
     },
   ];
@@ -58,9 +58,7 @@ const OfferBanner = () => {
               <p className="ecom-offer__category">
                 {offer.productName} {offer.productPrice}
               </p>
-              <button className="ecom-offer__button"
-              onClick={handleBuyNow}
-              >
+              <button className="ecom-offer__button" onClick={handleBuyNow}>
                 {offer.buttonText}
               </button>
             </div>

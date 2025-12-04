@@ -1,0 +1,173 @@
+/* WRAPPER */
+.pst-wrapper {
+  max-width: 1000px;
+  margin: auto;
+  padding: 25px;
+}
+
+.pst-title {
+  font-size: 28px;
+  text-align: center;
+  font-weight: 700;
+  margin-bottom: 25px;
+}
+
+/* SEARCH + FILTER BAR */
+.pst-controls {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.pst-search {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #cfd3db;
+  font-size: 15px;
+}
+
+.pst-filter {
+  width: 180px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #cfd3db;
+  font-size: 15px;
+}
+
+/* TABLE */
+.pst-table-container {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+}
+
+.pst-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pst-table thead {
+  background: #f2f5fa;
+}
+
+.pst-table th,
+.pst-table td {
+  padding: 14px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  font-size: 15px;
+}
+
+.pst-table th {
+  font-weight: 700;
+}
+
+/* ACTION BUTTONS */
+.pst-action-col {
+  display: flex;
+  gap: 8px;
+}
+
+.pst-add-btn,
+.pst-reduce-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 700;
+  color: white;
+}
+
+.pst-add-btn {
+  background: #28a745;
+}
+
+.pst-reduce-btn {
+  background: #e63946;
+}
+
+.pst-no-data {
+  padding: 18px;
+  text-align: center;
+  font-size: 16px;
+  color: #777;
+}
+
+/* MODAL */
+.pst-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pst-modal {
+  width: 360px;
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.pst-modal h2 {
+  margin-bottom: 14px;
+  font-size: 20px;
+}
+
+.pst-modal-product {
+  display: block;
+  font-size: 16px;
+  margin-top: 5px;
+  color: #3a7ee3;
+}
+
+.pst-modal-input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  margin-bottom: 16px;
+  font-size: 15px;
+}
+
+.pst-modal-submit {
+  width: 100%;
+  padding: 12px;
+  background: #2a7fda;
+  border: none;
+  color: white;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.pst-modal-close {
+  width: 100%;
+  padding: 10px;
+  background: #ddd;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* RESPONSIVE */
+@media (max-width: 480px) {
+  .pst-filter {
+    width: 100%;
+  }
+
+  .pst-controls {
+    flex-direction: column;
+  }
+
+  .pst-title {
+    font-size: 22px;
+  }
+}

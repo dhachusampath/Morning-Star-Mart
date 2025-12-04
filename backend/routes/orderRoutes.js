@@ -8,6 +8,7 @@ const {
   getOrdersByUser,
   getOrderById,
   createOrderCOD,
+  deleteOrder
 } = require("../controllers/orderController");
 
 const router = express.Router();
@@ -23,5 +24,5 @@ router.post("/create-cod", createOrderCOD);
 router.get("/all", getAllOrders);             
 router.get("/user/:userId", getOrdersByUser); 
 router.get("/:orderId", getOrderById);        
-
+router.delete('/delete/:orderId',deleteOrder);
 module.exports = router;

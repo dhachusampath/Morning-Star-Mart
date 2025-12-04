@@ -16,7 +16,7 @@ const ContactPage = () => {
   ----------------------------------------------------- */
   useEffect(() => {
     // Set Meta Title
-    document.title = "Contact | Morning Star Mart Sri Lanka";
+    document.title = "Contact Morning Star Mart | Sri Lanka Support";
 
     // Set Meta Description
     const metaDescription = document.querySelector("meta[name='description']");
@@ -103,12 +103,6 @@ const ContactPage = () => {
 
             <div className="contact-content">
               <div className="contact-info">
-                <div className="info-section">
-                  <h3>Address</h3>
-                  <p>Morning Star Wings(pvt)Ltd</p>
-                  <p>No 39 4/1, Canal row, Colombo 01</p>
-                </div>
-
                 <div className="info-section">
                   <h3>Contact</h3>
                   <p>

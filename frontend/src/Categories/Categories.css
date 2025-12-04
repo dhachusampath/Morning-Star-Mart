@@ -138,7 +138,7 @@
 /* VIEW MORE BUTTON */
 .blb-viewmore-btn {
   flex: 1;
-  background: #0a7cff; /* Your brand blue */
+  background: #FDB515; /* Your brand blue */
   color: #fff;
   padding: 10px 16px;
   border-radius: 8px;
@@ -152,17 +152,13 @@
   transition: 0.3s ease;
 }
 
-.blb-viewmore-btn:hover {
-  background: #005fcc;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
+
 
 /* CART ICON BUTTON */
 .blb-addcart-btn {
   background: #ffffff;
-  border: 2px solid #0a7cff;
-  color: #0a7cff;
+  border: 2px solid#FDB515;
+  color: #FDB515;
   width: 46px;
   height: 46px;
   display: flex;

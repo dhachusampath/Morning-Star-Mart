@@ -13,6 +13,10 @@ const {
   deleteProduct,
 } = require("../controllers/productController");
 
+const { addStock, reduceStock } = require("../controllers/stockController");
+router.post("/:id/stock/add", addStock);
+router.post("/:id/stock/reduce", reduceStock);
+
 // Ensure temp folder exists
 const fs = require("fs");
 const tempFolder = "uploads/temp";

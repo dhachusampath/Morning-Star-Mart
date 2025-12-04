@@ -11,6 +11,7 @@ import PrivateRoute from "./PrivateRoute";
 import Reports from "./Components/Reports/Reports";
 import ProductReview from "./Components/ProductReview/ProductReview";
 import ProductSEO from "./Components/Seo/ProductSEO";
+import Inventory from "./Components/Inventory/Inventory";
 
 import { StoreProvider } from "./Components/context/Store";
 
@@ -19,7 +20,6 @@ const App = () => {
     <StoreProvider>
       <BrowserRouter>
         <Routes>
-
           {/* LOGIN */}
           <Route path="/admin-login" element={<AdminLogin />} />
 
@@ -102,6 +102,17 @@ const App = () => {
               <PrivateRoute>
                 <Sidebar>
                   <ProductSEO />
+                </Sidebar>
+              </PrivateRoute>
+            }
+          />
+
+          <Route
+            path="/product-inventory"
+            element={
+              <PrivateRoute>
+                <Sidebar>
+                  <Inventory />
                 </Sidebar>
               </PrivateRoute>
             }

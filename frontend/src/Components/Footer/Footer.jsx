@@ -126,10 +126,7 @@ const Footer = () => {
           <div className="gym-footer__column">
             <h4 className="gym-footer__column-title">Contact Us</h4>
             <ul className="gym-footer__contact-list">
-              <li className="gym-footer__contact-item">
-                <MdLocationOn className="gym-footer__contact-icon" />
-                <span>No 39 4/1, Canal row,Colombo 01</span>
-              </li>
+         
               <li
                 className="gym-footer__contact-item gym-footer__clickable"
                 onClick={() => handleWhatsAppClick("+94761122168")}

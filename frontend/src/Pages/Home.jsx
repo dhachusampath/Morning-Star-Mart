@@ -10,31 +10,30 @@ import FitnessProducts from "../Fitness/FitnessProducts";
 const Home = () => {
   useEffect(() => {
     // Set Page Title
-  document.title = "Best Vitamins and Supplements Online | MorningStarMart";
-
+    document.title = "Best Vitamins and Supplements Online | MorningStarMart";
 
     // Set Meta Description
-  // Set Meta Description
-let metaDescription = document.querySelector("meta[name='description']");
+    // Set Meta Description
+    let metaDescription = document.querySelector("meta[name='description']");
 
-if (metaDescription) {
-  metaDescription.setAttribute(
-    "content",
-    "Shop premium vitamins, minerals, omega-3, collagen, ashwagandha, ACV, and vitamin C supplements at MorningStarMart."
-  );
-} else {
-  metaDescription = document.createElement("meta");
-  metaDescription.name = "description";
-  metaDescription.content =
-    "Shop premium vitamins, minerals, omega-3, collagen, ashwagandha, ACV, and vitamin C supplements at MorningStarMart.";
-  document.head.appendChild(metaDescription);
-}
-
+    if (metaDescription) {
+      metaDescription.setAttribute(
+        "content",
+        "Shop premium vitamins, minerals, omega-3, collagen, ashwagandha, ACV, and vitamin C supplements at MorningStarMart."
+      );
+    } else {
+      metaDescription = document.createElement("meta");
+      metaDescription.name = "description";
+      metaDescription.content =
+        "Shop premium vitamins, minerals, omega-3, collagen, ashwagandha, ACV, and vitamin C supplements at MorningStarMart.";
+      document.head.appendChild(metaDescription);
+    }
   }, []);
 
   return (
     <div className="home-page">
       <main>
+        <h1 style={{ display: "none" }}>Morning Star Mart</h1>
         <BannerSlider />
         <FitnessProducts />
         <OfferBanner />

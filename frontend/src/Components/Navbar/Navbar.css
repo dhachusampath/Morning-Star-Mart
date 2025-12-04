@@ -564,6 +564,26 @@
   font-size: 1.8rem;
 }
 
+
+
+@media (max-width: 768px) {
+  .ecom-navbar__links {
+    display: none;
+  }
+
+  .ecom-navbar__search--desktop {
+    display: none;
+  }
+
+  .ecom-navbar__mobile-button {
+    display: block;
+  }
+
+  .ecom-navbar__icons {
+    display: none;
+  }
+}
+
 /* Mobile Menu */
 .ecom-navbar__mobile-menu {
   position: absolute;
@@ -650,31 +670,6 @@ display:flex;
 
 
 /* Responsive Styles */
-@media (max-width: 1024px) {
-  .ecom-navbar__links {
-    display: none;
-  }
-  
-  .ecom-navbar__search--desktop {
-    display: none;
-  }
-  
-  .ecom-navbar__mobile-button {
-    display: block;
-  }
-  
-  .ecom-navbar__icons {
-    display: none;
-  }
-  
-  .ecom-navbar__icon-text {
-    display: none;
-  }
-  
-  .ecom-navbar__icon-container {
-    margin-left: 1rem;
-  }
-}
 
 @media (max-width: 768px) {
   .ecom-navbar__container {
@@ -724,5 +719,80 @@ display:flex;
   
   .ecom-navbar__spacer--scrolled {
     height: 50px;
+  }
+}
+
+
+
+@media (max-width: 1024px) {
+  .ecom-navbar__links {
+    display: none;
+  }
+  .ecom-navbar__icons {
+    display: none;
+  }
+  .ecom-navbar__mobile-button {
+    display: block;
+  }
+}
+
+@media (max-width: 1199px) {
+  /* hide desktop menu */
+  .ecom-navbar__links {
+    display: none;
+  }
+
+  /* hide desktop icons (Account, Cart, etc.) */
+  .ecom-navbar__icons {
+    display: none;
+  }
+
+  /* show hamburger menu */
+  .ecom-navbar__mobile-button {
+    display: block;
+  }
+}
+@media (max-width: 767px) {
+  .ecom-navbar__container {
+    padding: 0.7rem 1rem;
+  }
+
+  .ecom-navbar__logo-img {
+    height: 58px;
+  }
+}
+/* Hide by default */
+.ecom-navbar__cat-button {
+  display: none;
+  background: #FDB515;
+  color: #000;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-left: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ecom-navbar__cat-icon {
+  font-size: 1.3rem;
+}
+
+/* ONLY show in mobile view */
+@media (max-width: 768px) {
+  .ecom-navbar__cat-button {
+    display: flex;
+  }
+}
+
+
+
+@media screen and (min-width:768px) and (max-width:3400px){
+  .ecom-navbar__cat-button{
+    display:none;
   }
 }

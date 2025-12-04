@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from "react";
 import "./Dashboard.css";
-import { FiUsers, FiShoppingBag, FiDollarSign, FiTrendingUp, FiPackage, FiAlertTriangle } from "react-icons/fi";
+import {
+  FiUsers,
+  FiShoppingBag,
+  FiDollarSign,
+  FiTrendingUp,
+  FiPackage,
+  FiAlertTriangle,
+} from "react-icons/fi";
 import { FaRupeeSign } from "react-icons/fa";
 
 import axios from "axios";
@@ -17,7 +24,7 @@ import {
   LineElement,
   PointElement,
   Tooltip,
-  Legend
+  Legend,
 } from "chart.js";
 import { useStore } from "../context/Store";
 
@@ -33,26 +40,26 @@ ChartJS.register(
   Legend
 );
 
-
 const Dashboard = () => {
   const { API_BASE_URL } = useStore();
   const [metrics, setMetrics] = useState(null);
 
-useEffect(() => {
-  console.log("Calling Dashboard API...");
+  useEffect(() => {
+    console.log("Calling Dashboard API...");
 
-  axios.get(`${API_BASE_URL}/api/admin`)
-    .then(res => {
-      console.log("Dashboard API Success:", res.data);
-      setMetrics(res.data);
-    })
-    .catch(err => {
-      console.log("Dashboard API Error:", err);
-    });
-}, []);
+    axios
+      .get(`${API_BASE_URL}/api/admin`)
+      .then((res) => {
+        console.log("Dashboard API Success:", res.data);
+        setMetrics(res.data);
+      })
+      .catch((err) => {
+        console.log("Dashboard API Error:", err);
+      });
+  }, []);
 
-
-  if (!metrics) return <div className="admin-loading">Loading dashboard...</div>;
+  if (!metrics)
+    return <div className="admin-loading">Loading dashboard...</div>;
 
   return (
     <div className="admin-dashboard">
@@ -73,7 +80,7 @@ useEffect(() => {
         </div>
 
         <div className="admin-metric-card">
-<FaRupeeSign className="admin-icon" />
+          <span className="admin-currency-icon">LKR</span>
           <h3>Rs. {metrics.totalRevenue.toLocaleString()}</h3>
           <p>Total Revenue</p>
         </div>
@@ -141,11 +148,11 @@ useEffect(() => {
                 {
                   data: [
                     metrics.paymentBreakdown.online,
-                    metrics.paymentBreakdown.cod
+                    metrics.paymentBreakdown.cod,
                   ],
-                  backgroundColor: ["#4CAF50", "#FF9800"]
-                }
-              ]
+                  backgroundColor: ["#4CAF50", "#FF9800"],
+                },
+              ],
             }}
           />
         </div>
@@ -161,9 +168,9 @@ useEffect(() => {
                   label: "Revenue",
                   data: metrics.salesTrend.map((t) => t.total),
                   borderColor: "#4CAF50",
-                  tension: 0.4
-                }
-              ]
+                  tension: 0.4,
+                },
+              ],
             }}
           />
         </div>

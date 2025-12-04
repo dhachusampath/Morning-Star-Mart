@@ -43,7 +43,7 @@ const BlogList = () => {
 
         <div className="bloglist-content">
           <h2 className="bloglist-title">
-            <Link to="/omega-blog">
+            <Link to="/blog/3x-omega-3-fish-oil-benefits">
               Discover the Top Hidden Health Benefits of 3X Omega-3 Fish Oil
             </Link>
           </h2>

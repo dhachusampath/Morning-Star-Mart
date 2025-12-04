@@ -238,6 +238,27 @@ const getOrderById = async (req, res) => {
   }
 };
 
+// -----------------------------------------------------
+// 9️⃣ DELETE ORDER
+// -----------------------------------------------------
+const deleteOrder = async (req, res) => {
+  try {
+    const { orderId } = req.params;
+
+    const deleted = await Order.findOneAndDelete({ orderId });
+
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: "Order not found" });
+    }
+
+    return res.json({ success: true, message: "Order deleted successfully" });
+
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+
 
 module.exports = {
   createOrder,
@@ -248,4 +269,5 @@ module.exports = {
   getAllOrders,
   getOrdersByUser,
   getOrderById,
+  deleteOrder
 };

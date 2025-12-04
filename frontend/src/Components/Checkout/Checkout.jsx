@@ -244,7 +244,7 @@ const CheckoutPage = () => {
                 </div>
 
                 <div className="chk-group">
-                  <label>State *</label>
+                  <label>Provinces *</label>
                   <input
                     type="text"
                     name="state"
@@ -356,7 +356,7 @@ const CheckoutPage = () => {
                   </div>
 
                   <div className="chk-group">
-                    <label>State *</label>
+                    <label>Provinces*</label>
                     <input
                       type="text"
                       name="state"

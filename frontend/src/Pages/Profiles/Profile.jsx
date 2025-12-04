@@ -39,9 +39,23 @@ const Profile = () => {
           headers: { Authorization: `Bearer ${token}` },
         });
 
+        if (!res.data || !res.data.user) {
+          console.warn("User data is missing or null");
+          return; // ⛔ Prevent crashing
+        }
+
         const data = res.data.user;
 
-        setProfileData(data);
+        setProfileData({
+          firstName: data.firstName || "",
+          lastName: data.lastName || "",
+          email: data.email || "",
+          address: data.address || "",
+          phone: data.phone || "",
+          location: data.location || "",
+          pincode: data.pincode || "",
+        });
+
         setAddresses(data.billingAddresses || []);
 
         if (data.profileImage) {
@@ -151,7 +165,6 @@ const Profile = () => {
     <div className="msm-profile-wrapper">
       {/* SIDEBAR */}
       <div className="msm-sidebar">
-
         <button
           className={`msm-sidebar-item ${
             activeSection === "profile" ? "active" : ""
@@ -183,7 +196,6 @@ const Profile = () => {
       {/* MAIN AREA */}
       <div className="msm-main">
         <div className="msm-profile-card">
-
           {/* ONLY SHOW IMAGE + NAME IN PROFILE SECTION */}
           {activeSection === "profile" && (
             <div className="msm-avatar-section">

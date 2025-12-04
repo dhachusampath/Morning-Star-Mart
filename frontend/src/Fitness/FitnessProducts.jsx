@@ -68,7 +68,7 @@ const FitnessProducts = () => {
             }`}
             onClick={() => handleCategoryClick(category.id)}
           >
-            {category.name}
+            <h1> {category.name}</h1>
           </button>
         ))}
       </div>

@@ -485,7 +485,7 @@ left: 10px;
 /* VIEW MORE BUTTON (LEFT BIG BUTTON) */
 .bs-bottom-view-btn {
   flex: 1;
-  background: #0a7cff;
+  background: #FDB515;
   color: #fff;
   padding: 10px 16px;
   border-radius: 8px;
@@ -499,17 +499,13 @@ left: 10px;
   transition: 0.3s ease;
 }
 
-.bs-bottom-view-btn:hover {
-  background: #005fcc;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
+
 
 /* CART ICON BUTTON (RIGHT CIRCLE) */
 .bs-bottom-add-btn {
   background: #ffffff;
-  border: 2px solid #0a7cff;
-  color: #0a7cff;
+  border: 2px solid #FDB515;
+  color: #FDB515;
   width: 46px;
   height: 46px;
   display: flex;
@@ -521,11 +517,6 @@ left: 10px;
   transition: 0.3s ease;
 }
 
-.bs-bottom-add-btn:hover {
-  background: #0a7cff;
-  color: #fff;
-  transform: translateY(-2px);
-}
 
 /* MOBILE RESPONSIVE */
 @media (max-width: 600px) {

@@ -410,6 +410,82 @@
   transition: 0.3s ease;
 }
 
+/* MAIN BOX */
+.blb-prepaid-offer-box {
+  width: 100%;
+  background: #e6f5ff;
+  padding: 18px 22px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border: 1px solid #cde9ff;
+  margin: 20px 0;
+}
+
+/* LEFT GREEN ICON */
+.blb-prepaid-offer-icon {
+  width: 60px;
+  height: 60px;
+  background: #4cd964;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.blb-prepaid-offer-percent {
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* TEXT SECTION */
+.blb-prepaid-offer-text h4 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #333;
+}
+
+.blb-prepaid-offer-text p {
+  margin: 2px 0 8px 0;
+  color: #555;
+  font-size: 14px;
+}
+
+/* PAYMENT ICONS */
+.blb-prepaid-pay-icons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.blb-prepaid-pay-icons img {
+  width: 40px;
+  height: auto;
+  opacity: 0.9;
+}
+
+
+.pp-action-buynow-btn {
+  background: #ff4d4d;
+  color: #fff;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 21px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.pp-action-buynow-btn:hover {
+  background: #e63b3b;
+}
+
+
+
 /* FIXED THUMBNAIL SIZE */
 .pp-thumbnail {
   width: 95px;
@@ -831,6 +907,54 @@
   .pp-action-qty-box {
     width: 90%;
     justify-content: center;
+  }
+}
+
+
+/* DELIVERY ROW (4 ITEMS) */
+.pp-delivery-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 0;
+  margin-top: 15px;
+  border-top: 1px solid #e8edf5;
+}
+
+.pp-delivery-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 25%;
+  text-align: center;
+}
+
+.pp-delivery-item img {
+  width: 38px;
+  height: 38px;
+  margin-bottom: 6px;
+}
+
+.pp-delivery-item span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #003e7f;
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+  .pp-delivery-row {
+    flex-wrap: wrap;
+  }
+
+  .pp-delivery-item {
+    width: 50%;
+    margin-bottom: 15px;
+  }
+
+  .pp-delivery-item img {
+    width: 32px;
+    height: 32px;
   }
 }
 

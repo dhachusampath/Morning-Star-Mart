@@ -1,0 +1,162 @@
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import "./Inventory.css";
+
+const API = "http://localhost:5000/api/products";
+
+const ProductStockTable = () => {
+  const [products, setProducts] = useState([]);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("all");
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [mode, setMode] = useState("");
+  const [qty, setQty] = useState("");
+  const [selectedProduct, setSelectedProduct] = useState(null);
+
+  useEffect(() => {
+    loadProducts();
+  }, []);
+
+  const loadProducts = async () => {
+    const res = await axios.get(API);
+    setProducts(res.data);
+  };
+
+  const openModal = (product, type) => {
+    setSelectedProduct(product);
+    setMode(type);
+    setQty("");
+    setModalOpen(true);
+  };
+
+  const updateStock = async () => {
+    try {
+      const route =
+        mode === "add"
+          ? `${API}/${selectedProduct.id}/stock/add`
+          : `${API}/${selectedProduct.id}/stock/reduce`;
+
+      await axios.post(route, { qty });
+
+      alert("Stock updated successfully!");
+      setModalOpen(false);
+      loadProducts();
+    } catch (err) {
+      alert("Error updating stock");
+    }
+  };
+
+  // Filtered + Searched list
+  const filteredProducts = products.filter((p) => {
+    const matchSearch = p.title.toLowerCase().includes(search.toLowerCase());
+    const matchFilter = filter === "all" || p.category === filter;
+    return matchSearch && matchFilter;
+  });
+
+  return (
+    <div className="pst-wrapper">
+      <h1 className="pst-title">Product Stock Manager</h1>
+
+      {/* SEARCH + FILTER BAR */}
+      <div className="pst-controls">
+        <input
+          type="text"
+          className="pst-search"
+          placeholder="Search product..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+
+        <select
+          className="pst-filter"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        >
+          <option value="all">All Categories</option>
+          <option value="Beauty">Beauty</option>
+          <option value="Fitness">Fitness</option>
+          <option value="Health">Health</option>
+        </select>
+      </div>
+
+      {/* PRODUCT TABLE */}
+      <div className="pst-table-container">
+        <table className="pst-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Stock</th>
+              <th>Manage</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredProducts.map((p) => (
+              <tr key={p.id}>
+                <td>{p.id}</td>
+                <td>{p.title}</td>
+                <td>{p.category}</td>
+                <td>
+                  <b>{p.stock}</b>
+                </td>
+                <td className="pst-action-col">
+                  <button
+                    className="pst-add-btn"
+                    onClick={() => openModal(p, "add")}
+                  >
+                    +
+                  </button>
+                  <button
+                    className="pst-reduce-btn"
+                    onClick={() => openModal(p, "reduce")}
+                  >
+                    −
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {filteredProducts.length === 0 && (
+          <p className="pst-no-data">No products found</p>
+        )}
+      </div>
+
+      {/* MODAL */}
+      {modalOpen && (
+        <div className="pst-modal-overlay">
+          <div className="pst-modal">
+            <h2>
+              {mode === "add" ? "Add Stock" : "Reduce Stock"}
+              <span className="pst-modal-product">{selectedProduct.title}</span>
+            </h2>
+
+            <input
+              type="number"
+              className="pst-modal-input"
+              placeholder="Enter quantity"
+              value={qty}
+              onChange={(e) => setQty(e.target.value)}
+            />
+
+            <button className="pst-modal-submit" onClick={updateStock}>
+              Update Stock
+            </button>
+
+            <button
+              className="pst-modal-close"
+              onClick={() => setModalOpen(false)}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ProductStockTable;

@@ -17,6 +17,12 @@ import {
   FiShoppingBag,
 } from "react-icons/fi";
 import "./ProductPage.css";
+import upiIcon from "../../assets/Footerlogos/1.png";
+import paytm from "../../assets/Footerlogos/2.png";
+import phonepe from "../../assets/Footerlogos/3.png";
+import mastercard from "../../assets/Footerlogos/4.png";
+import visa from "../../assets/Footerlogos/5.png";
+import koka from "../../assets/Footerlogos/6.png";
 
 import { useCart } from "../../Context/CartContext";
 import { useUser } from "../../Context/UserContext";
@@ -272,7 +278,37 @@ const ProductPage = () => {
     return mediaGallery;
   };
 
+  const handleBuyNowRedirect = () => {
+    if (!product) return;
+
+    const imageUrl = product.mediaGallery?.[0]?.startsWith("http")
+      ? product.mediaGallery[0]
+      : `${API_BASE_URL}${product.mediaGallery?.[0]}`;
+
+    // If product not already in cart → add it first
+    if (!items.some((item) => item.id === product._id)) {
+      addToCart({
+        id: product._id,
+        name: product.title,
+        price: product.currentPrice,
+        image: imageUrl,
+        quantity: 1,
+      });
+    }
+
+    // Redirect to checkout
+    window.location.href = "/checkout";
+  };
+
   const mediaGallery = getMediaItems();
+
+  // 🔥 Remove videos & keep only images
+  const filteredImages = mediaGallery.filter((item) => item.type === "image");
+
+  // 🔥 Create correct index mapping back to mediaGallery
+  const imageIndexMap = mediaGallery
+    .map((item, index) => (item.type === "image" ? index : null))
+    .filter((i) => i !== null);
 
   // Calculate maximum thumbnail start index
   const maxThumbnailStartIndex = Math.max(0, mediaGallery.length - 5);
@@ -787,11 +823,11 @@ const ProductPage = () => {
           </div>
 
           {/* FIXED: Thumbnail Slider with proper navigation logic */}
+          {/* --- FIXED THUMBNAIL SLIDER (FULLY WORKING) --- */}
           {mediaGallery.length > 1 && (
             <div className="pp-thumbnail-slider-container">
               {/* PREV BUTTON */}
-              {mediaGallery.filter((i) => !i.src.toLowerCase().endsWith(".mp4"))
-                .length > 5 && (
+              {filteredImages.length > 5 && (
                 <button
                   className="pp-thumbnail-nav pp-thumbnail-prev"
                   onClick={() =>
@@ -803,58 +839,37 @@ const ProductPage = () => {
                 </button>
               )}
 
-              {/* THUMBNAILS LIST */}
+              {/* THUMBNAIL STRIP */}
               <div className="pp-thumbnail-track">
-                <div className="pp-thumbnail-content">
-                  {mediaGallery
-                    // 🔥 FIX 1: remove videos
-                    .filter((item) => !item.src.toLowerCase().endsWith(".mp4"))
-                    // 🔥 FIX 2: correct slicing
-                    .slice(thumbnailStartIndex, thumbnailStartIndex + 5)
-                    .map((item, index) => {
-                      const actualIndex = thumbnailStartIndex + index;
+                {filteredImages
+                  .slice(thumbnailStartIndex, thumbnailStartIndex + 5)
+                  .map((item, i) => {
+                    const actualIndex = imageIndexMap[thumbnailStartIndex + i];
 
-                      return (
-                        <div
-                          key={actualIndex}
-                          className={`pp-thumbnail ${
-                            currentIndex === actualIndex ? "active" : ""
-                          }`}
-                          // 🔥 FIX 3: only switch to actual image index
-                          onClick={() => goToMedia(actualIndex)}
-                        >
-                          <img
-                            src={`${API_BASE_URL}${item.src}`}
-                            alt={`Thumbnail ${actualIndex + 1}`}
-                          />
-                        </div>
-                      );
-                    })}
-                </div>
+                    return (
+                      <div
+                        key={actualIndex}
+                        className={`pp-thumbnail ${
+                          currentIndex === actualIndex ? "active" : ""
+                        }`}
+                        onClick={() => goToMedia(actualIndex)}
+                      >
+                        <img src={`${API_BASE_URL}${item.src}`} alt="" />
+                      </div>
+                    );
+                  })}
               </div>
 
               {/* NEXT BUTTON */}
-              {mediaGallery.filter((i) => !i.src.toLowerCase().endsWith(".mp4"))
-                .length > 5 && (
+              {filteredImages.length > 5 && (
                 <button
                   className="pp-thumbnail-nav pp-thumbnail-next"
                   onClick={() =>
                     setThumbnailStartIndex((prev) =>
-                      Math.min(
-                        prev + 1,
-                        mediaGallery.filter(
-                          (i) => !i.src.toLowerCase().endsWith(".mp4")
-                        ).length - 5
-                      )
+                      Math.min(prev + 1, filteredImages.length - 5)
                     )
                   }
-                  disabled={
-                    thumbnailStartIndex >=
-                    mediaGallery.filter(
-                      (i) => !i.src.toLowerCase().endsWith(".mp4")
-                    ).length -
-                      5
-                  }
+                  disabled={thumbnailStartIndex >= filteredImages.length - 5}
                 >
                   <FiChevronRight size={20} />
                 </button>
@@ -917,8 +932,24 @@ const ProductPage = () => {
             </div>
           )}
 
+          <div className="blb-prepaid-offer-box">
+            <div className="blb-prepaid-offer-text">
+              <h4>Free Delivery</h4>
+
+              <div className="blb-prepaid-pay-icons">
+                <img src={upiIcon} alt="UPI" />
+                <img src={paytm} alt="UPI" />
+                <img src={mastercard} alt="UPI" />
+                <img src={phonepe} alt="UPI" />
+                <img src={visa} alt="VISA" />
+                <img src={koka} alt="KOKA" />
+              </div>
+            </div>
+          </div>
+
           {/* UPDATED ADD TO CART / QUANTITY CONTROL USING SAME CLASSES */}
           <div className="pp-action-section">
+            {/* Quantity or Add to Cart */}
             {items.some((item) => item.id === product._id) ? (
               <div className="pp-action-qty-box">
                 <button
@@ -952,6 +983,7 @@ const ProductPage = () => {
               </button>
             )}
 
+            {/* Enquiry Button */}
             <button
               className="pp-action-whatsapp-btn"
               onClick={() => {
@@ -969,9 +1001,49 @@ const ProductPage = () => {
               />
               Enquire
             </button>
+            {/* ⭐ BUY NOW BUTTON (Redirect to checkout) */}
+            <button
+              className="pp-action-buynow-btn"
+              onClick={handleBuyNowRedirect}
+            >
+              Buy Now
+            </button>
           </div>
 
-          {/* WHATSAPP ENQUIRY BUTTON */}
+          {/* DELIVERY INFO SECTION */}
+          <div className="pp-delivery-row">
+            <div className="pp-delivery-item">
+              <img
+                src="https://img.icons8.com/fluency/48/free-shipping.png"
+                alt="Free Delivery"
+              />
+              <span>Free Delivery*</span>
+            </div>
+
+            <div className="pp-delivery-item">
+              <img
+                src="https://img.icons8.com/fluency/48/return-purchase.png"
+                alt="Easy Return"
+              />
+              <span>Easy Return</span>
+            </div>
+
+            <div className="pp-delivery-item">
+              <img
+                src="https://img.icons8.com/fluency/48/cash-on-delivery.png"
+                alt="COD Available"
+              />
+              <span>COD Available</span>
+            </div>
+
+            <div className="pp-delivery-item">
+              <img
+                src="https://img.icons8.com/fluency/48/secured-letter--v1.png"
+                alt="Secured Payment"
+              />
+              <span>Secured Payment</span>
+            </div>
+          </div>
 
           {/* SOCIAL SHARE BUTTONS */}
           <div className="pp-social-share">
@@ -1059,7 +1131,7 @@ const ProductPage = () => {
         <section className="pp-clinical-section">
           <div className="pp-clinical-container">
             <div className="pp-clinical-header">
-              <h1 className="pp-clinical-main-title">Product Gallery</h1>
+              <h2 className="pp-clinical-main-title">Product Gallery</h2>
               <p className="pp-clinical-description">
                 {product.galleryDescription ||
                   "Explore our product in detail through high-quality images."}
@@ -1088,7 +1160,7 @@ const ProductPage = () => {
         <section className="pp-clinical-section">
           <div className="pp-clinical-container">
             <div className="pp-clinical-header">
-              <h1 className="pp-clinical-main-title">Key Ingredients</h1>
+              <h2 className="pp-clinical-main-title">Key Ingredients</h2>
               <p className="pp-clinical-description">
                 {product.ingredientsDescription ||
                   "Powered by scientifically proven ingredients for visible results."}
@@ -1665,9 +1737,9 @@ const ProductPage = () => {
           <div className="pp-beauty-container">
             <div className="pp-beauty-header-with-logo">
               <div className="pp-header-content">
-                <h1 className="pp-beauty-main-title">
+                <h2 className="pp-beauty-main-title">
                   Certifications & Awards
-                </h1>
+                </h2>
                 <p className="pp-product-description-text">
                   {product.certificatesDescription ||
                     "Our products are backed by industry-recognized certifications and awards that validate their quality, safety, and effectiveness."}

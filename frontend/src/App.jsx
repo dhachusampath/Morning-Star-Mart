@@ -50,7 +50,7 @@ const App = () => {
             <Route path="/refund-policy" element={<RefundPolicy />} />
 
             <Route path="/blog" element={<BlogList />} />
-            <Route path="/omega-blog" element={<BlogPage />} />
+            <Route path="/blog/3x-omega-3-fish-oil-benefits" element={<BlogPage />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/my-orders" element={<MyOrders />} />

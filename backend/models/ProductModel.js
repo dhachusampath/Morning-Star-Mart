@@ -12,7 +12,6 @@ const productSchema = new mongoose.Schema(
     isVisible: { type: Boolean, default: true },
     rating: { type: Number, min: 0, max: 5, default: 0 },
     reviewCount: { type: Number, default: 0 },
-
     category: { type: String, required: true, enum: ["Beauty", "Fitness", "Health", "Grocery", "Other"] },
 
     // 🆕 Banner images for top/product hero section
@@ -74,6 +73,15 @@ const productSchema = new mongoose.Schema(
       whenToConsume: String,
       specifications: [{ name: String, value: String }],
     },
+    stockHistory:[{
+       change: Number,
+       oldStock:Number,
+       newStock:Number,
+       reason:String,
+       referenceId:String,
+       date:{type:Date,default:Date.now}
+    }],
+    stockReference:{type:String,default:""},
   },
   { timestamps: true }
 );

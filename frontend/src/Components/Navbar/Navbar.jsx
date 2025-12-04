@@ -134,7 +134,6 @@ const Navbar = () => {
     }, 1000);
   };
 
-
   const handleSettingsClick = () => {
     showInfo("⚙️ Settings page coming soon!");
   };
@@ -226,6 +225,15 @@ const Navbar = () => {
                 Contact
               </a>
             </li>
+            <li className="ecom-navbar__link-item">
+              <a
+                href="/blog"
+                className="ecom-navbar__link"
+                onClick={() => handleNavigation("Our Blog")}
+              >
+                Our Blog
+              </a>
+            </li>
           </ul>
 
           {/* Icons - Desktop */}
@@ -310,7 +318,6 @@ const Navbar = () => {
               )}
             </div>
 
-          
             {/* Cart - Integrated CartIcon Component */}
             <div className="ecom-navbar__icon-container">
               <div className="ecom-navbar__cart-icon-wrapper">
@@ -318,6 +325,12 @@ const Navbar = () => {
               </div>
             </div>
           </div>
+        <button
+  className="ecom-navbar__cat-button"
+  onClick={() => (window.location.href = "/categories")}
+>
+  <FiShoppingBag className="ecom-navbar__cat-icon" />
+</button>
 
           {/* Mobile Menu Button */}
           <button
@@ -388,6 +401,15 @@ const Navbar = () => {
                   Contact
                 </a>
               </li>
+              <li className="ecom-navbar__link-item">
+                <a
+                  href="/blog"
+                  className="ecom-navbar__link"
+                  onClick={() => handleNavigation("Our Blog")}
+                >
+                  Our Blog
+                </a>
+              </li>
             </ul>
 
             {/* Account Links - Mobile */}
@@ -439,8 +461,6 @@ const Navbar = () => {
                   My Account
                 </a>
               )}
-
-             
 
               <button
                 className="ecom-navbar__mobile-account-link"

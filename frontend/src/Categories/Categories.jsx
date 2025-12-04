@@ -237,7 +237,7 @@ const Categories = () => {
         {/* HOVER CTA ICONS */}
 
         {/* TITLE */}
-        <h3 className="blb-product-title">{product.title || "Product"}</h3>
+        <h1 className="blb-product-title">{product.title || "Product"}</h1>
 
         {/* STAR RATING */}
         <div className="blb-product-rating">
@@ -259,31 +259,27 @@ const Categories = () => {
             )}
           </div>
         </div>
-       <div className="blb-cta-row">
-  <Link
-    to={`/product/${product.id}`}
-    className="blb-viewmore-btn"
-  >
-    <FiEye size={18} /> View More
-  </Link>
+        <div className="blb-cta-row">
+          <Link to={`/product/${product.id}`} className="blb-viewmore-btn">
+            <FiEye size={18} /> View More
+          </Link>
 
-  <button
-    className="blb-addcart-btn"
-    onClick={() => {
-      addToCart({
-        id: product._id || product.id,
-        name: product.title,
-        price: current,
-        quantity: 1,
-        image: mainImage,
-      });
-      toggleCart();
-    }}
-  >
-    <FiShoppingCart size={22} />
-  </button>
-</div>
-
+          <button
+            className="blb-addcart-btn"
+            onClick={() => {
+              addToCart({
+                id: product._id || product.id,
+                name: product.title,
+                price: current,
+                quantity: 1,
+                image: mainImage,
+              });
+              toggleCart();
+            }}
+          >
+            <FiShoppingCart size={22} />
+          </button>
+        </div>
       </div>
     );
   };
@@ -392,7 +388,7 @@ const Categories = () => {
           )}
 
           <div className="blb-filter-content">
-            <h1 className="blb-category-title">Filters</h1>
+            <h2 className="blb-category-title">Filters</h2>
             <p className="blb-product-count">
               {loading ? "Loading..." : `${filteredItems.length} products`}
             </p>
@@ -536,11 +532,11 @@ const Categories = () => {
 
         <main className="blb-product-listing">
           <div className="blb-sorting-header">
-            <h1 className="blb-filter-title">
+            <h2 className="blb-filter-title">
               {selectedCategory
                 ? `${selectedCategory} Products`
                 : "All Products"}
-            </h1>
+            </h2>
             <select className="blb-sort-dropdown" onChange={() => {}}>
               <option value="">Sort By</option>
               <option value="bestselling">Best Selling</option>
