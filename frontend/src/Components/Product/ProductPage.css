@@ -450,7 +450,7 @@
 
 .blb-prepaid-offer-text p {
   margin: 2px 0 8px 0;
-  color: #555;
+  color: #241212;
   font-size: 14px;
 }
 
@@ -1077,9 +1077,12 @@
    CONTENT SLIDERS (Whats Inside / Made For / Promise)
 ------------------------------------------------------- */
 .pp-content-section-slider {
-  margin: 60px 0;
+  width: 100%;
+  max-width: 1700px;   /* <= screens larger than this will center */
+  margin: 0 auto;      /* <= centers the section */
+  padding: 60px 20px;
+  box-sizing: border-box;
 }
-
 .pp-section-header {
   margin-bottom: 20px;
 }
@@ -1088,6 +1091,8 @@
   position: relative;
   display: flex;
   align-items: center;
+   gap: 15px;
+  position: relative;
 }
 
 .pp-slider-wrapper {
@@ -1097,12 +1102,13 @@
 
 .pp-slider-track {
   display: flex;
+    justify-content: center;
 }
 
 .pp-slider-content {
   display: flex;
-  margin: 10px;
   gap: 20px;
+  justify-content: center;
 }
 .pp-content-title{
   padding: 5px;
@@ -1135,18 +1141,25 @@
 }
 
 .pp-slider-nav {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  border: 1px solid #ddd;
   background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   cursor: pointer;
-  transition: 0.25s ease;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
 }
 
+.pp-slider-prev {
+  margin-right: 10px;
+}
+
+.pp-slider-next {
+  margin-left: 10px;
+}
 .pp-slider-nav:hover {
   background: #111;
   color: #fff;
