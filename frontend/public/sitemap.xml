@@ -1,65 +1,94 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="https://www.sitemaps.org/schemas/sitemap/0.9">
 
+  <!--  HOME -->
   <url>
-    <loc>https:://morningstarmart.com/</loc>
-    <priority>1.0</priority>
+    <loc>https://morningstarmart.com/</loc>
+
   </url>
 
+  <!-- ℹ ABOUT -->
   <url>
-    <loc>https:://morningstarmart.com/about</loc>
+    <loc>https://morningstarmart.com/about</loc>
+
   </url>
 
+  <!--  CATEGORIES -->
   <url>
-    <loc>https:://morningstarmart.com/categories</loc>
+    <loc>https://morningstarmart.com/categories</loc>
+
   </url>
 
+  <!--  CONTACT -->
   <url>
-    <loc>https:://morningstarmart.com/contact</loc>
+    <loc>https://morningstarmart.com/contact</loc>
+
   </url>
 
+  <!-- 👤 ACCOUNT -->
   <url>
-    <loc>https:://morningstarmart.com/account</loc>
+    <loc>https://morningstarmart.com/account</loc>
+
   </url>
 
+  <!--  TERMS -->
   <url>
-    <loc>https:://morningstarmart.com/terms-conditions</loc>
+    <loc>https://morningstarmart.com/terms-conditions</loc>
+ 
   </url>
 
+  <!--  PRIVACY -->
   <url>
-    <loc>https:://morningstarmart.com/privacy-policy</loc>
+    <loc>https://morningstarmart.com/privacy-policy</loc>
+  
   </url>
 
+  <!--  REFUND -->
   <url>
-    <loc>https:://morningstarmart.com/refund-policy</loc>
+    <loc>https://morningstarmart.com/refund-policy</loc>
+
   </url>
 
+  <!--  BLOG LIST -->
   <url>
-    <loc>https:://morningstarmart.com/blog</loc>
+    <loc>https://morningstarmart.com/blog</loc>
+   
   </url>
 
+  <!--  SINGLE BLOG -->
   <url>
-    <loc>https:://morningstarmart.com/blog/3x-omega-3-fish-oil-benefits</loc>
+    <loc>https://morningstarmart.com/blog/3x-omega-3-fish-oil-benefits</loc>
+ 
   </url>
 
+  <!--  PROFILE -->
   <url>
-    <loc>https:://morningstarmart.com/profile</loc>
+    <loc>https://morningstarmart.com/profile</loc>
+
   </url>
 
+  <!--  CHECKOUT -->
   <url>
-    <loc>https:://morningstarmart.com/checkout</loc>
+    <loc>https://morningstarmart.com/checkout</loc>
+
   </url>
 
+  <!--  ORDERS -->
   <url>
-    <loc>https:://morningstarmart.com/my-orders</loc>
+    <loc>https://morningstarmart.com/my-orders</loc>
+
   </url>
 
+  <!-- 🎉 ORDER SUCCESS -->
   <url>
-    <loc>https:://morningstarmart.com/order-success</loc>
+    <loc>https://morningstarmart.com/order-success</loc>
+  
   </url>
 
+  <!--  ORDER FAILED -->
   <url>
-    <loc>https:://morningstarmart.com/order-failed</loc>
+    <loc>https://morningstarmart.com/order-failed</loc>
+
   </url>
 
 </urlset>

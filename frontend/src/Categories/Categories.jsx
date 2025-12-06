@@ -267,13 +267,20 @@ const Categories = () => {
           <button
             className="blb-addcart-btn"
             onClick={() => {
+              if (product.stock <= 0) {
+                toast.error("Out of stock");
+                return;
+              }
+
               addToCart({
                 id: product._id || product.id,
                 name: product.title,
                 price: current,
-                quantity: 1,
                 image: mainImage,
+                quantity: 1,
+                stock: product.stock, // ⭐ VERY IMPORTANT
               });
+
               toggleCart();
             }}
           >

@@ -1,10 +1,10 @@
-// src/components/CartSidebar/CartSidebar.jsx
 import React, { useEffect, useState } from "react";
 import { FiX, FiPlus, FiMinus, FiShoppingBag } from "react-icons/fi";
 import { useCart } from "../../Context/CartContext";
 import { useNavigate } from "react-router-dom";
 import "./CartSidebar.css";
 import { useUser } from "../../Context/UserContext";
+
 const CartSidebar = () => {
   const {
     items,
@@ -16,8 +16,8 @@ const CartSidebar = () => {
     getCartItemsCount,
   } = useCart();
 
-const navigate = useNavigate();
-const { isAuthenticated } = useUser();
+  const navigate = useNavigate();
+  const { isAuthenticated } = useUser();
 
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
@@ -29,20 +29,20 @@ const { isAuthenticated } = useUser();
 
   if (!isCartOpen) return null;
 
-const handleProceedToCheckout = () => {
-  closeCart();
+  const handleProceedToCheckout = () => {
+    closeCart();
+    if (!isAuthenticated) {
+      navigate("/account");
+      return;
+    }
+    navigate("/checkout");
+  };
 
-  if (!isAuthenticated) {
-    navigate("/account");   // Redirect to login page
-    return;
-  }
-
-  navigate("/checkout");   // Redirect to checkout
-};
   const handleProceedToContinueshopping = () => {
     closeCart();
     navigate("/categories");
   };
+
   return (
     <div className="cart-sidebar-overlay" onClick={closeCart}>
       <div
@@ -98,15 +98,23 @@ const handleProceedToCheckout = () => {
 
                         {/* ➕ INCREASE */}
                         <button
-                          onClick={() => {
-                            const newQty = item.quantity + 1;
-                            updateQuantityBackend(item.id, newQty);
-                          }}
+                          disabled={item.quantity >= item.stock}
+                          onClick={() =>
+                            updateQuantityBackend(item.id, item.quantity + 1)
+                          }
                           className="quantity-btn"
                         >
                           <FiPlus size={14} />
                         </button>
                       </div>
+
+                      {/* ✔ SHOW STOCK MESSAGE */}
+                      {item.quantity >= item.stock && (
+                        <div className="cart-stock-warning">
+                          Stock available: {item.stock - item.quantity} items
+                          only
+                        </div>
+                      )}
                     </div>
 
                     <button
@@ -132,8 +140,10 @@ const handleProceedToCheckout = () => {
                   Proceed to Checkout
                 </button>
 
-                <button className="continue-shopping"
-                   onClick={handleProceedToContinueshopping} >
+                <button
+                  className="continue-shopping"
+                  onClick={handleProceedToContinueshopping}
+                >
                   Continue Shopping
                 </button>
               </div>

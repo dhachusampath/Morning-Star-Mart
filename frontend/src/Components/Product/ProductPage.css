@@ -1165,6 +1165,58 @@
   color: #fff;
 }
 
+.pp-stock-warning-text {
+  font-size: 14px;
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+.pp-stock-warning-text.low {
+  color: #ff8800;
+}
+
+.pp-stock-warning-text.out {
+  color: #ff4444;
+}
+
+.pp-stock-warning-text.in {
+  color: #00aa55;
+}
+
+.pp-stock-warning {
+  color: #009944;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.pp-stock-warning.out {
+  color: #ff2b2b;
+}
+
+
+/* Stock message block */
+.pp-stock-message {
+  margin-top: 12px;        /* push down from buttons */
+  width: 100%;             /* full width */
+  display: block;
+  text-align: left;
+}
+
+/* Text styling */
+.pp-stock-left,
+.pp-stock-out {
+  font-size: 14px;
+  font-weight: 600;
+  display: block;
+  color: #e63946;          /* red warning color */
+}
+
+/* Optional: if you want below buttons clean spacing */
+.pp-action-section + .pp-stock-message {
+  margin-top: 8px;
+}
+
+
 /* ----------------------------------------------------
    COMPARISON TABLE
 ------------------------------------------------------- */

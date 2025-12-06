@@ -20,6 +20,19 @@
   animation: slideIn 0.3s ease;
 }
 
+.cart-stock-warning {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: #d9534f; /* Red warning */
+  font-weight: 600;
+}
+
+
+.quantity-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 @keyframes slideIn {
   from {
     transform: translateX(100%);

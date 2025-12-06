@@ -23,6 +23,8 @@ import phonepe from "../../assets/Footerlogos/3.png";
 import mastercard from "../../assets/Footerlogos/4.png";
 import visa from "../../assets/Footerlogos/5.png";
 import koka from "../../assets/Footerlogos/6.png";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 import { useCart } from "../../Context/CartContext";
 import { useUser } from "../../Context/UserContext";
@@ -279,26 +281,26 @@ const ProductPage = () => {
   };
 
   const handleBuyNowRedirect = () => {
-  if (!product) return;
+    if (!product) return;
 
-  const imageUrl = product.mediaGallery?.[0]?.startsWith("http")
-    ? product.mediaGallery[0]
-    : `${API_BASE_URL}${product.mediaGallery?.[0]}`;
+    const imageUrl = product.mediaGallery?.[0]?.startsWith("http")
+      ? product.mediaGallery[0]
+      : `${API_BASE_URL}${product.mediaGallery?.[0]}`;
 
-  // If product not already in cart → add it first
-  if (!items.some((item) => item.id === product._id)) {
-    addToCart({
-      id: product._id,
-      name: product.title,
-      price: product.currentPrice,
-      image: imageUrl,
-      quantity: 1,
-    });
-  }
+    // If product not already in cart → add it first
+    if (!items.some((item) => item.id === product._id)) {
+      addToCart({
+        id: product._id,
+        name: product.title,
+        price: product.currentPrice,
+        image: imageUrl,
+        quantity: 1,
+      });
+    }
 
-  // Redirect to checkout
-  window.location.href = "/checkout";
-};
+    // Redirect to checkout
+    window.location.href = "/checkout";
+  };
 
   const mediaGallery = getMediaItems();
 
@@ -494,16 +496,28 @@ const ProductPage = () => {
   const handleAddToCart = () => {
     if (!product) return;
 
+    if (product.stock < 1) {
+      toast.error("Out of stock");
+      return;
+    }
+
+    // 🚫 Already reached stock limit
+    if (cartItem && cartItem.quantity >= product.stock) {
+      toast.error(`Only ${product.stock} available in stock`);
+      return;
+    }
+
     const imageUrl = product.mediaGallery?.[0]?.startsWith("http")
       ? product.mediaGallery[0]
       : `${API_BASE_URL}${product.mediaGallery?.[0]}`;
 
     addToCart({
-      id: product._id, // MUST always use product._id
+      id: product._id,
       name: product.title,
       price: product.currentPrice,
       image: imageUrl,
-      quantity: 1, // always 1 on first add
+      quantity: 1,
+      stock: product.stock, // ⭐ Important
     });
 
     toggleCart();
@@ -782,7 +796,7 @@ const ProductPage = () => {
   const changeQuantity = async (newQty) => {
     if (newQty < 1) newQty = 1; // prevent 0 quantity
 
-    updateQuantity(product._id, newQty); // update frontend cart
+    updateQuantityBackend(product._id, newQty); // update frontend cart
 
     const token = localStorage.getItem("token");
 
@@ -915,6 +929,20 @@ const ProductPage = () => {
               <span className="pp-discount-badge">{discountPercent}% OFF</span>
             )}
           </div>
+          <p className="pp-stock-info">Available Stock: {product.stock}</p>
+
+          {/* STOCK MESSAGE */}
+          {product.stock <= 0 ? (
+            <p className="pp-stock-warning-text out">
+              Out of Stock - Check again later
+            </p>
+          ) : product.stock <= 5 ? (
+            <p className="pp-stock-warning-text low">
+              Hurry! Only {product.stock} items left
+            </p>
+          ) : (
+            <p className="pp-stock-warning-text in">In Stock</p>
+          )}
 
           {/* ADD TO CART / QUANTITY CONTROL */}
 
@@ -961,71 +989,108 @@ const ProductPage = () => {
           </div>
 
           {/* UPDATED ADD TO CART / QUANTITY CONTROL USING SAME CLASSES */}
-        <div className="pp-action-section">
+          {/* ADD TO CART / QUANTITY CONTROL */}
+          <div className="pp-action-section">
+            {/* If item exists in cart → show qty controls */}
+            {items.some((item) => item.id === product._id) ? (
+              <div className="pp-action-qty-box">
+                {/* MINUS BUTTON */}
+                <button
+                  className="pp-action-qty-btn"
+                  onClick={() => {
+                    const newQty = quantity - 1 < 1 ? 1 : quantity - 1;
+                    updateQuantityBackend(product._id, newQty);
+                  }}
+                >
+                  <FiMinus size={16} />
+                </button>
 
-  {/* Quantity or Add to Cart */}
-  {items.some((item) => item.id === product._id) ? (
-    <div className="pp-action-qty-box">
-      <button
-        className="pp-action-qty-btn"
-        onClick={() => {
-          const newQty = quantity - 1 < 1 ? 1 : quantity - 1;
-          updateQuantityBackend(product._id, newQty);
-        }}
-      >
-        <FiMinus size={16} />
-      </button>
+                {/* SHOW CURRENT QTY */}
+                <span className="pp-action-qty-value">{quantity}</span>
 
-      <span className="pp-action-qty-value">{quantity}</span>
+                {/* PLUS BUTTON WITH STOCK LIMIT */}
+                <button
+                  className="pp-action-qty-btn"
+                  onClick={() => {
+                    if (quantity + 1 > product.stock) {
+                      toast.error(`Only ${product.stock} items available`);
+                      return;
+                    }
 
-      <button
-        className="pp-action-qty-btn"
-        onClick={() => {
-          const newQty = quantity + 1;
-          updateQuantityBackend(product._id, newQty);
-        }}
-      >
-        <FiPlus size={16} />
-      </button>
-    </div>
-  ) : (
-    <button
-      className="pp-action-addcart-btn"
-      onClick={handleAddToCart}
-    >
-      <FiShoppingBag size={18} /> Add to Cart
-    </button>
-  )}
+                    const newQty = quantity + 1;
+                    updateQuantityBackend(product._id, newQty);
+                  }}
+                >
+                  <FiPlus size={16} />
+                </button>
+              </div>
+            ) : (
+              /* FIRST ADD TO CART BUTTON */
+              <button
+                className="pp-action-addcart-btn"
+                onClick={() => {
+                  // 🚫 If stock is 0 → block
+                  if (product.stock <= 0) {
+                    toast.error("Out of stock");
+                    return;
+                  }
+
+                  const imageUrl = product.mediaGallery?.[0]?.startsWith("http")
+                    ? product.mediaGallery[0]
+                    : `${API_BASE_URL}${product.mediaGallery?.[0]}`;
+
+                  addToCart({
+                    id: product._id,
+                    name: product.title,
+                    price: product.currentPrice,
+                    image: imageUrl,
+                    quantity: 1,
+                    stock: product.stock,
+                  });
+
+                  {product.stock <= 0 ? (
+  <p className="pp-stock-warning out">Out of stock</p>
+) : (
+  <p className="pp-stock-warning">
+    In stock: {product.stock}
+  </p>
+)}
 
 
+                  toggleCart();
+                }}
+              >
+                <FiShoppingBag size={18} /> Add to Cart
+              </button>
+            )}
 
-  {/* Enquiry Button */}
-  <button
-    className="pp-action-whatsapp-btn"
-    onClick={() => {
-      const phone = "+94761122168";
-      const message = `Hi, I want to enquire about ${product.title}).`;
-      const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(
-        message
-      )}`;
-      window.open(whatsappUrl, "_blank");
-    }}
-  >
-    <img
-      src="https://img.icons8.com/color/48/whatsapp.png"
-      alt="whatsapp"
-    />
-    Enquire
-  </button>
-    {/* ⭐ BUY NOW BUTTON (Redirect to checkout) */}
-  <button
-    className="pp-action-buynow-btn"
-    onClick={handleBuyNowRedirect}
-  >
-    Buy Now
-  </button>
-</div>
+            {/* ENQUIRY BUTTON */}
+            <button
+              className="pp-action-whatsapp-btn"
+              onClick={() => {
+                const phone = "+94761122168";
+                const message = `Hi, I want to enquire about ${product.title}).`;
+                const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(
+                  message
+                )}`;
+                window.open(whatsappUrl, "_blank");
+              }}
+            >
+              <img
+                src="https://img.icons8.com/color/48/whatsapp.png"
+                alt="whatsapp"
+              />
+              Enquire
+            </button>
 
+            {/* BUY NOW BUTTON */}
+            <button
+              className="pp-action-buynow-btn"
+              onClick={handleBuyNowRedirect}
+            >
+              Buy Now
+            </button>
+          </div>
 
           {/* DELIVERY INFO SECTION */}
           <div className="pp-delivery-row">
