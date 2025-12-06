@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+
+# ❌ Do not index private/cart pages
+Disallow: /checkout
+Disallow: /cart
+Disallow: /account
+Disallow: /profile
+Disallow: /my-orders
+Disallow: /order-success
+Disallow: /order-failed
+Disallow: /admin
+
+# 📌 Your sitemap location
+Sitemap: https://yourdomain.com/sitemap.xml
