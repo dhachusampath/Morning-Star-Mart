@@ -826,6 +826,101 @@
   flex-wrap: wrap;
 }
 
+
+/* MAIN ROW */
+.pp-action-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+/* QUANTITY BOX LEFT */
+.pp-qty-box {
+  display: flex;
+  align-items: center;
+  background: #f3f3f3;
+  border-radius: 40px;
+  padding: 8px 18px;
+  gap: 12px;
+}
+
+.qty-btn {
+  background: #000;
+  color: #fff;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.qty-value {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ADD TO CART */
+.btn-cart {
+  flex: 1;
+  background: #000;
+  color: #fff;
+  padding: 14px 0;
+  border-radius: 40px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+
+/* BUY NOW */
+.btn-buy {
+  flex: 1;
+  background: #ff7a00;
+  color: #fff;
+  padding: 14px 0;
+  border-radius: 40px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+
+/* WHATSAPP FULL WIDTH */
+.btn-whatsapp-full {
+  width: 100%;
+  background: #25d366;
+  color: #fff;
+  border: none;
+  padding: 16px 0;
+  margin-top: 15px;
+  border-radius: 40px;
+  font-size: 17px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-whatsapp-full img {
+  width: 22px;
+  height: 22px;
+}
+
+@media (max-width: 600px) {
+  .pp-action-row {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btn-cart,
+  .btn-buy,
+  .pp-qty-box {
+    width: 100%;
+  }
+}
+
+
 /* ADD TO CART BUTTON */
 .pp-action-addcart-btn {
   background: #000;

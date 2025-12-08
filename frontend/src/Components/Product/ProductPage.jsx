@@ -991,118 +991,70 @@ const ProductPage = () => {
 
           {/* UPDATED ADD TO CART / QUANTITY CONTROL USING SAME CLASSES */}
           {/* ADD TO CART / QUANTITY CONTROL */}
-          <div className="pp-action-section">
-            {/* If item exists in cart → show qty controls */}
-            {items.some((item) => item.id === product._id) ? (
-              <div className="pp-action-qty-box">
-                {/* MINUS BUTTON */}
-                <button
-                  className="pp-action-qty-btn"
-                  onClick={() => {
-                    const newQty = quantity - 1 < 1 ? 1 : quantity - 1;
-                    updateQuantityBackend(product._id, newQty);
-                  }}
-                >
-                  <FiMinus size={16} />
-                </button>
+{/* ACTION SECTION */}
+<div className="pp-action-row">
 
-                {/* SHOW CURRENT QTY */}
-                <span className="pp-action-qty-value">{quantity}</span>
+  {/* QUANTITY LEFT */}
+  <div className="pp-qty-box">
+    <button
+      className="qty-btn"
+      disabled={quantity <= 1}
+      onClick={() => updateQuantityBackend(product._id, quantity - 1)}
+    >
+      -
+    </button>
 
-                {/* PLUS BUTTON WITH STOCK LIMIT */}
-                <button
-                  className="pp-action-qty-btn"
-                  disabled={quantity >= product.stock}
-                  onClick={() => {
-                    const remaining = product.stock - quantity;
+    <span className="qty-value">{quantity}</span>
 
-                    if (remaining <= 0) {
-                      setStockWarning(
-                        `Only ${product.stock} items available in stock`
-                      );
-                      toast.error(
-                        `Only ${product.stock} items available in stock`
-                      );
-                      return;
-                    }
+    <button
+      className="qty-btn"
+      disabled={quantity >= product.stock}
+      onClick={() => updateQuantityBackend(product._id, quantity + 1)}
+    >
+      +
+    </button>
+  </div>
 
-                    const newQty = quantity + 1;
+  {/* ADD TO CART */}
+  <button
+    className="btn-cart"
+    onClick={() => {
+      addToCart({
+        id: product._id,
+        name: product.title,
+        price: product.currentPrice,
+        quantity: 1,
+      });
+      toggleCart();
+    }}
+  >
+    Add to cart
+  </button>
 
-                    updateQuantityBackend(product._id, newQty);
-                    setStockWarning(""); // clear warning when valid
-                  }}
-                >
-                  <FiPlus size={16} />
-                </button>
-              </div>
-            ) : (
-              /* FIRST ADD TO CART BUTTON */
-              <button
-                className="pp-action-addcart-btn"
-                onClick={() => {
-                  // 🚫 If stock is 0 → block
-                  if (product.stock <= 0) {
-                    toast.error("Out of stock");
-                    return;
-                  }
+  {/* BUY NOW */}
+  <button className="btn-buy" onClick={handleBuyNowRedirect}>
+    Buy it now
+  </button>
 
-                  const imageUrl = product.mediaGallery?.[0]?.startsWith("http")
-                    ? product.mediaGallery[0]
-                    : `${API_BASE_URL}${product.mediaGallery?.[0]}`;
+</div>
 
-                  addToCart({
-                    id: product._id,
-                    name: product.title,
-                    price: product.currentPrice,
-                    image: imageUrl,
-                    quantity: 1,
-                    stock: product.stock,
-                  });
+{/* WHATSAPP FULL WIDTH */}
+<button
+  className="btn-whatsapp-full"
+  onClick={() => {
+    const phone = "+94761122168";
+    const message = `Hi, I want to order ${product.title}`;
+    window.open(
+      `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
+      "_blank"
+    );
+  }}
+>
+  <img src="https://img.icons8.com/color/48/whatsapp.png" alt="wp" />
+  Order on WhatsApp
+</button>
 
-                  {
-                    product.stock <= 0 ? (
-                      <p className="pp-stock-warning out">Out of stock</p>
-                    ) : (
-                      <p className="pp-stock-warning">
-                        In stock: {product.stock}
-                      </p>
-                    );
-                  }
 
-                  toggleCart();
-                }}
-              >
-                <FiShoppingBag size={18} /> Add to Cart
-              </button>
-            )}
-
-            {/* ENQUIRY BUTTON */}
-            <button
-              className="pp-action-whatsapp-btn"
-              onClick={() => {
-                const phone = "+94761122168";
-                const message = `Hi, I want to enquire about ${product.title}).`;
-                const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(
-                  message
-                )}`;
-                window.open(whatsappUrl, "_blank");
-              }}
-            >
-              <img
-                src="https://img.icons8.com/color/48/whatsapp.png"
-                alt="whatsapp"
-              />
-              Enquire
-            </button>
-
-            {/* BUY NOW BUTTON */}
-            <button
-              className="pp-action-buynow-btn"
-              onClick={handleBuyNowRedirect}
-            >
-              Buy Now
-            </button>
-          </div>
 
           {/* DELIVERY INFO SECTION */}
           <div className="pp-delivery-row">
