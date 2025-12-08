@@ -7,7 +7,7 @@
 
   </url>
 
-  <!-- ℹ ABOUT -->
+  <!--  ABOUT -->
   <url>
     <loc>https://morningstarmart.com/about</loc>
 
@@ -25,7 +25,7 @@
 
   </url>
 
-  <!-- 👤 ACCOUNT -->
+  <!--  ACCOUNT -->
   <url>
     <loc>https://morningstarmart.com/account</loc>
 
@@ -79,7 +79,7 @@
 
   </url>
 
-  <!-- 🎉 ORDER SUCCESS -->
+  <!--  ORDER SUCCESS -->
   <url>
     <loc>https://morningstarmart.com/order-success</loc>
   

@@ -14,6 +14,7 @@ import PrivacyPolicy from "./Pages/Policies/RefundPolicy";
 import RefundPolicy from "./Pages/Policies/ReturnPolicy";
 import { UserProvider } from "./Context/UserContext";
 import BlogPage from "./Pages/Blogs/page/BlogPage";
+import BlogPage2 from "./Pages/Blogs/page/BlogPage2";
 import BlogList from "./Pages/Blogs/page/BlogList";
 import { CartProvider } from "./Context/CartContext"; // ✅ Keep this
 import CartSidebar from "./Components/Cart/CartSidebar";
@@ -50,19 +51,37 @@ const App = () => {
             <Route path="/refund-policy" element={<RefundPolicy />} />
 
             <Route path="/blog" element={<BlogList />} />
-            <Route path="/blog/3x-omega-3-fish-oil-benefits" element={<BlogPage />} />
+            <Route
+              path="/blog/3x-omega-3-fish-oil-benefits"
+              element={<BlogPage />}
+            />
+            <Route
+              path="/how-to-use-total-wellness-trio-pro-optimal-health-morning-star-mart"
+              element={<BlogPage2 />}
+            />
             <Route path="/profile" element={<Profile />} />
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/my-orders" element={<MyOrders />} />
             <Route
-  path="/order-success"
-  element={<OrderSuccess orderId={new URLSearchParams(window.location.search).get("orderId")} />}
-/>
-<Route
-  path="/order-failed"
-  element={<OrderFailed orderId={new URLSearchParams(window.location.search).get("orderId")} />}
-/>
-
+              path="/order-success"
+              element={
+                <OrderSuccess
+                  orderId={new URLSearchParams(window.location.search).get(
+                    "orderId"
+                  )}
+                />
+              }
+            />
+            <Route
+              path="/order-failed"
+              element={
+                <OrderFailed
+                  orderId={new URLSearchParams(window.location.search).get(
+                    "orderId"
+                  )}
+                />
+              }
+            />
           </Routes>
 
           <WhatsAppFloatIcon />

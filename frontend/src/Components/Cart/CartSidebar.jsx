@@ -29,14 +29,60 @@ const CartSidebar = () => {
 
   if (!isCartOpen) return null;
 
-  const handleProceedToCheckout = () => {
-    closeCart();
-    if (!isAuthenticated) {
-      navigate("/account");
+const handleProceedToCheckout = async () => {
+  closeCart();
+
+  if (!isAuthenticated) {
+    navigate("/account");
+    return;
+  }
+
+  // 🔥 Validate stock live from backend before checkout
+  try {
+    const token = localStorage.getItem("token");
+
+    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/cart/validate-stock`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        items: items.map((i) => ({
+          productId: i.id,
+          quantity: i.quantity
+        }))
+      })
+    });
+
+    const data = await res.json();
+
+    // ❌ If stock issue found → block checkout
+    if (!data.success) {
+      toast.error(data.message);
       return;
     }
+
+    // ❌ If backend adjusted any item quantities
+    if (data.updatedCart) {
+      // Update frontend without refreshing
+      data.updatedCart.forEach((prod) => {
+        updateQuantityBackend(prod.productId, prod.quantity);
+      });
+
+      toast.warn("Stock updated based on availability");
+      return; // Stop here, user sees updated values
+    }
+
+    // 🚀 All good → proceed to checkout
     navigate("/checkout");
-  };
+
+  } catch (err) {
+    console.error("Stock validation failed:", err);
+    toast.error("Something went wrong. Try again.");
+  }
+};
+
 
   const handleProceedToContinueshopping = () => {
     closeCart();
@@ -108,11 +154,17 @@ const CartSidebar = () => {
                         </button>
                       </div>
 
-                      {/* ✔ SHOW STOCK MESSAGE */}
+                      {/* ⭐ BEFORE LIMIT */}
+                      {item.quantity < item.stock && (
+                        <div className="cart-stock-info">
+                          {item.stock - item.quantity} more available
+                        </div>
+                      )}
+
+                      {/* ❌ LIMIT REACHED */}
                       {item.quantity >= item.stock && (
                         <div className="cart-stock-warning">
-                          Stock available: {item.stock - item.quantity} items
-                          only
+                          Only {item.stock} items available in stock
                         </div>
                       )}
                     </div>

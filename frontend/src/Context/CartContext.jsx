@@ -206,13 +206,44 @@ export const CartProvider = ({ children }) => {
     // Update backend
     const token = localStorage.getItem("token");
     try {
-      await axios.put(
+      const res = await axios.put(
         `${API_BASE_URL}/api/cart/quantity`,
         { productId, quantity: newQty },
         { headers: { Authorization: `Bearer ${token}` } }
       );
+
+      // 🟢 Use corrected quantity from backend!
+      const updatedCart = res.data.cart.cartItems;
+
+      dispatch({
+        type: "SET_CART_ITEMS",
+        payload: updatedCart.map((item) => ({
+          id: item.productId,
+          name: item.name,
+          price: item.price,
+          image: item.image,
+          quantity: item.quantity,
+          stock: item.stock,
+        })),
+      });
     } catch (err) {
       console.log("Quantity update error:", err);
+
+      if (err.response && err.response.data.cart) {
+        const updatedCart = err.response.data.cart.cartItems;
+
+        dispatch({
+          type: "SET_CART_ITEMS",
+          payload: updatedCart.map((item) => ({
+            id: item.productId,
+            name: item.name,
+            price: item.price,
+            image: item.image,
+            quantity: item.quantity,
+            stock: item.stock,
+          })),
+        });
+      }
     }
   };
 

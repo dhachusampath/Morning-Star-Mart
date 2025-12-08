@@ -44,6 +44,7 @@ const ProductPage = () => {
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [selectedReview, setSelectedReview] = useState(null);
 
+  const [stockWarning, setStockWarning] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -1011,14 +1012,24 @@ const ProductPage = () => {
                 {/* PLUS BUTTON WITH STOCK LIMIT */}
                 <button
                   className="pp-action-qty-btn"
+                  disabled={quantity >= product.stock}
                   onClick={() => {
-                    if (quantity + 1 > product.stock) {
-                      toast.error(`Only ${product.stock} items available`);
+                    const remaining = product.stock - quantity;
+
+                    if (remaining <= 0) {
+                      setStockWarning(
+                        `Only ${product.stock} items available in stock`
+                      );
+                      toast.error(
+                        `Only ${product.stock} items available in stock`
+                      );
                       return;
                     }
 
                     const newQty = quantity + 1;
+
                     updateQuantityBackend(product._id, newQty);
+                    setStockWarning(""); // clear warning when valid
                   }}
                 >
                   <FiPlus size={16} />
@@ -1048,14 +1059,15 @@ const ProductPage = () => {
                     stock: product.stock,
                   });
 
-                  {product.stock <= 0 ? (
-  <p className="pp-stock-warning out">Out of stock</p>
-) : (
-  <p className="pp-stock-warning">
-    In stock: {product.stock}
-  </p>
-)}
-
+                  {
+                    product.stock <= 0 ? (
+                      <p className="pp-stock-warning out">Out of stock</p>
+                    ) : (
+                      <p className="pp-stock-warning">
+                        In stock: {product.stock}
+                      </p>
+                    );
+                  }
 
                   toggleCart();
                 }}

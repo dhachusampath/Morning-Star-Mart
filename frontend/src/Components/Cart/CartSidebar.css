@@ -146,6 +146,21 @@
   padding: 20px;
 }
 
+.cart-stock-info {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: #28a745;
+  font-weight: 500;
+}
+
+.cart-stock-warning {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: #d9534f;
+  font-weight: 600;
+}
+
+
 .cart-item {
   display: flex;
   align-items: center;

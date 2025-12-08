@@ -170,6 +170,22 @@
   transition: 0.3s ease;
 }
 
+
+.cat-stock-warning {
+  color: #d9534f;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.cat-stock-info {
+  color: #28a745;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-top: 8px;
+}
+
+
 .blb-addcart-btn:hover {
   background: #0a7cff;
   color: #fff;

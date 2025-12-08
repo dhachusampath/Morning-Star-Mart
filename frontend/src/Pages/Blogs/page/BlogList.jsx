@@ -3,7 +3,7 @@ import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./blog.css";
 import heroImg from "../../../Components/Product/banners.jpeg";
-
+import heroImg2 from "../../../Components/Product/banner-5.jpeg";
 const BlogList = () => {
   // ====== SEO DATA (STATIC FROM GOOGLE SHEET) ======
   const SEO_DATA = {
@@ -54,6 +54,34 @@ const BlogList = () => {
             this triple-strength formula is packed with concentrated omega-3
             fatty acids, including EPA and DHA, giving your body maximum
             benefits in every dose.
+          </p>
+        </div>
+      </div>
+
+      <div className="bloglist-item">
+        <Link to="/omega-blog" className="bloglist-img-wrap">
+          <img src={heroImg2} className="bloglist-thumb" alt="Blog Thumbnail" />
+        </Link>
+
+        <div className="bloglist-content">
+          <h2 className="bloglist-title">
+            <Link
+              to="/how-to-use-total-wellness-trio-pro-optimal-health-morning-star-mart
+"
+            >
+              How to Use Total Wellness Trio Pro (Multi Vitamin, Omega & Testo)
+              for Optimal Health
+            </Link>
+          </h2>
+
+          <p className="bloglist-desc">
+            In today’s busy world, taking care of your health can sometimes feel
+            like another task on your to-do list. With hectic schedules,
+            less-than-perfect diets, and everyday stress, our bodies often miss
+            out on the nutrients they need to thrive. That’s where Total
+            Wellness Trio Pro comes in a complete wellness stack that combines a
+            Multi Vitamin, Omega, and Testo support to boost energy, immunity,
+            and vitality.
           </p>
         </div>
       </div>

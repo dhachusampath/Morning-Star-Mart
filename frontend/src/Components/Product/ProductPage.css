@@ -1217,9 +1217,14 @@
 }
 
 
+
 /* ----------------------------------------------------
    COMPARISON TABLE
 ------------------------------------------------------- */
+/* ----------------------------------------------------
+   COMPARISON TABLE
+------------------------------------------------------- */
+
 .cmp-section {
   margin: 60px 0;
 }
@@ -1243,24 +1248,97 @@
   overflow: hidden;
 }
 
+/* CENTER ALIGN EVERYTHING */
 .cmp-table th,
 .cmp-table td {
-  padding: 16px;
+  padding: 18px 20px;
   border-bottom: 1px solid #eee;
-  text-align: center;
+  text-align: center !important;
+  vertical-align: middle;
 }
 
-.cmp-feature-with-icon {
+/* BRAND HEADER */
+.cmp-brand-header {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
 }
 
 .cmp-brand-logo {
-  height: 42px;
+  height: 50px;
+  width: auto;
   object-fit: contain;
 }
 
+/* FEATURE WITH ICON */
+.cmp-feature-with-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center; /* CENTER ICON + TEXT */
+  gap: 10px;
+}
+
+/* ICON IN FEATURE COLUMN */
+.cmp-feature-icon {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+/* PRIMARY / SECONDARY COLUMNS CENTER */
+.cmp-feature-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cmp-status-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  margin: 0 !important;       /* remove offset */
+  display: block;
+}
+
+
+.cmp-value-text {
+  font-size: 14px;
+  line-height: 1.4;
+  max-width: 200px;
+  text-align: center; /* Center the description text */
+  margin: 0 auto;
+}
+
+/* HOVER */
+.cmp-table tbody tr:hover {
+  background: #fafafa;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .cmp-brand-logo {
+    height: 38px;
+  }
+
+  .cmp-table th,
+  .cmp-table td {
+    padding: 12px;
+  }
+
+  .cmp-value-text {
+    max-width: 160px;
+  }
+}
+.cmp-feature-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;    /* PERFECT CENTER */
+  gap: 6px;
+  width: 100%;
+  text-align: center;
+}
 /* ----------------------------------------------------
    PRODUCT VIDEOS (REELS)
 ------------------------------------------------------- */
