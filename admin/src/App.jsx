@@ -96,7 +96,7 @@ const App = () => {
           />
 
           <Route
-            path="/wintersale"
+            path="/categories"
             element={
               <PrivateRoute>
                 <Sidebar>
