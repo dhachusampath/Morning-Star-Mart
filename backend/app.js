@@ -21,6 +21,8 @@ const cartRoutes = require("./routes/cartRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const reviewRoutes = require("./routes/reviewRoutes");
 const userReviewRoutes = require("./routes/userReviewRoutes");
+const CategoryRoutes = require("./routes/categoryRoutes");
+
 app.use("/api/products", productRoutes);
 app.use("/api/auth", userRoutes);
 app.use("/api/cart", cartRoutes);
@@ -30,8 +32,8 @@ app.use("/api/admin", require("./routes/adminRoutes"));
 app.use("/api/reports", require("./routes/reportsRoutes"));
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/user-reviews", userReviewRoutes);
-app.use('/api/product-seo',require('./routes/productSEORoutes'));
-
+app.use("/api/product-seo", require("./routes/productSEORoutes"));
+app.use("/api/categories",     CategoryRoutes);
 // MongoDB Connection
 mongoose
   .connect(process.env.MONGO_URI || "mongodb://localhost:27017/morningmart", {

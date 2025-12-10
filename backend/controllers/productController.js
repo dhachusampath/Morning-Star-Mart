@@ -7,7 +7,6 @@ exports.createProduct = async (req, res) => {
     console.log("=== Incoming Product Data ===");
     console.log("Body:", req.body);
     console.log("Files:", req.files);
-
     const {
       title,
       description,
@@ -19,6 +18,8 @@ exports.createProduct = async (req, res) => {
       rating,
       reviewCount,
       category,
+      customCategory,
+      categorySlug, // ADD THIS
       benefits,
       certificates,
       customerReviews,
@@ -125,7 +126,12 @@ exports.createProduct = async (req, res) => {
       stock,
       isVisible,
       rating,
-      category,
+
+      // 👇 FIXED
+      category: customCategory ? "Custom" : category,
+      customCategory,
+      categorySlug,
+
       reviewCount,
       bannerImages,
       mediaGallery,
@@ -337,8 +343,17 @@ exports.updateProduct = async (req, res) => {
     product.rating = body.rating || product.rating;
     product.reviewCount = body.reviewCount || product.reviewCount;
 
-    product.category = body.category || product.category;
+    // FIX CATEGORY SAVING
+    if (body.customCategory) {
+      product.category = body.customCategoryName || product.category;
+      product.customCategory = body.customCategory;
+    } else {
+      product.category = body.category;
+      product.customCategory = null;
+    }
 
+    product.customCategory = body.customCategory || product.customCategory;
+    product.categorySlug = body.categorySlug || product.categorySlug;
 
     // Updated media arrays
     product.bannerImages = [...existingBannerImages, ...newBannerImages];

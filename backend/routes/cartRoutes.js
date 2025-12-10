@@ -14,5 +14,6 @@ router.put("/quantity", auth, cartController.updateQuantity);
 
 // Remove item from cart
 router.delete("/:productId", auth, cartController.removeItem);
+router.post("/validate-stock", auth, cartController.validateStock);
 
 module.exports = router;
