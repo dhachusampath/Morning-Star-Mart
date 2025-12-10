@@ -56,10 +56,17 @@ const ProductStockTable = () => {
     }
   };
 
+  // ⭐ UPDATED SEARCH LOGIC - MATCH TITLE OR ID
   const filteredProducts = products.filter((p) => {
-    const matchSearch = p.title.toLowerCase().includes(search.toLowerCase());
+    const searchTerm = search.toLowerCase();
+
+    const matchTitle = p.title.toLowerCase().includes(searchTerm);
+
+    const matchId = p.id.toString().includes(searchTerm);
+
     const matchFilter = filter === "all" || p.category === filter;
-    return matchSearch && matchFilter;
+
+    return (matchTitle || matchId) && matchFilter;
   });
 
   return (
@@ -73,7 +80,7 @@ const ProductStockTable = () => {
         <input
           type="text"
           className="pst-search"
-          placeholder="Search product..."
+          placeholder="Search by product or ID..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -141,10 +148,7 @@ const ProductStockTable = () => {
           <div className="pst-modal">
             <h2>
               {mode === "add" ? "Add Stock" : "Reduce Stock"}
-              <span className="pst-modal-product">
-                {" "}
-                {selectedProduct.title}
-              </span>
+              <span className="pst-modal-product"> {selectedProduct.title}</span>
             </h2>
 
             <input
@@ -159,10 +163,7 @@ const ProductStockTable = () => {
               Update Stock
             </button>
 
-            <button
-              className="pst-modal-close"
-              onClick={() => setModalOpen(false)}
-            >
+            <button className="pst-modal-close" onClick={() => setModalOpen(false)}>
               Cancel
             </button>
           </div>
