@@ -5,9 +5,9 @@ import "./BannerSlider.css";
 import ban1 from "./mob.jpg";
 import ban2 from "./banner-2.jpg";
 import ban3 from "./ba-4.jpg";
-import ban4 from "./banner-4.jpg";
-import ban5 from './banner-3.jpg';
-import ban6 from './banner-1.jpg';
+import ban4 from "./banner-5.jpeg";
+import ban5 from "./banner-3.jpg";
+import ban6 from "./banner-1.jpg";
 const BannerSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
@@ -33,14 +33,13 @@ const BannerSlider = () => {
       imageMobile: ban2,
     },
     {
-      id:3,
-      title:"New Arrivals",
-      subtitle:"Be the first to shop our latest trends",
-      buttonText:"Explore",
-      imageDesktop:ban5,
-      imageMobile:ban6
-
-    }
+      id: 3,
+      title: "New Arrivals",
+      subtitle: "Be the first to shop our latest trends",
+      buttonText: "Explore",
+      imageDesktop: ban5,
+      imageMobile: ban6,
+    },
   ];
 
   // Check for mobile view

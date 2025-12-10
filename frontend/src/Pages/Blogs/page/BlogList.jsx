@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import "./blog.css";
 import heroImg from "../../../Components/Product/banners.jpeg";
 import heroImg2 from "../../../Components/Product/banner-5.jpeg";
+import heroImg3 from '../../../Components/Product/blog-3.jpeg';
 const BlogList = () => {
   // ====== SEO DATA (STATIC FROM GOOGLE SHEET) ======
   const SEO_DATA = {
@@ -86,6 +87,31 @@ const BlogList = () => {
         </div>
       </div>
 
+      <div className="bloglist-item">
+        <Link to="/omega-blog" className="bloglist-img-wrap">
+          <img src={heroImg3} className="bloglist-thumb" alt="Blog Thumbnail" />
+        </Link>
+
+        <div className="bloglist-content">
+          <h2 className="bloglist-title">
+            <Link
+              to="/xtreme-booster-natural-testosterone-support-men
+"
+            >
+              Xtreme Booster | Natural Testosterone Support for Men: Benefits &
+              Guide | Morning Star Mart
+            </Link>
+          </h2>
+
+          <p className="bloglist-desc">
+            In today’s fast-paced world, men face multiple challenges that
+            affect their overall health, energy levels, and testosterone
+            production. Stress, processed foods, sedentary lifestyles, and aging
+            can all contribute to lower testosterone levels, leading to reduced
+            vitality, decreased muscle mass, low energy, and even mood swings.
+          </p>
+        </div>
+      </div>
       <div className="bloglist-divider"></div>
     </div>
   );

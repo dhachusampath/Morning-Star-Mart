@@ -18,17 +18,45 @@ import morn from "../../assets/Mornigstarmart.png";
 import "./Navbar.css";
 
 const Navbar = () => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
-  const [wishlistItemsCount] = useState(2);
-
-  const dropdownRef = useRef(null);
-  const { user, logout } = useUser();
+  // ===== CONTEXTS =====
+  const { user, logout, API_BASE_URL } = useUser(); // 👈 single hook, includes API_BASE_URL
   const { getCartItemsCount, toggleCart } = useCart();
   const itemCount = getCartItemsCount();
 
-  // Toast functions with golden theme
+  // ===== NAV STATE =====
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
+  const [wishlistItemsCount] = useState(2); // (still here if you use later)
+  const dropdownRef = useRef(null);
+
+  // ===== DYNAMIC CATEGORIES FOR NAVBAR =====
+  const [navCategories, setNavCategories] = useState([]);
+
+  useEffect(() => {
+    if (!API_BASE_URL) return;
+
+    const fetchCategories = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/categories`);
+        const data = await res.json();
+
+        // data should be array of { _id, name, slug, isActive }
+        const active = Array.isArray(data)
+          ? data.filter((c) => c.isActive !== false)
+          : [];
+
+        setNavCategories(active);
+      } catch (err) {
+        console.error("Error fetching nav categories:", err);
+        setNavCategories([]);
+      }
+    };
+
+    fetchCategories();
+  }, [API_BASE_URL]);
+
+  // ===== TOAST HELPERS =====
   const showSuccess = (message) =>
     toast.success(message, {
       style: {
@@ -65,13 +93,13 @@ const Navbar = () => {
       },
     });
 
+  // ===== SCROLL + OUTSIDE CLICK =====
   useEffect(() => {
     const handleScroll = () => {
       const offset = window.scrollY;
       setIsScrolled(offset > 50);
     };
 
-    // Close dropdown when clicking outside
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setIsUserDropdownOpen(false);
@@ -87,15 +115,16 @@ const Navbar = () => {
     };
   }, []);
 
+  // ===== HANDLERS =====
   const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
+    setIsMobileMenuOpen((prev) => !prev);
     if (!isMobileMenuOpen) {
       showInfo("📱 Mobile menu opened");
     }
   };
 
   const toggleUserDropdown = () => {
-    setIsUserDropdownOpen(!isUserDropdownOpen);
+    setIsUserDropdownOpen((prev) => !prev);
     if (!isUserDropdownOpen && user) {
       showInfo("👤 User menu opened");
     }
@@ -107,13 +136,10 @@ const Navbar = () => {
       `👋 Goodbye, ${userName}! You have been logged out successfully.`
     );
 
-    // Add a small delay to show the toast before redirecting
     setTimeout(() => {
       logout();
       setIsUserDropdownOpen(false);
-      if (isMobileMenuOpen) {
-        setIsMobileMenuOpen(false);
-      }
+      if (isMobileMenuOpen) setIsMobileMenuOpen(false);
       window.location.href = "/";
     }, 1500);
   };
@@ -155,7 +181,7 @@ const Navbar = () => {
     }
   };
 
-  // CartIcon Component integrated directly
+  // ===== CART ICON SUBCOMPONENT =====
   const CartIcon = () => {
     return (
       <div className="cart-icon-container" onClick={handleCartClick}>
@@ -165,6 +191,7 @@ const Navbar = () => {
     );
   };
 
+  // ===== RENDER =====
   return (
     <>
       {/* Free Delivery Banner */}
@@ -198,6 +225,7 @@ const Navbar = () => {
                 Home
               </a>
             </li>
+
             <li className="ecom-navbar__link-item">
               <a
                 href="/about"
@@ -207,6 +235,7 @@ const Navbar = () => {
                 About us
               </a>
             </li>
+
             <li className="ecom-navbar__link-item">
               <a
                 href="/categories"
@@ -216,6 +245,9 @@ const Navbar = () => {
                 Categories
               </a>
             </li>
+
+            {/* 🔥 DYNAMIC CATEGORIES INLINE (e.g. Winter Sale) */}
+     
             <li className="ecom-navbar__link-item">
               <a
                 href="/contact"
@@ -225,6 +257,7 @@ const Navbar = () => {
                 Contact
               </a>
             </li>
+
             <li className="ecom-navbar__link-item">
               <a
                 href="/blog"
@@ -294,6 +327,7 @@ const Navbar = () => {
                         <FiShoppingBag className="ecom-navbar__dropdown-item-icon" />
                         <span>My Orders</span>
                       </button>
+
                       <div className="ecom-navbar__dropdown-divider"></div>
 
                       <button
@@ -325,12 +359,14 @@ const Navbar = () => {
               </div>
             </div>
           </div>
-        <button
-  className="ecom-navbar__cat-button"
-  onClick={() => (window.location.href = "/categories")}
->
-  <FiShoppingBag className="ecom-navbar__cat-icon" />
-</button>
+
+          {/* Extra Categories Button (Desktop) */}
+          <button
+            className="ecom-navbar__cat-button"
+            onClick={() => (window.location.href = "/categories")}
+          >
+            <FiShoppingBag className="ecom-navbar__cat-icon" />
+          </button>
 
           {/* Mobile Menu Button */}
           <button
@@ -374,6 +410,7 @@ const Navbar = () => {
                   Home
                 </a>
               </li>
+
               <li className="ecom-navbar__mobile-link-item">
                 <a
                   href="/about"
@@ -383,6 +420,7 @@ const Navbar = () => {
                   About us
                 </a>
               </li>
+
               <li className="ecom-navbar__mobile-link-item">
                 <a
                   href="/categories"
@@ -392,6 +430,9 @@ const Navbar = () => {
                   Categories
                 </a>
               </li>
+
+              {/* 🔥 Dynamic categories also in mobile menu */}
+
               <li className="ecom-navbar__mobile-link-item">
                 <a
                   href="/contact"
@@ -401,11 +442,12 @@ const Navbar = () => {
                   Contact
                 </a>
               </li>
-              <li className="ecom-navbar__link-item">
+
+              <li className="ecom-navbar__mobile-link-item">
                 <a
                   href="/blog"
-                  className="ecom-navbar__link"
-                  onClick={() => handleNavigation("Our Blog")}
+                  className="ecom-navbar__mobile-link"
+                  onClick={() => handleMobileLinkClick("Our Blog")}
                 >
                   Our Blog
                 </a>

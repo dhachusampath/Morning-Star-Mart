@@ -930,20 +930,10 @@ const ProductPage = () => {
               <span className="pp-discount-badge">{discountPercent}% OFF</span>
             )}
           </div>
-          <p className="pp-stock-info">Available Stock: {product.stock}</p>
+
 
           {/* STOCK MESSAGE */}
-          {product.stock <= 0 ? (
-            <p className="pp-stock-warning-text out">
-              Out of Stock - Check again later
-            </p>
-          ) : product.stock <= 5 ? (
-            <p className="pp-stock-warning-text low">
-              Hurry! Only {product.stock} items left
-            </p>
-          ) : (
-            <p className="pp-stock-warning-text in">In Stock</p>
-          )}
+
 
           {/* ADD TO CART / QUANTITY CONTROL */}
 

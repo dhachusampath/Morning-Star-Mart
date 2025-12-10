@@ -34,18 +34,18 @@ const Categories = () => {
 
   // UI state
   const [priceOpen, setPriceOpen] = useState(true);
-  const [categoryOpen, setCategoryOpen] = useState(true); // <-- added to fix your error
+  const [categoryOpen, setCategoryOpen] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(window.innerWidth > 768);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Category state: start with nothing selected (user must click)
+  // Category state: start with All
   const [selectedCategory, setSelectedCategory] = useState("All");
 
   const location = useLocation();
 
-  // Use a static list (or fetch categories API if you have one)
+  // Static category list
   const categoriesList = ["All", "Beauty", "Fitness", "Health"];
 
   const SEO_DATA = {
@@ -56,24 +56,21 @@ const Categories = () => {
     },
   };
 
-  // UPDATE PAGE TITLE + META DESCRIPTION
+  // UPDATE SEO TAGS
   useEffect(() => {
     const seo = SEO_DATA[selectedCategory] || SEO_DATA["All"];
 
-    // Update <title>
     const titleTag = document.getElementById("dynamic-title");
     if (titleTag) titleTag.innerText = seo.title;
 
-    // Update meta description
     const descTag = document.getElementById("dynamic-desc");
     if (descTag) descTag.setAttribute("content", seo.description);
 
-    // Update canonical
     const canonicalTag = document.getElementById("dynamic-canonical");
     if (canonicalTag) canonicalTag.setAttribute("href", window.location.href);
   }, [selectedCategory]);
 
-  // fetch visible products endpoint
+  // FETCH PRODUCTS
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -81,30 +78,43 @@ const Categories = () => {
         const resp = await fetch(`${API_BASE_URL}/api/products`);
         if (!resp.ok)
           throw new Error(`Failed to fetch products: ${resp.status}`);
-        const data = await resp.json();
-        setProducts(
-          Array.isArray(data) ? data.filter((p) => p.isVisible !== false) : []
-        );
 
-        // don't setFilteredItems here - we only compute when category selected
+        const data = await resp.json();
+
+        setProducts(
+          Array.isArray(data)
+            ? data.filter((p) => {
+                const customSlug = p?.customCategory?.slug?.toLowerCase() || "";
+
+                // 🔥 PRE-HIDE wintersale
+                if (customSlug === "wintersale") return false;
+
+                // 🔥 If product has NO category at all → hide
+                if (!p.customCategory && !p.category) return false;
+
+                return p.isVisible !== false;
+              })
+            : []
+        );
       } catch (err) {
-        console.error("Error fetching products:", err);
+        console.error("Error:", err);
         setError(err.message || "Failed to load products");
       } finally {
         setLoading(false);
       }
     };
+
     fetchProducts();
   }, []);
 
-  // If navigation provides a category, preselect
+  // PRESELECT from navigation
   useEffect(() => {
     if (location.state?.category) {
       setSelectedCategory(location.state.category);
     }
   }, [location.state]);
 
-  // Filtering logic (price + inStock + category). Only active when category selected.
+  // FILTER PRODUCTS
   useEffect(() => {
     if (!products.length) {
       setFilteredItems([]);
@@ -114,34 +124,55 @@ const Categories = () => {
 
     const filtered = products.filter((item) => {
       if (!item) return false;
-
       if (item.isVisible === false) return false;
-      const matchesCategory =
-        selectedCategory === "All" ||
-        String(item.category || "").trim() === String(selectedCategory).trim();
 
+      // CATEGORY NAMES
+      const catName =
+        item.customCategory?.name?.toLowerCase() ||
+        item.category?.toLowerCase() ||
+        "";
+
+      const selected = (selectedCategory || "").trim().toLowerCase();
+
+      // PRICE
       const price = Number(item.currentPrice ?? item.price ?? 0);
       const matchesPrice =
         price >= (Number(filters.minPrice) || 0) &&
         price <= (Number(filters.maxPrice) || Infinity);
 
+      // STOCK
       const inStock = Number(item.stock ?? item.inStock ?? 0) > 0;
       const matchesStock = !filters.inStockOnly || inStock;
 
-      return matchesCategory && matchesPrice && matchesStock;
+      // 🔥 Identify if product is custom
+      const isCustom = Boolean(item.customCategory);
+
+      // 🔥 1. If SELECTED = ALL → show only NON-CUSTOM
+      if (selected === "all") {
+        return !isCustom && matchesPrice && matchesStock;
+      }
+
+      // 🔥 2. If product is custom → show ONLY ON MATCH
+      if (isCustom) {
+        return catName === selected && matchesPrice && matchesStock;
+      }
+
+      // 🔥 3. Normal categories
+      return catName === selected && matchesPrice && matchesStock;
     });
 
     setFilteredItems(filtered);
     setShowNoProducts(filtered.length === 0);
   }, [filters, products, selectedCategory]);
 
-  // responsive drawer behavior
+  // RESPONSIVE
   useEffect(() => {
     const handleResize = () => {
       const nowMobile = window.innerWidth <= 768;
       setIsMobile(nowMobile);
       setDrawerOpen(!nowMobile);
     };
+
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
@@ -152,7 +183,7 @@ const Categories = () => {
       maxPrice: 60000,
       inStockOnly: false,
     });
-    setSelectedCategory(null); // reset selection as well
+    setSelectedCategory("All");
   };
 
   const renderStars = (rating) => {
@@ -171,7 +202,6 @@ const Categories = () => {
     return stars;
   };
 
-  // Build image URL safely (handles items that start with "/" already)
   const buildImageUrl = (path) => {
     if (!path) return "/placeholder-image.jpg";
     if (typeof path !== "string") return "/placeholder-image.jpg";
@@ -180,6 +210,7 @@ const Categories = () => {
     return `${API_BASE_URL}/uploads/${path}`;
   };
 
+  // ===================== PRODUCT ITEM =====================
   const ProductItem = ({ product }) => {
     if (!product) return null;
 
@@ -216,12 +247,10 @@ const Categories = () => {
 
     return (
       <div className="blb-product-card">
-        {/* DISCOUNT BADGE */}
         {discountPercent > 0 && (
           <div className="blb-discount-badge">{discountPercent}% OFF</div>
         )}
 
-        {/* IMAGE + HOVER CTA */}
         <div className="blb-product-image-container">
           <Link to={`/product/${product.id}`} state={{ product }}>
             <img
@@ -234,19 +263,14 @@ const Categories = () => {
           {!inStock && <div className="blb-out-of-stock">Out of Stock</div>}
         </div>
 
-        {/* HOVER CTA ICONS */}
-
-        {/* TITLE */}
         <h1 className="blb-product-title">{product.title || "Product"}</h1>
 
-        {/* STAR RATING */}
         <div className="blb-product-rating">
           {renderStars(averageRating)}
           <span className="blb-rating-value">{averageRating.toFixed(1)}</span>
           <span className="blb-rating-count">({reviewCount} reviews)</span>
         </div>
 
-        {/* PRICE */}
         <div className="catp-price-section">
           <div className="catp-price-wrapper">
             <span className="catp-current-price">
@@ -259,6 +283,7 @@ const Categories = () => {
             )}
           </div>
         </div>
+
         <div className="blb-cta-row">
           <Link to={`/product/${product.id}`} className="blb-viewmore-btn">
             <FiEye size={18} /> View More
@@ -278,7 +303,7 @@ const Categories = () => {
                 price: current,
                 image: mainImage,
                 quantity: 1,
-                stock: product.stock, // ⭐ VERY IMPORTANT
+                stock: product.stock,
               });
 
               toggleCart();
@@ -290,6 +315,8 @@ const Categories = () => {
       </div>
     );
   };
+
+  // ===================== PRODUCT LIST =====================
 
   const ProductList = () => {
     if (loading) {
@@ -321,21 +348,6 @@ const Categories = () => {
       );
     }
 
-    // If no category selected, show prompt
-    if (!selectedCategory) {
-      return (
-        <div className="blb-product-grid blb-no-category">
-          <div className="blb-select-category-message">
-            <h3>Please select a category</h3>
-            <p>
-              Choose a category from the filters to view products. For example,
-              click <strong>Fitness</strong>.
-            </p>
-          </div>
-        </div>
-      );
-    }
-
     if (showNoProducts) {
       return (
         <div className="blb-product-grid">
@@ -362,6 +374,8 @@ const Categories = () => {
       </div>
     );
   };
+
+  // ===================== RENDER =====================
 
   return (
     <div className="blb-categories-container">
@@ -400,7 +414,7 @@ const Categories = () => {
               {loading ? "Loading..." : `${filteredItems.length} products`}
             </p>
 
-            {/* Availability / Price */}
+            {/* AVAILABILITY / PRICE */}
             <div className="blb-filter-section">
               <div
                 className="blb-filter-header"
@@ -415,6 +429,7 @@ const Categories = () => {
                   )}
                 </span>
               </div>
+
               {priceOpen && (
                 <>
                   <div className="blb-checkbox-group">
@@ -451,6 +466,7 @@ const Categories = () => {
                           className="blb-price-input"
                         />
                       </div>
+
                       <div className="blb-price-input-group">
                         <label className="blb-price-label">To</label>
                         <input
@@ -467,6 +483,7 @@ const Categories = () => {
                         />
                       </div>
                     </div>
+
                     <input
                       type="range"
                       min="0"
@@ -480,6 +497,7 @@ const Categories = () => {
                       }
                       className="blb-price-slider"
                     />
+
                     <div className="blb-price-range-values">
                       <span>Rs.0</span>
                       <span>Rs.60000</span>
@@ -522,7 +540,7 @@ const Categories = () => {
                   <div style={{ marginTop: 8 }}>
                     <button
                       className="blb-reset-small"
-                      onClick={() => setSelectedCategory(null)}
+                      onClick={() => setSelectedCategory("All")}
                     >
                       Clear
                     </button>
@@ -531,6 +549,7 @@ const Categories = () => {
               )}
             </div>
 
+            {/* RESET */}
             <button className="blb-reset-filters" onClick={resetFilters}>
               Reset Filters
             </button>
@@ -544,6 +563,7 @@ const Categories = () => {
                 ? `${selectedCategory} Products`
                 : "All Products"}
             </h2>
+
             <select className="blb-sort-dropdown" onChange={() => {}}>
               <option value="">Sort By</option>
               <option value="bestselling">Best Selling</option>
