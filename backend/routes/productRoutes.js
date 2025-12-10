@@ -11,6 +11,7 @@ const {
   getProductById,
   updateProduct,
   deleteProduct,
+  duplicateProduct
 } = require("../controllers/productController");
 
 const { addStock, reduceStock } = require("../controllers/stockController");
@@ -60,6 +61,7 @@ router.post("/", uploadFields, createProduct);
 router.get("/", getAllProducts);
 router.get("/:id", getProductById);
 router.put("/:id", uploadFields, updateProduct);
+router.post('/:id/duplicate',duplicateProduct);
 router.delete("/:id", deleteProduct);
 
 module.exports = router;

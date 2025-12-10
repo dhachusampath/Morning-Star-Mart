@@ -397,3 +397,35 @@ exports.deleteProduct = async (req, res) => {
       .json({ message: "Error deleting product", error: err.message });
   }
 };
+
+// 🟣 DUPLICATE PRODUCT
+exports.duplicateProduct = async (req, res) => {
+  try {
+    const original = await ProductModel.findOne({ id: req.params.id });
+
+    if (!original) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    // Convert to plain object
+    let copied = original.toObject();
+
+    // Remove IDs
+    delete copied._id;
+    delete copied.id;
+
+    // 🔥 Rename Folder
+    copied.title = copied.title + " - Copy";
+
+    // Save new product → auto id generation will run
+    const newProduct = await ProductModel.create(copied);
+
+    return res.json({
+      message: "Product duplicated successfully",
+      product: newProduct,
+    });
+  } catch (err) {
+    console.error("❌ Duplicate error:", err);
+    res.status(500).json({ message: "Error duplicating product" });
+  }
+};
