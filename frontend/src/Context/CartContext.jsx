@@ -1,15 +1,26 @@
 // src/Context/CartContext.js
 import React, { createContext, useContext, useEffect, useReducer } from "react";
 import axios from "axios";
+import { toast } from "react-toastify";
 
 const CartContext = createContext();
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL; // ✅ Correct API URL
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+// ----------------⭐ INITIAL STATE (WITH LOCALSTORAGE) ⭐------------------
+const savedItems = localStorage.getItem("cartItems");
+
+const initialState = {
+  items: savedItems ? JSON.parse(savedItems) : [],
+  isCartOpen: false,
+};
 
 // ----------------⭐ REDUCER ⭐------------------
 const cartReducer = (state, action) => {
   switch (action.type) {
-    case "SET_CART_ITEMS":
+    case "SET_CART_ITEMS": {
+      localStorage.setItem("cartItems", JSON.stringify(action.payload));
       return { ...state, items: action.payload };
+    }
 
     case "ADD_TO_CART": {
       const existing = state.items.find((i) => i.id === action.payload.id);
@@ -17,40 +28,43 @@ const cartReducer = (state, action) => {
       if (existing) {
         const newQty = existing.quantity + action.payload.quantity;
 
-        // 🚫 Stop when reaching stock
         if (newQty > existing.stock) {
-          toast.error(`Only ${existing.stock} available in stock`);
+          toast.error(`Only ${existing.stock} items available`);
           return state;
         }
 
-        return {
-          ...state,
-          items: state.items.map((item) =>
-            item.id === action.payload.id ? { ...item, quantity: newQty } : item
-          ),
-        };
+        const updated = state.items.map((item) =>
+          item.id === action.payload.id ? { ...item, quantity: newQty } : item
+        );
+
+        localStorage.setItem("cartItems", JSON.stringify(updated));
+        return { ...state, items: updated };
       }
 
-      return { ...state, items: [...state.items, action.payload] };
+      const updatedList = [...state.items, action.payload];
+      localStorage.setItem("cartItems", JSON.stringify(updatedList));
+      return { ...state, items: updatedList };
     }
 
-    case "UPDATE_QUANTITY":
-      return {
-        ...state,
-        items: state.items
-          .map((item) =>
-            item.id === action.payload.id
-              ? { ...item, quantity: action.payload.quantity }
-              : item
-          )
-          .filter((item) => item.quantity > 0),
-      };
+    case "UPDATE_QUANTITY": {
+      const updated = state.items
+        .map((item) =>
+          item.id === action.payload.id
+            ? { ...item, quantity: action.payload.quantity }
+            : item
+        )
+        .filter((item) => item.quantity > 0);
 
-    case "REMOVE_FROM_CART":
-      return {
-        ...state,
-        items: state.items.filter((item) => item.id !== action.payload),
-      };
+      localStorage.setItem("cartItems", JSON.stringify(updated));
+      return { ...state, items: updated };
+    }
+
+    case "REMOVE_FROM_CART": {
+      const updated = state.items.filter((item) => item.id !== action.payload);
+
+      localStorage.setItem("cartItems", JSON.stringify(updated));
+      return { ...state, items: updated };
+    }
 
     case "OPEN_CART":
       return { ...state, isCartOpen: true };
@@ -66,38 +80,33 @@ const cartReducer = (state, action) => {
   }
 };
 
-const initialState = {
-  items: [],
-  isCartOpen: false,
-};
-
 // ----------------⭐ PROVIDER ⭐------------------
 export const CartProvider = ({ children }) => {
   const [state, dispatch] = useReducer(cartReducer, initialState);
 
-  // ⭐ GET CART FROM BACKEND (FIXED)
+  // ----------------------------------------------------------------------
+  // ⭐ LOAD CART FROM BACKEND (IF LOGGED IN)
+  // ----------------------------------------------------------------------
   const getCartFromBackend = async () => {
     try {
       const token = localStorage.getItem("token");
       if (!token) return;
 
-      const res = await axios.get(
-        `${API_BASE_URL}/api/cart`, // ✅ Fixed URL
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const res = await axios.get(`${API_BASE_URL}/api/cart`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
       if (res.data.success && res.data.cart) {
-        dispatch({
-          type: "SET_CART_ITEMS",
-          payload: res.data.cart.cartItems.map((item) => ({
-            id: item.productId,
-            name: item.name,
-            price: item.price,
-            image: item.image,
-            quantity: item.quantity,
-            stock: item.stock,
-          })),
-        });
+        const mapped = res.data.cart.cartItems.map((item) => ({
+          id: item.productId,
+          name: item.name,
+          price: item.price,
+          image: item.image,
+          quantity: item.quantity,
+          stock: item.stock,
+        }));
+
+        dispatch({ type: "SET_CART_ITEMS", payload: mapped });
       }
     } catch (err) {
       console.log("Error fetching cart", err);
@@ -108,66 +117,45 @@ export const CartProvider = ({ children }) => {
     getCartFromBackend();
   }, []);
 
-  // ----------------⭐ ADD TO CART ⭐------------------
+  // ----------------------------------------------------------------------
+  // ⭐ ADD TO CART
+  // ----------------------------------------------------------------------
   const addToCart = async (product) => {
     const token = localStorage.getItem("token");
 
-    console.log("🛒 ADD TO CART CLICKED");
-    console.log("👉 Product ID:", product.id);
-    console.log("👉 Requested Qty:", product.quantity);
-    console.log("👉 Product Stock:", product.stock);
-
-    // 🔍 Check if already in cart
     const existing = state.items.find((i) => i.id === product.id);
 
+    // STOCK CHECK
     if (existing) {
-      console.log("📦 Product already in cart");
-      console.log("🔢 Already in cart qty:", existing.quantity);
-
-      const remaining = existing.stock - existing.quantity;
-
-      console.log("📉 Remaining stock:", remaining);
-
-      // ❌ Stop if exceeded
-      if (product.quantity > remaining) {
-        console.log("❌ EXCEEDED STOCK");
-        toast.error(`Only ${remaining} items left in stock`);
+      if (existing.quantity + product.quantity > existing.stock) {
+        toast.error(`Only ${existing.stock} items left`);
         return;
       }
     } else {
-      console.log("🆕 Product is NEW in cart");
-
       if (product.quantity > product.stock) {
-        console.log("❌ EXCEEDED STOCK (NEW PRODUCT)");
-        toast.error(`Only ${product.stock} items left in stock`);
+        toast.error(`Only ${product.stock} items left`);
         return;
       }
     }
 
-    // 🟢 Proceed to backend call
-    try {
-      console.log("📡 Sending API request to backend...");
-
-      await axios.post(
-        `${API_BASE_URL}/api/cart/add`,
-        {
-          productId: product.id,
-          quantity: product.quantity,
-          image: product.image,
-        },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
-      console.log("✔️ Backend updated successfully");
-    } catch (err) {
-      console.log("🔥 Add to cart API error:", err);
+    // BACKEND UPDATE
+    if (token) {
+      try {
+        await axios.post(
+          `${API_BASE_URL}/api/cart/add`,
+          {
+            productId: product.id,
+            quantity: product.quantity,
+            image: product.image,
+          },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+      } catch (err) {
+        console.log("Add to cart API error:", err);
+      }
     }
 
-    console.log("🟢 Dispatching to context state");
-
-    // Update UI
+    // LOCAL UPDATE
     dispatch({
       type: "ADD_TO_CART",
       payload: {
@@ -176,94 +164,63 @@ export const CartProvider = ({ children }) => {
       },
     });
 
-    console.log("🎉 ADD TO CART SUCCESS");
-    console.log("🛍️ Current cart items:", state.items);
+    toast.success("Added to cart");
   };
 
-  // ----------------⭐ UPDATE QUANTITY ⭐------------------
+  // ----------------------------------------------------------------------
+  // ⭐ UPDATE QUANTITY
+  // ----------------------------------------------------------------------
   const updateQuantityBackend = async (productId, newQty) => {
-    const cartItem = state.items.find((item) => item.id === productId);
+    const cartItem = state.items.find((i) => i.id === productId);
     if (!cartItem) return;
 
-    // Calculate remaining stock
-    const remaining = cartItem.stock - cartItem.quantity;
-
-    // ❌ Stop if user tries extra
     if (newQty > cartItem.stock) {
-      toast.error(`Only ${remaining} items left in stock`);
+      toast.error(`Only ${cartItem.stock} items left`);
       return;
     }
 
-    // 🚫 Prevent zero
     if (newQty < 1) newQty = 1;
 
-    // Update UI
     dispatch({
       type: "UPDATE_QUANTITY",
       payload: { id: productId, quantity: newQty },
     });
 
-    // Update backend
     const token = localStorage.getItem("token");
-    try {
-      const res = await axios.put(
-        `${API_BASE_URL}/api/cart/quantity`,
-        { productId, quantity: newQty },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      // 🟢 Use corrected quantity from backend!
-      const updatedCart = res.data.cart.cartItems;
-
-      dispatch({
-        type: "SET_CART_ITEMS",
-        payload: updatedCart.map((item) => ({
-          id: item.productId,
-          name: item.name,
-          price: item.price,
-          image: item.image,
-          quantity: item.quantity,
-          stock: item.stock,
-        })),
-      });
-    } catch (err) {
-      console.log("Quantity update error:", err);
-
-      if (err.response && err.response.data.cart) {
-        const updatedCart = err.response.data.cart.cartItems;
-
-        dispatch({
-          type: "SET_CART_ITEMS",
-          payload: updatedCart.map((item) => ({
-            id: item.productId,
-            name: item.name,
-            price: item.price,
-            image: item.image,
-            quantity: item.quantity,
-            stock: item.stock,
-          })),
-        });
+    if (token) {
+      try {
+        await axios.put(
+          `${API_BASE_URL}/api/cart/quantity`,
+          { productId, quantity: newQty },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+      } catch (err) {
+        console.log("Quantity update error:", err);
       }
     }
   };
 
-  // ----------------⭐ REMOVE ITEM ⭐------------------
+  // ----------------------------------------------------------------------
+  // ⭐ REMOVE ITEM
+  // ----------------------------------------------------------------------
   const removeFromCart = async (productId) => {
     dispatch({ type: "REMOVE_FROM_CART", payload: productId });
 
     const token = localStorage.getItem("token");
-
-    try {
-      await axios.delete(
-        `${API_BASE_URL}/api/cart/${productId}`, // ✅ Fixed URL
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-    } catch (err) {
-      console.log("Delete error:", err);
+    if (token) {
+      try {
+        await axios.delete(`${API_BASE_URL}/api/cart/${productId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      } catch (err) {
+        console.log("Delete error:", err);
+      }
     }
   };
 
-  // ----------------⭐ HELPERS ⭐------------------
+  // ----------------------------------------------------------------------
+  // ⭐ HELPERS
+  // ----------------------------------------------------------------------
   const getCartItemsCount = () => {
     const unique = new Set();
     state.items.forEach((item) => unique.add(item.id));
@@ -297,4 +254,5 @@ export const CartProvider = ({ children }) => {
   );
 };
 
+// ----------------⭐ HOOK ⭐------------------
 export const useCart = () => useContext(CartContext);

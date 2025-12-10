@@ -289,28 +289,28 @@ const Categories = () => {
             <FiEye size={18} /> View More
           </Link>
 
-          <button
-            className="blb-addcart-btn"
-            onClick={() => {
-              if (product.stock <= 0) {
-                toast.error("Out of stock");
-                return;
-              }
-
-              addToCart({
-                id: product._id || product.id,
-                name: product.title,
-                price: current,
-                image: mainImage,
-                quantity: 1,
-                stock: product.stock,
-              });
-
-              toggleCart();
-            }}
-          >
-            <FiShoppingCart size={22} />
-          </button>
+          {product.stock > 0 ? (
+            <button
+              className="blb-addcart-btn"
+              onClick={() => {
+                addToCart({
+                  id: product._id || product.id,
+                  name: product.title,
+                  price: current,
+                  image: mainImage,
+                  quantity: 1,
+                  stock: product.stock,
+                });
+                toggleCart();
+              }}
+            >
+              <FiShoppingCart size={22} />
+            </button>
+          ) : (
+            <button className="blb-addcart-btn" disabled>
+              Out of Stock
+            </button>
+          )}
         </div>
       </div>
     );

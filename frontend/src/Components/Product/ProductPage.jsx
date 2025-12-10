@@ -72,6 +72,8 @@ const ProductPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [hasUserReviewed, setHasUserReviewed] = useState(false);
+  const [inCart, setInCart] = useState(false);
+
   const { user } = useUser(); // ⬅️ To detect logged-in user
 
   const { items, addToCart, updateQuantityBackend } = useCart();
@@ -113,6 +115,10 @@ const ProductPage = () => {
         const productData = await response.json();
 
         setProduct(productData);
+        if (productData.stock <= 3) {
+  toast.warning(`Only ${productData.stock} products left!`);
+}
+
 
         /* ⭐ FETCH SEO IMMEDIATELY WHEN PRODUCT IS SET */
         try {
@@ -198,6 +204,10 @@ const ProductPage = () => {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+
+
+
 
   // Fetch product data from backend
   useEffect(() => {
@@ -288,7 +298,7 @@ const ProductPage = () => {
       ? product.mediaGallery[0]
       : `${API_BASE_URL}${product.mediaGallery?.[0]}`;
 
-    // If product not already in cart → add it first
+    // Add to cart locally if not exist
     if (!items.some((item) => item.id === product._id)) {
       addToCart({
         id: product._id,
@@ -296,10 +306,23 @@ const ProductPage = () => {
         price: product.currentPrice,
         image: imageUrl,
         quantity: 1,
+        stock: product.stock,
       });
     }
 
-    // Redirect to checkout
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      // Save redirect target
+      localStorage.setItem("redirect_after_login", "/checkout");
+
+      // Go to login/account page
+      window.location.href = "/account";
+      return;
+    }
+
+    // Already logged in → go to checkout
+    localStorage.removeItem("redirect_after_login");
     window.location.href = "/checkout";
   };
 
@@ -497,28 +520,18 @@ const ProductPage = () => {
   const handleAddToCart = () => {
     if (!product) return;
 
-    if (product.stock < 1) {
-      toast.error("Out of stock");
-      return;
-    }
-
-    // 🚫 Already reached stock limit
-    if (cartItem && cartItem.quantity >= product.stock) {
-      toast.error(`Only ${product.stock} available in stock`);
-      return;
-    }
-
     const imageUrl = product.mediaGallery?.[0]?.startsWith("http")
       ? product.mediaGallery[0]
       : `${API_BASE_URL}${product.mediaGallery?.[0]}`;
 
+    // ⭐ EXACT SAME AS CATEGORY PAGE
     addToCart({
-      id: product._id,
+      id: product._id || product.id,
       name: product.title,
       price: product.currentPrice,
       image: imageUrl,
       quantity: 1,
-      stock: product.stock, // ⭐ Important
+      stock: product.stock,
     });
 
     toggleCart();
@@ -795,23 +808,37 @@ const ProductPage = () => {
   );
 
   const changeQuantity = async (newQty) => {
-    if (newQty < 1) newQty = 1; // prevent 0 quantity
+    if (newQty < 1) newQty = 1;
 
-    updateQuantityBackend(product._id, newQty); // update frontend cart
+    // Always update local cart
+    updateQuantityBackend(product._id, newQty);
 
     const token = localStorage.getItem("token");
 
-    await fetch(`{API_BASE_URL}/api/cart/quantity`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        productId: product._id,
-        quantity: newQty,
-      }),
-    });
+    // ❌ No token? Stop here. Do not call backend.
+    if (!token) return;
+
+    // Only call backend when logged in
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/cart/quantity`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          productId: product._id,
+          quantity: newQty,
+        }),
+      });
+
+      const data = await res.json();
+      if (!data.success) {
+        console.log("Error updating backend quantity:", data.message);
+      }
+    } catch (err) {
+      console.log("Network error updating quantity:", err);
+    }
   };
 
   return (
@@ -931,9 +958,7 @@ const ProductPage = () => {
             )}
           </div>
 
-
           {/* STOCK MESSAGE */}
-
 
           {/* ADD TO CART / QUANTITY CONTROL */}
 
@@ -981,70 +1006,59 @@ const ProductPage = () => {
 
           {/* UPDATED ADD TO CART / QUANTITY CONTROL USING SAME CLASSES */}
           {/* ADD TO CART / QUANTITY CONTROL */}
-{/* ACTION SECTION */}
-<div className="pp-action-row">
+          {/* ACTION SECTION */}
+          {/* ADD TO CART / QUANTITY / BUY NOW */}
+          <div className="pp-action-row">
+            {/* IF ITEM IN CART -> SHOW QUANTITY BOX */}
+            {cartItem ? (
+              // PRODUCT ALREADY IN CART -> SHOW QUANTITY +/-
+              <div className="pp-qty-box">
+                <button
+                  className="qty-btn"
+                  disabled={cartItem.quantity <= 1}
+                  onClick={() => changeQuantity(cartItem.quantity - 1)}
+                >
+                  -
+                </button>
 
-  {/* QUANTITY LEFT */}
-  <div className="pp-qty-box">
-    <button
-      className="qty-btn"
-      disabled={quantity <= 1}
-      onClick={() => updateQuantityBackend(product._id, quantity - 1)}
-    >
-      -
-    </button>
+                <span className="qty-value">{cartItem.quantity}</span>
 
-    <span className="qty-value">{quantity}</span>
+                <button
+                  className="qty-btn"
+                  disabled={cartItem.quantity >= product.stock}
+                  onClick={() => changeQuantity(cartItem.quantity + 1)}
+                >
+                  +
+                </button>
+              </div>
+            ) : (
+              // NOT IN CART -> SHOW ADD TO CART
+              <button className="btn-cart" onClick={handleAddToCart}>
+                Add to cart
+              </button>
+            )}
 
-    <button
-      className="qty-btn"
-      disabled={quantity >= product.stock}
-      onClick={() => updateQuantityBackend(product._id, quantity + 1)}
-    >
-      +
-    </button>
-  </div>
+            {/* BUY NOW ALWAYS SHOWN */}
+            <button className="btn-buy" onClick={handleBuyNowRedirect}>
+              Buy it now
+            </button>
+          </div>
 
-  {/* ADD TO CART */}
-  <button
-    className="btn-cart"
-    onClick={() => {
-      addToCart({
-        id: product._id,
-        name: product.title,
-        price: product.currentPrice,
-        quantity: 1,
-      });
-      toggleCart();
-    }}
-  >
-    Add to cart
-  </button>
-
-  {/* BUY NOW */}
-  <button className="btn-buy" onClick={handleBuyNowRedirect}>
-    Buy it now
-  </button>
-
-</div>
-
-{/* WHATSAPP FULL WIDTH */}
-<button
-  className="btn-whatsapp-full"
-  onClick={() => {
-    const phone = "+94761122168";
-    const message = `Hi, I want to order ${product.title}`;
-    window.open(
-      `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
-      "_blank"
-    );
-  }}
->
-  <img src="https://img.icons8.com/color/48/whatsapp.png" alt="wp" />
-  Order on WhatsApp
-</button>
-
-
+          {/* WHATSAPP FULL WIDTH */}
+          <button
+            className="btn-whatsapp-full"
+            onClick={() => {
+              const phone = "+94761122168";
+              const message = `Hi, I want to order ${product.title}`;
+              window.open(
+                `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
+                "_blank"
+              );
+            }}
+          >
+            <img src="https://img.icons8.com/color/48/whatsapp.png" alt="wp" />
+            Order on WhatsApp
+          </button>
 
           {/* DELIVERY INFO SECTION */}
           <div className="pp-delivery-row">
