@@ -1,21 +1,23 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "./Category.css";
+import { useStore } from "../context/Store";
 
 export default function CategoryPanel() {
-  const API = "http://localhost:5000/api/categories";
+  const { API_BASE_URL } = useStore(); // 👉 using useStore
 
   const [open, setOpen] = useState(false);
   const [catName, setCatName] = useState("");
   const [categories, setCategories] = useState([]);
 
+  // LOAD
   useEffect(() => {
     loadCategories();
   }, []);
 
   const loadCategories = async () => {
     try {
-      const res = await axios.get(API);
+      const res = await axios.get(`${API_BASE_URL}/api/categories`);
       setCategories(res.data);
     } catch (err) {
       console.log("Load error", err);
@@ -26,7 +28,7 @@ export default function CategoryPanel() {
     if (!catName.trim()) return;
 
     try {
-      await axios.post(API, { name: catName });
+      await axios.post(`${API_BASE_URL}/api/categories`, { name: catName });
       setCatName("");
       setOpen(false);
       loadCategories();
@@ -37,10 +39,10 @@ export default function CategoryPanel() {
 
   const deleteCategory = async (id) => {
     try {
-      await axios.delete(`${API}/${id}`);
+      await axios.delete(`${API_BASE_URL}/api/categories/${id}`);
       loadCategories();
     } catch (err) {
-      console.log("Delete err", err);
+      console.log("Delete error:", err);
     }
   };
 
@@ -49,7 +51,6 @@ export default function CategoryPanel() {
       {/* HEADER */}
       <div className="cat-top-bar">
         <h2 className="cat-title">Category Management</h2>
-
         <button className="add-btn" onClick={() => setOpen(true)}>
           + Add Category
         </button>
@@ -60,7 +61,6 @@ export default function CategoryPanel() {
         {categories.map((c) => (
           <div key={c._id} className="cat-card">
             <span className="cat-name">{c.name}</span>
-
             <button
               className="cat-del-btn"
               onClick={() => deleteCategory(c._id)}
@@ -76,14 +76,12 @@ export default function CategoryPanel() {
         <div className="cat-modal">
           <div className="cat-modal-content">
             <h3>Add Category</h3>
-
             <input
               type="text"
               placeholder="Category name"
               value={catName}
               onChange={(e) => setCatName(e.target.value)}
             />
-
             <div className="modal-actions">
               <button className="save-btn" onClick={addCategory}>
                 Save
