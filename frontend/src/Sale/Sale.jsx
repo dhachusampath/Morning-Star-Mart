@@ -21,26 +21,21 @@ export default function SalePage() {
   const { API_BASE_URL } = useUser();
   const { addToCart, toggleCart } = useCart();
 
-  // Data
   const [products, setProducts] = useState([]);
   const [filteredItems, setFilteredItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Filters
   const [filters, setFilters] = useState({
     maxPrice: 60000,
     inStockOnly: false,
   });
 
-  // UI controls
   const [priceOpen, setPriceOpen] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(window.innerWidth > 768);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
-  // Current Sale Slug
   const saleSlug = slug?.replace(/-/g, "").toLowerCase();
 
-  // Fetch Sale Products
   useEffect(() => {
     const load = async () => {
       const res = await fetch(`${API_BASE_URL}/api/products`);
@@ -61,7 +56,6 @@ export default function SalePage() {
     load();
   }, [slug]);
 
-  // Responsive Sidebar
   useEffect(() => {
     const handleResize = () => {
       const m = window.innerWidth <= 768;
@@ -73,7 +67,6 @@ export default function SalePage() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // STAR RENDER
   const renderStars = (rating) => {
     const r = Number(rating) || 0;
     const full = Math.floor(r);
@@ -93,13 +86,11 @@ export default function SalePage() {
     return stars;
   };
 
-  // FILTER APPLY
   useEffect(() => {
     const result = products.filter((p) => {
       const price = Number(p.currentPrice || 0);
 
       const priceMatch = price <= filters.maxPrice;
-
       const stockMatch =
         !filters.inStockOnly || Number(p.stock || 0) > 0;
 
@@ -109,7 +100,6 @@ export default function SalePage() {
     setFilteredItems(result);
   }, [products, filters]);
 
-  // IMAGE BUILD
   const buildImageUrl = (path) => {
     if (!path) return "/placeholder-image.jpg";
     if (path.startsWith("http")) return path;
@@ -117,7 +107,6 @@ export default function SalePage() {
     return `${API_BASE_URL}/uploads/${path}`;
   };
 
-  // CARD COMPONENT
   const SaleItem = ({ p }) => {
     const imgSrc = p.mediaGallery?.[0] || p.bannerImages?.[0];
     const image = buildImageUrl(imgSrc);
@@ -143,9 +132,7 @@ export default function SalePage() {
             <img src={image} alt="" className="blb-product-image" />
           </Link>
 
-          {!inStock && (
-            <div className="blb-out-of-stock">Out of Stock</div>
-          )}
+          {!inStock && <div className="blb-out-of-stock">Out of Stock</div>}
         </div>
 
         <h1 className="blb-product-title">{p.title}</h1>
@@ -158,9 +145,7 @@ export default function SalePage() {
         </div>
 
         <div className="blb-price-container">
-          <span className="blb-final-price">
-            Rs.{current.toLocaleString()}
-          </span>
+          <span className="blb-final-price">Rs.{current.toLocaleString()}</span>
 
           {original > current && (
             <span className="blb-original-price">
@@ -198,7 +183,6 @@ export default function SalePage() {
     );
   };
 
-  // LOADING
   if (loading)
     return (
       <div className="blb-product-grid">
@@ -209,11 +193,8 @@ export default function SalePage() {
       </div>
     );
 
-  // ==== RENDER ====
-
   return (
     <div className="blb-categories-container">
-      {/* MOBILE FILTER BUTTON */}
       {isMobile && !drawerOpen && (
         <button
           className="blb-filter-button"
@@ -224,13 +205,14 @@ export default function SalePage() {
         </button>
       )}
 
-      {/* OVERLAY */}
       {isMobile && drawerOpen && (
-        <div className="blb-overlay" onClick={() => setDrawerOpen(false)} />
+        <div
+          className="blb-overlay"
+          onClick={() => setDrawerOpen(false)}
+        />
       )}
 
       <div className="blb-content-wrapper">
-        {/* SIDEBAR */}
         <aside
           className={`blb-filter-sidebar ${
             drawerOpen ? "blb-sidebar-open" : ""
@@ -254,15 +236,12 @@ export default function SalePage() {
               {filteredItems.length} products
             </p>
 
-            {/* PRICE & STOCK */}
             <div className="blb-filter-section">
               <div
                 className="blb-filter-header"
                 onClick={() => setPriceOpen(!priceOpen)}
               >
-                <span className="blb-filter-label">
-                  PRICE & STOCK
-                </span>
+                <span className="blb-filter-label">PRICE & STOCK</span>
                 {priceOpen ? (
                   <FiChevronUp className="blb-dropdown-icon" />
                 ) : (
@@ -313,7 +292,6 @@ export default function SalePage() {
           </div>
         </aside>
 
-        {/* RIGHT PANEL */}
         <main className="blb-product-listing">
           <div className="blb-sorting-header">
             <h2 className="blb-filter-title">
@@ -322,9 +300,19 @@ export default function SalePage() {
           </div>
 
           <div className="blb-product-grid">
-            {filteredItems.map((p) => (
-              <SaleItem p={p} key={p.id || p._id} />
-            ))}
+            {filteredItems.length === 0 ? (
+              <div className="blb-empty-state">
+                <div style={{ fontSize: "60px", marginBottom: "10px" }}>
+                  📦
+                </div>
+                <h3>No products available</h3>
+                <p>Check back later or explore other categories.</p>
+              </div>
+            ) : (
+              filteredItems.map((p) => (
+                <SaleItem p={p} key={p.id || p._id} />
+              ))
+            )}
           </div>
         </main>
       </div>

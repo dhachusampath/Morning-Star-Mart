@@ -1036,3 +1036,19 @@
   outline: none;
   box-shadow: inset 0 0 0 2px #3b82f6;
 }
+.blb-empty-state {
+  width: 100%;
+  text-align: center;
+  padding: 80px 20px;
+  opacity: 0.8;
+}
+
+.blb-empty-state h3 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+.blb-empty-state p {
+  color: #666;
+  font-size: 15px;
+}

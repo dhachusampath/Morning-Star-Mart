@@ -32,29 +32,34 @@ const Navbar = () => {
 
   // ===== DYNAMIC CATEGORIES FOR NAVBAR =====
   const [navCategories, setNavCategories] = useState([]);
+  const [allProducts, setAllProducts] = useState([]);
 
   useEffect(() => {
     if (!API_BASE_URL) return;
 
-    const fetchCategories = async () => {
+    const fetchProducts = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/categories`);
+        const res = await fetch(`${API_BASE_URL}/api/products`);
         const data = await res.json();
-
-        // data should be array of { _id, name, slug, isActive }
-        const active = Array.isArray(data)
-          ? data.filter((c) => c.isActive !== false)
-          : [];
-
-        setNavCategories(active);
+        setAllProducts(data);
       } catch (err) {
-        console.error("Error fetching nav categories:", err);
-        setNavCategories([]);
+        console.error("Error fetching products:", err);
+        setAllProducts([]);
       }
     };
 
-    fetchCategories();
+    fetchProducts();
   }, [API_BASE_URL]);
+
+  const categoriesWithProducts = navCategories.filter((cat) =>
+    allProducts.some((p) => {
+      const catSlug =
+        p?.customCategory?.slug?.toLowerCase() ||
+        p?.categorySlug?.toLowerCase() ||
+        "";
+      return catSlug === cat.slug?.toLowerCase();
+    })
+  );
 
   // ===== TOAST HELPERS =====
   const showSuccess = (message) =>
@@ -247,17 +252,18 @@ const Navbar = () => {
             </li>
 
             {/* 🔥 DYNAMIC CATEGORIES INLINE (e.g. Winter Sale) */}
-            {navCategories.map((cat) => (
-              <li key={cat._id} className="ecom-navbar__link-item">
-                <a
-                  href={`/sale/${cat.slug}`}
-                  className="ecom-navbar__link"
-                  onClick={() => handleNavigation(cat.name)}
-                >
-                  {cat.name}
-                </a>
-              </li>
-            ))}
+            {categoriesWithProducts.length > 0 &&
+              categoriesWithProducts.map((cat) => (
+                <li key={cat._id} className="ecom-navbar__link-item">
+                  <a
+                    href={`/sale/${cat.slug}`}
+                    className="ecom-navbar__link"
+                    onClick={() => handleNavigation(cat.name)}
+                  >
+                    {cat.name}
+                  </a>
+                </li>
+              ))}
 
             <li className="ecom-navbar__link-item">
               <a
@@ -443,17 +449,18 @@ const Navbar = () => {
               </li>
 
               {/* 🔥 Dynamic categories also in mobile menu */}
-              {navCategories.map((cat) => (
-                <li key={cat._id} className="ecom-navbar__mobile-link-item">
-                  <a
-                    href={`/sale/${cat.slug}`}
-                    className="ecom-navbar__mobile-link"
-                    onClick={() => handleMobileLinkClick(cat.name)}
-                  >
-                    {cat.name}
-                  </a>
-                </li>
-              ))}
+              {categoriesWithProducts.length > 0 &&
+                categoriesWithProducts.map((cat) => (
+                  <li key={cat._id} className="ecom-navbar__link-item">
+                    <a
+                      href={`/sale/${cat.slug}`}
+                      className="ecom-navbar__link"
+                      onClick={() => handleNavigation(cat.name)}
+                    >
+                      {cat.name}
+                    </a>
+                  </li>
+                ))}
 
               <li className="ecom-navbar__mobile-link-item">
                 <a
