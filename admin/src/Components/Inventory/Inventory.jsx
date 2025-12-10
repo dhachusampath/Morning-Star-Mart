@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "./Inventory.css";
-
-const API = "http://localhost:5000/api/products";
+import { useStore } from "../context/Store";
 
 const ProductStockTable = () => {
+  const { API_BASE_URL } = useStore();
+
+  const API = `${API_BASE_URL}/api/products`;
+
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
@@ -37,7 +40,7 @@ const ProductStockTable = () => {
           ? `${API}/${selectedProduct.id}/stock/add`
           : `${API}/${selectedProduct.id}/stock/reduce`;
 
-      await axios.post(route, { qty });
+      await axios.post(route, { qty: Number(qty) });
 
       alert("Stock updated successfully!");
       setModalOpen(false);
@@ -47,7 +50,6 @@ const ProductStockTable = () => {
     }
   };
 
-  // Filtered + Searched list
   const filteredProducts = products.filter((p) => {
     const matchSearch = p.title.toLowerCase().includes(search.toLowerCase());
     const matchFilter = filter === "all" || p.category === filter;
@@ -80,7 +82,7 @@ const ProductStockTable = () => {
         </select>
       </div>
 
-      {/* PRODUCT TABLE */}
+      {/* TABLE */}
       <div className="pst-table-container">
         <table className="pst-table">
           <thead>
@@ -131,7 +133,10 @@ const ProductStockTable = () => {
           <div className="pst-modal">
             <h2>
               {mode === "add" ? "Add Stock" : "Reduce Stock"}
-              <span className="pst-modal-product">{selectedProduct.title}</span>
+              <span className="pst-modal-product">
+                {" "}
+                {selectedProduct.title}
+              </span>
             </h2>
 
             <input
