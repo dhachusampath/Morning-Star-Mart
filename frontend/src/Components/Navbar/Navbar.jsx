@@ -32,34 +32,33 @@ const Navbar = () => {
 
   // ===== DYNAMIC CATEGORIES FOR NAVBAR =====
   const [navCategories, setNavCategories] = useState([]);
-  const [allProducts, setAllProducts] = useState([]);
+const [allProducts, setAllProducts] = useState([]);
 
-  useEffect(() => {
-    if (!API_BASE_URL) return;
+useEffect(() => {
+  if (!API_BASE_URL) return;
 
-    const fetchProducts = async () => {
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/products`);
-        const data = await res.json();
-        setAllProducts(data);
-      } catch (err) {
-        console.error("Error fetching products:", err);
-        setAllProducts([]);
-      }
-    };
+  const load = async () => {
+    try {
+      const catRes = await fetch(`${API_BASE_URL}/api/categories`);
+      const prodRes = await fetch(`${API_BASE_URL}/api/products`);
 
-    fetchProducts();
-  }, [API_BASE_URL]);
+      let categories = await catRes.json();
+      let products = await prodRes.json();
 
-  const categoriesWithProducts = navCategories.filter((cat) =>
-    allProducts.some((p) => {
-      const catSlug =
-        p?.customCategory?.slug?.toLowerCase() ||
-        p?.categorySlug?.toLowerCase() ||
-        "";
-      return catSlug === cat.slug?.toLowerCase();
-    })
-  );
+      // keep only active
+      categories = categories.filter(c => c.isActive);
+
+      setNavCategories(categories);
+      setAllProducts(products);
+
+    } catch (err) {
+      console.error("Navbar data error:", err);
+    }
+  };
+
+  load();
+}, [API_BASE_URL]);
+
 
   // ===== TOAST HELPERS =====
   const showSuccess = (message) =>
@@ -252,18 +251,47 @@ const Navbar = () => {
             </li>
 
             {/* 🔥 DYNAMIC CATEGORIES INLINE (e.g. Winter Sale) */}
-            {categoriesWithProducts.length > 0 &&
-              categoriesWithProducts.map((cat) => (
-                <li key={cat._id} className="ecom-navbar__link-item">
-                  <a
-                    href={`/sale/${cat.slug}`}
-                    className="ecom-navbar__link"
-                    onClick={() => handleNavigation(cat.name)}
-                  >
-                    {cat.name}
-                  </a>
-                </li>
-              ))}
+       {navCategories
+  .filter((cat) => {
+    // Build normalized slug
+    const catSlug = (cat.slug || cat.name)
+      .toLowerCase()
+      .replace(/\s+/g, "")
+      .replace(/-/g, "");
+
+    // Check if ANY product matches this category slug
+    return allProducts.some((p) => {
+      const pSlug = (
+        p.categorySlug ||
+        p.customCategory?.slug ||
+        ""
+      )
+        .toLowerCase()
+        .replace(/\s+/g, "")
+        .replace(/-/g, "");
+
+      return pSlug === catSlug;
+    });
+  })
+  .map((cat) => {
+    const urlSlug = (cat.slug || cat.name)
+      .toLowerCase()
+      .replace(/\s+/g, "")
+      .replace(/-/g, "");
+
+    return (
+      <li key={cat._id} className="ecom-navbar__link-item">
+        <a
+          href={`/sale/${urlSlug}`}
+          className="ecom-navbar__link"
+          onClick={() => handleNavigation(cat.name)}
+        >
+          {cat.name}
+        </a>
+      </li>
+    );
+  })}
+
 
             <li className="ecom-navbar__link-item">
               <a
@@ -449,18 +477,47 @@ const Navbar = () => {
               </li>
 
               {/* 🔥 Dynamic categories also in mobile menu */}
-              {categoriesWithProducts.length > 0 &&
-                categoriesWithProducts.map((cat) => (
-                  <li key={cat._id} className="ecom-navbar__link-item">
-                    <a
-                      href={`/sale/${cat.slug}`}
-                      className="ecom-navbar__link"
-                      onClick={() => handleNavigation(cat.name)}
-                    >
-                      {cat.name}
-                    </a>
-                  </li>
-                ))}
+       {navCategories
+  .filter(cat => {
+    // build normalized slug from category
+    const catSlug = (cat.slug || cat.name)
+      .toLowerCase()
+      .replace(/\s+/g, "")
+      .replace(/-/g, "");
+
+    // check if any product has same slug
+    return allProducts.some(p => {
+      const pSlug = (
+        p.categorySlug ||
+        p.customCategory?.slug ||
+        ""
+      )
+        .toLowerCase()
+        .replace(/\s+/g, "")
+        .replace(/-/g, "");
+
+      return pSlug === catSlug;
+    });
+  })
+  .map(cat => {
+    const urlSlug = (cat.slug || cat.name)
+      .toLowerCase()
+      .replace(/\s+/g, "")
+      .replace(/-/g, "");
+
+    return (
+      <li key={cat._id} className="ecom-navbar__link-item">
+        <a
+          href={`/sale/${urlSlug}`}
+          className="ecom-navbar__link"
+          onClick={() => handleNavigation(cat.name)}
+        >
+          {cat.name}
+        </a>
+      </li>
+    );
+  })}
+
 
               <li className="ecom-navbar__mobile-link-item">
                 <a

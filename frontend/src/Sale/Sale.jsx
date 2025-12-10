@@ -42,10 +42,17 @@ export default function SalePage() {
       const data = await res.json();
 
       const saleItems = data.filter((p) => {
-        const cat =
-          p?.customCategory?.slug?.toLowerCase() ||
-          p?.categorySlug?.toLowerCase() ||
-          "";
+        const cat = (
+          p.categorySlug ||
+          p.category ||
+          p.customCategory?.slug ||
+          p.customCategory?.name ||
+          p.saleSlug ||
+          ""
+        )
+          .replace(/-/g, "")
+          .toLowerCase();
+
         return cat === saleSlug;
       });
 
@@ -91,8 +98,7 @@ export default function SalePage() {
       const price = Number(p.currentPrice || 0);
 
       const priceMatch = price <= filters.maxPrice;
-      const stockMatch =
-        !filters.inStockOnly || Number(p.stock || 0) > 0;
+      const stockMatch = !filters.inStockOnly || Number(p.stock || 0) > 0;
 
       return priceMatch && stockMatch;
     });
@@ -206,10 +212,7 @@ export default function SalePage() {
       )}
 
       {isMobile && drawerOpen && (
-        <div
-          className="blb-overlay"
-          onClick={() => setDrawerOpen(false)}
-        />
+        <div className="blb-overlay" onClick={() => setDrawerOpen(false)} />
       )}
 
       <div className="blb-content-wrapper">
@@ -232,9 +235,7 @@ export default function SalePage() {
             <h2 className="blb-category-title">
               {saleSlug.toUpperCase()} SALE
             </h2>
-            <p className="blb-product-count">
-              {filteredItems.length} products
-            </p>
+            <p className="blb-product-count">{filteredItems.length} products</p>
 
             <div className="blb-filter-section">
               <div
@@ -263,9 +264,7 @@ export default function SalePage() {
                         })
                       }
                     />
-                    <span className="blb-checkbox-text">
-                      In stock only
-                    </span>
+                    <span className="blb-checkbox-text">In stock only</span>
                   </label>
 
                   <input
@@ -302,16 +301,12 @@ export default function SalePage() {
           <div className="blb-product-grid">
             {filteredItems.length === 0 ? (
               <div className="blb-empty-state">
-                <div style={{ fontSize: "60px", marginBottom: "10px" }}>
-                  📦
-                </div>
+                <div style={{ fontSize: "60px", marginBottom: "10px" }}>📦</div>
                 <h3>No products available</h3>
                 <p>Check back later or explore other categories.</p>
               </div>
             ) : (
-              filteredItems.map((p) => (
-                <SaleItem p={p} key={p.id || p._id} />
-              ))
+              filteredItems.map((p) => <SaleItem p={p} key={p.id || p._id} />)
             )}
           </div>
         </main>
