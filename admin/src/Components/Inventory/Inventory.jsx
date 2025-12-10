@@ -2,10 +2,11 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "./Inventory.css";
 import { useStore } from "../context/Store";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const ProductStockTable = () => {
   const { API_BASE_URL } = useStore();
-
   const API = `${API_BASE_URL}/api/products`;
 
   const [products, setProducts] = useState([]);
@@ -22,8 +23,12 @@ const ProductStockTable = () => {
   }, []);
 
   const loadProducts = async () => {
-    const res = await axios.get(API);
-    setProducts(res.data);
+    try {
+      const res = await axios.get(API);
+      setProducts(res.data);
+    } catch (err) {
+      toast.error("Failed to load products");
+    }
   };
 
   const openModal = (product, type) => {
@@ -42,11 +47,12 @@ const ProductStockTable = () => {
 
       await axios.post(route, { qty: Number(qty) });
 
-      alert("Stock updated successfully!");
+      toast.success("Stock updated successfully!", { position: "bottom-center" });
+
       setModalOpen(false);
       loadProducts();
     } catch (err) {
-      alert("Error updating stock");
+      toast.error("Error updating stock", { position: "bottom-center" });
     }
   };
 
@@ -58,9 +64,11 @@ const ProductStockTable = () => {
 
   return (
     <div className="pst-wrapper">
+      <ToastContainer />
+
       <h1 className="pst-title">Product Stock Manager</h1>
 
-      {/* SEARCH + FILTER BAR */}
+      {/* SEARCH + FILTER */}
       <div className="pst-controls">
         <input
           type="text"

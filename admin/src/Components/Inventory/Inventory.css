@@ -171,3 +171,12 @@
     font-size: 22px;
   }
 }
+
+
+.pst-title {
+  font-size: 28px;
+  text-align: center;
+  font-weight: 700;
+  margin-bottom: 25px;
+  color: white; /* changed */
+}

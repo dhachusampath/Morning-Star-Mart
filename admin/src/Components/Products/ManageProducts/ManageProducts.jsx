@@ -12,6 +12,8 @@ import {
 } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useStore } from "../../context/Store";
+import { FaCopy } from "react-icons/fa";
+
 
 export default function ManageProducts({ onEdit }) {
   const { API_BASE_URL } = useStore();
@@ -99,6 +101,33 @@ export default function ManageProducts({ onEdit }) {
     setActiveProduct(null);
     document.body.style.overflow = "";
   };
+
+
+  const handleDuplicate = async (product) => {
+  const ok = window.confirm(
+    `Duplicate "${product.title}" (ID: ${product.id})?`
+  );
+  if (!ok) return;
+
+  try {
+    setLoading(true);
+    const resp = await axios.post(
+      `${API_BASE_URL}/api/products/${product.id}/duplicate`
+    );
+
+    // Add to list immediately
+    setProducts((prev) => [resp.data.product, ...prev]);
+
+    alert("Product duplicated!");
+
+  } catch (err) {
+    console.error(err);
+    alert(err?.response?.data?.message || "Failed to duplicate product");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const handleEdit = (product) => {
     if (onEdit) onEdit(product); // Pass product to parent
@@ -238,29 +267,40 @@ export default function ManageProducts({ onEdit }) {
                     <td>{p.stock}</td>
                     <td>{p.isVisible ? "Yes" : "No"}</td>
                     <td>{new Date(p.createdAt).toLocaleString()}</td>
-                    <td className="mp-actions">
-                      <button
-                        className="mp-action mp-view"
-                        title="View"
-                        onClick={() => handleView(p)}
-                      >
-                        <FaEye />
-                      </button>
-                      <button
-                        className="mp-action mp-edit"
-                        title="Edit"
-                        onClick={() => handleEdit(p)}
-                      >
-                        <FaEdit />
-                      </button>
-                      <button
-                        className="mp-action mp-delete"
-                        title="Delete"
-                        onClick={() => handleDelete(p)}
-                      >
-                        <FaTrash />
-                      </button>
-                    </td>
+                 <td className="mp-actions">
+  <button
+    className="mp-action mp-view"
+    title="View"
+    onClick={() => handleView(p)}
+  >
+    <FaEye />
+  </button>
+
+  <button
+    className="mp-action mp-edit"
+    title="Edit"
+    onClick={() => handleEdit(p)}
+  >
+    <FaEdit />
+  </button>
+
+  <button
+    className="mp-action mp-duplicate"
+    title="Duplicate"
+    onClick={() => handleDuplicate(p)}
+  >
+    <FaCopy />
+  </button>
+
+  <button
+    className="mp-action mp-delete"
+    title="Delete"
+    onClick={() => handleDelete(p)}
+  >
+    <FaTrash />
+  </button>
+</td>
+
                   </tr>
                 ))}
               </tbody>

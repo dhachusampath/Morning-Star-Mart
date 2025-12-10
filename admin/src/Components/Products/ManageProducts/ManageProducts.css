@@ -9,6 +9,15 @@
   min-height: calc(100vh - 40px);
 }
 
+
+.mp-action.mp-duplicate {
+  color: #ffc107;
+}
+
+.mp-action.mp-duplicate:hover {
+  color: #e0a800;
+}
+
 .mp-card {
   max-width: 1200px;
   margin: 0 auto;

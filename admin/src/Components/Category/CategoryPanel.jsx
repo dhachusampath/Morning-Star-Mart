@@ -2,15 +2,16 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "./Category.css";
 import { useStore } from "../context/Store";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 export default function CategoryPanel() {
-  const { API_BASE_URL } = useStore(); // 👉 using useStore
+  const { API_BASE_URL } = useStore();
 
   const [open, setOpen] = useState(false);
   const [catName, setCatName] = useState("");
   const [categories, setCategories] = useState([]);
 
-  // LOAD
   useEffect(() => {
     loadCategories();
   }, []);
@@ -20,7 +21,7 @@ export default function CategoryPanel() {
       const res = await axios.get(`${API_BASE_URL}/api/categories`);
       setCategories(res.data);
     } catch (err) {
-      console.log("Load error", err);
+      toast.error("Failed to load categories");
     }
   };
 
@@ -32,8 +33,9 @@ export default function CategoryPanel() {
       setCatName("");
       setOpen(false);
       loadCategories();
+      toast.success("Category added successfully!");
     } catch (err) {
-      alert("Error adding category");
+      toast.error("Error adding category");
     }
   };
 
@@ -41,13 +43,16 @@ export default function CategoryPanel() {
     try {
       await axios.delete(`${API_BASE_URL}/api/categories/${id}`);
       loadCategories();
+      toast.warning("Category deleted");
     } catch (err) {
-      console.log("Delete error:", err);
+      toast.error("Error deleting category");
     }
   };
 
   return (
     <div className="cat-panel">
+      <ToastContainer position="bottom-center" />
+
       {/* HEADER */}
       <div className="cat-top-bar">
         <h2 className="cat-title">Category Management</h2>
@@ -82,6 +87,7 @@ export default function CategoryPanel() {
               value={catName}
               onChange={(e) => setCatName(e.target.value)}
             />
+
             <div className="modal-actions">
               <button className="save-btn" onClick={addCategory}>
                 Save
