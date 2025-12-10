@@ -26,6 +26,11 @@ export default function AddProduct({
   const [rating, setRating] = useState(0);
   const [reviewCount, setReviewCount] = useState(0);
 
+  const fixedCategories = ["Beauty", "Fitness", "Health", "Grocery", "Other"];
+  const [customCategories, setCustomCategories] = useState([]);
+  const [customCategoryId, setCustomCategoryId] = useState(null);
+  const [customCategoryName, setCustomCategoryName] = useState("");
+
   // Product content skeleton
   const emptySectionItem = { title: "", description: "", image: "" };
   const [productContent, setProductContent] = useState({
@@ -172,6 +177,13 @@ export default function AddProduct({
     setRemovedComparisonBrandLogos([]);
   }
 
+  useEffect(() => {
+    axios
+      .get(`${API_BASE_URL}/api/categories`)
+      .then((res) => setCustomCategories(res.data))
+      .catch(() => setCustomCategories([]));
+  }, []);
+
   // Load editingProduct when provided
   useEffect(() => {
     if (!editingProduct) {
@@ -190,6 +202,28 @@ export default function AddProduct({
     setRating(editingProduct.rating ?? 0);
     setReviewCount(editingProduct.reviewCount ?? 0);
 
+    // ========================
+    // ❤️ FIX CATEGORY DISPLAY HERE
+    // ========================
+    if (editingProduct.customCategory) {
+      // Custom category mode
+      const cat = customCategories.find(
+        (x) => x._id === editingProduct.customCategory
+      );
+
+      setCustomCategoryId(editingProduct.customCategory);
+      setCustomCategoryName(cat ? cat.name : "");
+      setCategory(""); // clear fixed category
+    } else {
+      // Fixed category mode
+      setCategory(editingProduct.category);
+      setCustomCategoryId("");
+      setCustomCategoryName("");
+    }
+
+    // ========================
+    // BENEFITS & CERTIFICATES
+    // ========================
     setBenefits(
       editingProduct.benefits && editingProduct.benefits.length
         ? editingProduct.benefits.map((b) => ({
@@ -199,6 +233,7 @@ export default function AddProduct({
           }))
         : [{ title: "", description: "", image: "" }]
     );
+
     setCertificates(
       editingProduct.certificates && editingProduct.certificates.length
         ? editingProduct.certificates.map((c) => ({
@@ -209,6 +244,9 @@ export default function AddProduct({
         : [{ title: "", description: "", image: "" }]
     );
 
+    // ========================
+    // PRODUCT CONTENT
+    // ========================
     setProductContent(
       editingProduct.productContent || {
         whatsInside: [{ ...emptySectionItem }],
@@ -230,6 +268,9 @@ export default function AddProduct({
       }
     );
 
+    // ========================
+    // HOW TO CONSUME
+    // ========================
     setHowToConsume(
       editingProduct.howToConsume || {
         howToConsume: "",
@@ -238,7 +279,9 @@ export default function AddProduct({
       }
     );
 
-    // Convert existing arrays to item objects (existing)
+    // ========================
+    // EXISTING MEDIA MAPPER
+    // ========================
     const mk = (arr = []) =>
       (arr || []).map((p, i) => ({
         id: `e-${i}-${p}`,
@@ -246,33 +289,12 @@ export default function AddProduct({
         existing: true,
         path: p,
       }));
+
     setBannerItems(mk(editingProduct.bannerImages));
     setGalleryItems(mk(editingProduct.mediaGallery));
     setVideoItems(mk(editingProduct.videos));
 
-    setBenefitImageItems(mk(editingProduct.benefits?.map((b) => b.image)));
-    setCertificateImageItems(
-      mk(editingProduct.certificates?.map((c) => c.image))
-    );
-
-    setComparisonFeatureIconItems(
-      mk(
-        editingProduct.productContent?.comparisonTable?.features?.map(
-          (f) => f.icon
-        )
-      )
-    );
-
-    setComparisonBrandLogoItems(
-      mk(
-        [
-          editingProduct.productContent?.comparisonTable?.ourBrand?.image,
-          editingProduct.productContent?.comparisonTable?.otherBrand?.image,
-        ].filter(Boolean)
-      )
-    );
-
-    // benefit/cert image items per index
+    // benefit & cert items
     const bImgs = (editingProduct.benefits || []).map((b, i) => ({
       id: `b-${i}`,
       src: b.image || "",
@@ -280,6 +302,7 @@ export default function AddProduct({
       path: b.image || "",
     }));
     setBenefitImageItems(bImgs);
+
     const cImgs = (editingProduct.certificates || []).map((c, i) => ({
       id: `c-${i}`,
       src: c.image || "",
@@ -288,7 +311,7 @@ export default function AddProduct({
     }));
     setCertificateImageItems(cImgs);
 
-    // comparison icons & logos
+    // comparison icons
     const compIcons = (
       editingProduct.productContent?.comparisonTable?.features || []
     ).map((f, i) => ({
@@ -298,6 +321,8 @@ export default function AddProduct({
       path: f.icon || "",
     }));
     setComparisonFeatureIconItems(compIcons);
+
+    // comparison logos
     const compLogos = [];
     if (editingProduct.productContent?.comparisonTable?.ourBrand?.image)
       compLogos.push({
@@ -313,9 +338,10 @@ export default function AddProduct({
         existing: true,
         path: editingProduct.productContent.comparisonTable.otherBrand.image,
       });
+
     setComparisonBrandLogoItems(compLogos);
 
-    // clear removed markers
+    // reset removed markers
     setRemovedBannerImages([]);
     setRemovedMediaGallery([]);
     setRemovedVideos([]);
@@ -326,7 +352,7 @@ export default function AddProduct({
     setRemovedMadeForImages([]);
     setRemovedComparisonFeatureIcons([]);
     setRemovedComparisonBrandLogos([]);
-  }, [editingProduct]);
+  }, [editingProduct, customCategories]);
 
   // Generic add files -> converts to {id, src(dataURL), file, existing:false}
   const handleFilesAdd = async (fileList, setter) => {
@@ -694,7 +720,14 @@ export default function AddProduct({
       fd.append("isVisible", isVisible);
       fd.append("rating", Number(rating));
       fd.append("reviewCount", Number(reviewCount));
-      fd.append("category", category);
+      fd.append("customCategory", customCategoryId || "");
+      fd.append(
+        "categorySlug",
+        (customCategoryName || category).toLowerCase().replace(/\s+/g, "-")
+      );
+
+      // 🔥 REQUIRED LINE 🔥
+      fd.append("category", customCategoryName ? "" : category);
 
       // Attach new files
       bannerItems
@@ -877,15 +910,47 @@ export default function AddProduct({
               <label className="ap-label">Category *</label>
               <select
                 className="ap-input"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
+                value={customCategoryName || category}
+                onChange={(e) => {
+                  const selectedValue = e.target.value;
+                  const selectedCategory = customCategories.find(
+                    (x) => x.name === selectedValue
+                  );
+
+                  if (selectedCategory) {
+                    setCustomCategoryId(selectedCategory._id);
+                    setCustomCategoryName(selectedCategory.name);
+
+                    ("");
+                  } else {
+                    setCustomCategoryId("");
+                    setCustomCategoryName("");
+                    setCategory(selectedValue);
+                  }
+                }}
               >
-                <option value="Beauty">Beauty</option>
-                <option value="Fitness">Fitness</option>
-                <option value="Health">Health</option>
-                <option value="Grocery">Grocery</option>
-                <option value="Other">Other</option>
+                {/* FIXED CATEGORIES */}
+                {fixedCategories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+
+                {/* SEPARATOR */}
+                {customCategories.length > 0 && (
+                  <option disabled value="">
+                    -- Custom Categories --
+                  </option>
+                )}
+
+                {/* DYNAMIC CATEGORIES */}
+                {customCategories.map((c) => (
+                  <option key={c._id} value={c.name}>
+                    {c.name}
+                  </option>
+                ))}
               </select>
+
               <div className="ap-row">
                 <div>
                   <label className="ap-label">Original Price</label>
@@ -972,9 +1037,7 @@ export default function AddProduct({
                         {it.src ? (
                           <img
                             src={
-                              it.existing
-                                ? `${API_BASE_URL}${it.src}`
-                                : it.src
+                              it.existing ? `${API_BASE_URL}${it.src}` : it.src
                             }
                             alt="banner"
                             className="ap-preview-img"
@@ -1009,9 +1072,7 @@ export default function AddProduct({
                         {it.src ? (
                           <img
                             src={
-                              it.existing
-                                ? `${API_BASE_URL}${it.src}`
-                                : it.src
+                              it.existing ? `${API_BASE_URL}${it.src}` : it.src
                             }
                             alt="g"
                             className="ap-preview-img"

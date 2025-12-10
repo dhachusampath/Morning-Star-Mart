@@ -12,7 +12,7 @@ import Reports from "./Components/Reports/Reports";
 import ProductReview from "./Components/ProductReview/ProductReview";
 import ProductSEO from "./Components/Seo/ProductSEO";
 import Inventory from "./Components/Inventory/Inventory";
-
+import Category from "./Components/Category/CategoryPanel";
 import { StoreProvider } from "./Components/context/Store";
 
 const App = () => {
@@ -90,6 +90,17 @@ const App = () => {
               <PrivateRoute>
                 <Sidebar>
                   <ProductReview />
+                </Sidebar>
+              </PrivateRoute>
+            }
+          />
+
+          <Route
+            path="/wintersale"
+            element={
+              <PrivateRoute>
+                <Sidebar>
+                  <Category />
                 </Sidebar>
               </PrivateRoute>
             }
