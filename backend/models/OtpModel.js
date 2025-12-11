@@ -5,22 +5,22 @@ const OtpSchema = new mongoose.Schema({
     type: String,
     required: true,
     lowercase: true,
-    trim: true
+    trim: true,
   },
   otp: {
     type: String,
-    required: true
+    required: true,
   },
   // ✅ Correct TTL index
   expiresAt: {
     type: Date,
     required: true,
-    expires: 600 // 600 seconds = 10 minutes
+    expires: 600, // 600 seconds = 10 minutes
   },
   createdAt: {
     type: Date,
-    default: Date.now
-  }
+    default: Date.now,
+  },
 });
 
 module.exports = mongoose.model("Otp", OtpSchema);

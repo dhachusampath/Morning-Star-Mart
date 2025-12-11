@@ -19,10 +19,9 @@ const addUserReview = async (req, res) => {
     }
 
     // ⭐ FIXED — Generate CLEAN PUBLIC IMAGE URLs
-  const images = req.files
-  ? req.files.map(file => `uploads/reviewImages/${file.filename}`)
-  : [];
-
+    const images = req.files
+      ? req.files.map((file) => `uploads/reviewImages/${file.filename}`)
+      : [];
 
     const newReview = await ProductReview.create({
       userId,
