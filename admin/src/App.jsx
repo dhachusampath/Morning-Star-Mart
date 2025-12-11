@@ -13,6 +13,7 @@ import ProductReview from "./Components/ProductReview/ProductReview";
 import ProductSEO from "./Components/Seo/ProductSEO";
 import Inventory from "./Components/Inventory/Inventory";
 import Category from "./Components/Category/CategoryPanel";
+import Coupon from './Components/AdminCoupons/AdminCoupons';
 import { StoreProvider } from "./Components/context/Store";
 
 const App = () => {
@@ -118,6 +119,17 @@ const App = () => {
             }
           />
 
+
+            <Route
+            path="/coupon-code"
+            element={
+              <PrivateRoute>
+                <Sidebar>
+                 <Coupon />
+                </Sidebar>
+              </PrivateRoute>
+            }
+          />
           <Route
             path="/product-inventory"
             element={

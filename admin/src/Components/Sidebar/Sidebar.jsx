@@ -78,6 +78,10 @@ const DashboardLayout = ({ children }) => {
                 <NavLink to="/product-inventory" className="dropdown-item-uni">
                   Inventory
                 </NavLink>
+
+                <NavLink to="/coupon-code" className='dropdown-item-uni'>
+                Coupon Code
+                </NavLink>
                 <NavLink to="/categories" className="dropdown-item-uni">
                 Category
                 </NavLink>

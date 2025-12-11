@@ -1,0 +1,144 @@
+.cp-container {
+  padding: 25px;
+}
+
+.cp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.cp-header h1 {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.cp-add-btn {
+  background: black;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* Table */
+.cp-table table {
+  width: 100%;
+  background: #fff;
+  border-radius: 12px;
+  border-collapse: collapse;
+  overflow: hidden;
+}
+
+.cp-table th {
+  background: #f6f6f6;
+  padding: 12px;
+  text-align: left;
+  font-weight: bold;
+}
+
+.cp-table td {
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.cp-loading,
+.cp-empty {
+  text-align: center;
+  padding: 20px;
+  font-size: 16px;
+}
+
+/* Status */
+.cp-status {
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: white;
+  font-size: 13px;
+}
+
+.cp-status.active {
+  background: #28a745;
+}
+
+.cp-status.inactive {
+  background: #dc3545;
+}
+
+/* Actions */
+.cp-actions button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  margin-right: 10px;
+}
+
+.cp-delete {
+  color: #d62828;
+}
+
+.cp-edit {
+  color: #007bff;
+}
+
+/* Modal */
+.cp-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.cp-modal-content {
+  background: #fff;
+  width: 420px;
+  padding: 25px;
+  border-radius: 12px;
+}
+
+.cp-form-group {
+  margin-bottom: 14px;
+}
+
+.cp-form-group label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.cp-form-group input,
+.cp-form-group select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.cp-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.cp-save {
+  background: #000;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: none;
+}
+
+.cp-cancel {
+  background: #ccc;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: none;
+}
