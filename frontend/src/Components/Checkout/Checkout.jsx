@@ -5,6 +5,8 @@ import { FiArrowLeft, FiUser, FiGift, FiMapPin } from "react-icons/fi";
 import axios from "axios";
 import "./Checkout.css";
 import { useUser } from "../../Context/UserContext";
+import { toast } from "react-toastify";
+
 import image1 from "../../assets/Footerlogos/1.png";
 import image2 from "../../assets/Footerlogos/2.png";
 import image3 from "../../assets/Footerlogos/3.png";
@@ -14,7 +16,7 @@ import image6 from "../../assets/Footerlogos/6.png";
 
 const CheckoutPage = () => {
   const { API_BASE_URL } = useUser();
-  const { items, getCartTotal } = useCart(); // ⭐ removed clearCart
+  const { items, getCartTotal } = useCart();
   const { user } = useUser();
   const navigate = useNavigate();
 
@@ -52,54 +54,201 @@ const CheckoutPage = () => {
   const [sameAsShipping, setSameAsShipping] = useState(true);
 
   useEffect(() => {
-    if (sameAsShipping) {
-      setBilling({ ...shipping });
-    }
+    if (sameAsShipping) setBilling({ ...shipping });
   }, [shipping, sameAsShipping]);
 
   const handleShippingChange = (e) => {
-    const { name, value } = e.target;
-    setShipping((prev) => ({ ...prev, [name]: value }));
+    setShipping((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleBillingChange = (e) => {
-    const { name, value } = e.target;
-    setBilling((prev) => ({ ...prev, [name]: value }));
+    setBilling((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   // ----------------------------
-  // COUPONS
+  // COUPON SYSTEM
   // ----------------------------
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState(null);
+
+  const [couponList, setCouponList] = useState([]);
+  const [couponLoading, setCouponLoading] = useState(false);
   const [showCoupons, setShowCoupons] = useState(false);
 
-  const COUPONS = [];
-
-  const applyCoupon = () => {
-    const match = COUPONS.find((c) => c.code === couponInput.toUpperCase());
-    setAppliedCoupon(match || null);
-  };
+  // ⭐ FETCH COUPONS FROM BACKEND
+  useEffect(() => {
+    const fetchCoupons = async () => {
+      try {
+        setCouponLoading(true);
+        const res = await axios.get(`${API_BASE_URL}/api/coupons/all`);
+        if (res.data.success) setCouponList(res.data.coupons || []);
+      } catch (err) {
+        console.log("Coupon fetch error", err);
+      } finally {
+        setCouponLoading(false);
+      }
+    };
+    fetchCoupons();
+  }, []);
 
   // ----------------------------
-  // PRICING (NO TAX - TAX INCLUDED)
+  // PRICING (MUST BE ABOVE applyCoupon)
   // ----------------------------
   const subtotal = getCartTotal();
-  const shippingFee = paymentMethod === "COD" ? 250 : 0; // COD Only
+  const shippingFee = paymentMethod === "COD" ? 250 : 0;
   const tax = 0;
 
-  let couponDiscount = 0;
-  if (appliedCoupon) {
-    couponDiscount =
-      appliedCoupon.type === "percent"
-        ? Math.round((subtotal * appliedCoupon.value) / 100)
-        : appliedCoupon.value;
-  }
+  const couponDiscount = appliedCoupon ? appliedCoupon.discount : 0;
 
   const total = subtotal + shippingFee - couponDiscount;
 
   // ----------------------------
-  // SUBMIT PAYMENT
+  // APPLY COUPON
+  // ----------------------------
+  // ----------------------------
+  // APPLY COUPON (REPLACEMENT)
+  // ----------------------------
+  const applyCoupon = async (e) => {
+    // If this button is inside a form and has no type, event may be a submit.
+    if (e && e.preventDefault) e.preventDefault();
+
+    const code = couponInput.trim();
+    if (!code) {
+      toast.warning("Please enter a coupon code");
+      return;
+    }
+
+    // Make sure coupons are loaded (non-blocking) and normalize numbers
+    const subtotalNum = Number(subtotal || 0);
+
+    // Try to find coupon locally first (case-insensitive)
+    const selected = couponList.find(
+      (c) => String(c.code).toLowerCase() === code.toLowerCase()
+    );
+
+    // If found locally -> do local checks before calling backend
+    if (selected) {
+      // parse numeric values
+      const minAmount = Number(selected.minAmount || 0);
+      const expiresAt = selected.expiresAt
+        ? new Date(selected.expiresAt)
+        : null;
+      const now = new Date();
+
+      // expiry
+      if (expiresAt && now > expiresAt) {
+        toast.error("Coupon expired");
+        return;
+      }
+
+      // min order check
+      if (subtotalNum < minAmount) {
+        const needed = minAmount - subtotalNum;
+        toast.error(
+          `Minimum order amount is Rs.${minAmount} (you need Rs.${needed} more)`
+        );
+        return;
+      }
+
+      // passed local checks -> call backend to get exact discount (and server-side validation)
+      try {
+        const res = await axios.post(
+          `${API_BASE_URL}/api/coupons/apply`,
+          { code: selected.code, subtotal: subtotalNum },
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+          }
+        );
+
+        if (!res.data.success) {
+          setAppliedCoupon(null);
+          toast.error(res.data.msg || "Coupon not applicable");
+          return;
+        }
+
+        setAppliedCoupon({
+          code: res.data.coupon.code,
+          discount: res.data.discount,
+          type: res.data.coupon.type,
+        });
+
+        toast.success(`Coupon Applied: ${res.data.coupon.code}`);
+      } catch (err) {
+        console.error("Coupon Error", err);
+        toast.error("Failed to apply coupon");
+      }
+
+      return;
+    }
+
+    // If not found locally, call backend anyway (maybe admin created it recently).
+    try {
+      const res = await axios.post(
+        `${API_BASE_URL}/api/coupons/apply`,
+        { code, subtotal: subtotalNum },
+        {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        }
+      );
+
+      if (!res.data.success) {
+        setAppliedCoupon(null);
+        toast.error(res.data.msg || "Coupon not applicable");
+        return;
+      }
+
+      setAppliedCoupon({
+        code: res.data.coupon.code,
+        discount: res.data.discount,
+        type: res.data.coupon.type,
+      });
+
+      toast.success(`Coupon Applied: ${res.data.coupon.code}`);
+    } catch (err) {
+      console.error("Coupon Error", err);
+      toast.error("Failed to apply coupon");
+    }
+  };
+
+  // ⭐ AUTO-REVALIDATE COUPON WHEN CART CHANGES
+  useEffect(() => {
+    if (!appliedCoupon) return;
+
+    const revalidateCoupon = async () => {
+      try {
+        const res = await axios.post(
+          `${API_BASE_URL}/api/coupons/apply`,
+          {
+            code: appliedCoupon.code,
+            subtotal: subtotal,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+          }
+        );
+
+        if (res.data.success) {
+          setAppliedCoupon({
+            code: res.data.coupon.code,
+            discount: res.data.discount,
+            type: res.data.coupon.type,
+          });
+        } else {
+          setAppliedCoupon(null);
+          toast.info("Coupon removed: " + res.data.msg);
+        }
+      } catch (err) {}
+    };
+
+    revalidateCoupon();
+  }, [subtotal]);
+
+  // ----------------------------
+  // SUBMIT ORDER
   // ----------------------------
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -107,7 +256,7 @@ const CheckoutPage = () => {
 
     try {
       const payload = {
-        userId: user?._id || user?.id || null,
+        userId: user?._id,
         items,
         shipping,
         billing,
@@ -122,7 +271,7 @@ const CheckoutPage = () => {
         email: user?.email || "guest@example.com",
       };
 
-      // ⭐ COD FLOW
+      // COD
       if (paymentMethod === "COD") {
         const res = await axios.post(
           `${API_BASE_URL}/api/orders/create-cod`,
@@ -130,33 +279,31 @@ const CheckoutPage = () => {
         );
 
         if (!res.data.success) {
-          alert("COD Order failed");
+          toast.error("COD Order failed");
           setLoading(false);
           return;
         }
 
-        const codOrderId = res.data.orderId;
-
-        navigate(`/order-success?orderId=${codOrderId}`);
+        navigate(`/order-success?orderId=${res.data.orderId}`);
         return;
       }
 
-      // ⭐ ONLINE PAYMENT (Genie)
+      // ONLINE PAYMENT
       const res = await axios.post(
         `${API_BASE_URL}/api/orders/create`,
         payload
       );
 
       if (!res.data.success) {
-        alert("Order failed");
+        toast.error("Online payment failed");
         setLoading(false);
         return;
       }
 
       window.location.href = res.data.paymentUrl;
     } catch (err) {
-      console.error("🔥 Checkout Error:", err);
-      alert("Something went wrong");
+      console.log("Checkout Error", err);
+      toast.error("Something went wrong");
     }
 
     setLoading(false);
@@ -179,6 +326,7 @@ const CheckoutPage = () => {
   return (
     <div className="chk-page">
       <div className="chk-container">
+        {/* HEADER */}
         <div className="chk-header">
           <button className="chk-back-btn" onClick={() => navigate(-1)}>
             <FiArrowLeft size={20} /> Back
@@ -187,6 +335,7 @@ const CheckoutPage = () => {
         </div>
 
         <div className="chk-content">
+          {/* LEFT SIDE */}
           <div className="chk-left">
             <form onSubmit={handleSubmit}>
               {/* SHIPPING */}
@@ -220,7 +369,7 @@ const CheckoutPage = () => {
                 </div>
 
                 <div className="chk-group">
-                  <label>Phone Number *</label>
+                  <label>Phone *</label>
                   <input
                     type="tel"
                     name="phone"
@@ -244,7 +393,7 @@ const CheckoutPage = () => {
                 </div>
 
                 <div className="chk-group">
-                  <label>Provinces *</label>
+                  <label>Province *</label>
                   <input
                     type="text"
                     name="state"
@@ -290,7 +439,7 @@ const CheckoutPage = () => {
                 </div>
               </section>
 
-              {/* BILLING SAME AS SHIPPING */}
+              {/* BILLING */}
               <div className="chk-checkbox">
                 <input
                   type="checkbox"
@@ -300,7 +449,6 @@ const CheckoutPage = () => {
                 <label>Billing address same as shipping</label>
               </div>
 
-              {/* BILLING SECTION */}
               {!sameAsShipping && (
                 <section className="chk-section">
                   <h2>
@@ -356,7 +504,7 @@ const CheckoutPage = () => {
                   </div>
 
                   <div className="chk-group">
-                    <label>Provinces*</label>
+                    <label>Province *</label>
                     <input
                       type="text"
                       name="state"
@@ -403,17 +551,16 @@ const CheckoutPage = () => {
                 </section>
               )}
 
-              {/* PAYMENT LOGOS ROW */}
+              {/* PAYMENT */}
               <div className="chk-pay-logos">
-                <img src={image1} alt="Visa" />
-                <img src={image2} alt="Mastercard" />
-                <img src={image3} alt="Amex" />
-                <img src={image4} alt="Genie" />
-                <img src={image5} alt="Visa Debit" />
-                <img src={image6} alt="Master Debit" />
+                <img src={image1} alt="" />
+                <img src={image2} alt="" />
+                <img src={image3} alt="" />
+                <img src={image4} alt="" />
+                <img src={image5} alt="" />
+                <img src={image6} alt="" />
               </div>
 
-              {/* PAYMENT METHOD */}
               <div className="chk-payment-methods">
                 <h3>Payment Method</h3>
 
@@ -436,12 +583,6 @@ const CheckoutPage = () => {
                   />
                   Cash on Delivery (COD)
                 </label>
-
-                {paymentMethod === "COD" && (
-                  <p className="chk-cod-note">
-                    Shipping charge applies for COD. Tax included.
-                  </p>
-                )}
               </div>
 
               <button
@@ -452,28 +593,55 @@ const CheckoutPage = () => {
                 {loading
                   ? "Processing..."
                   : paymentMethod === "COD"
-                  ? `Place Order (COD)`
+                  ? "Place Order (COD)"
                   : `Proceed to Pay Rs.${total}`}
               </button>
             </form>
           </div>
 
-          {/* RIGHT SUMMARY */}
+          {/* RIGHT SIDE SUMMARY */}
           <div className="chk-right">
             <div className="chk-coupon-box">
               <h3>
                 <FiGift /> Apply Coupon
               </h3>
-
-              <div className="chk-coupon-row">
+              <div
+                className={`chk-coupon-row ${
+                  appliedCoupon ? "coupon-active" : ""
+                }`}
+              >
                 <input
                   type="text"
                   placeholder="Enter coupon..."
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
+                  disabled={appliedCoupon ? true : false}
                 />
-                <button onClick={applyCoupon}>Apply</button>
+
+                {!appliedCoupon ? (
+                  <button onClick={applyCoupon} disabled={!couponInput.trim()}>
+                    Apply
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="chk-remove-inline"
+                    onClick={() => {
+                      setAppliedCoupon(null);
+                      setCouponInput("");
+                      toast.info("Coupon removed");
+                    }}
+                  >
+                    Remove
+                  </button>
+                )}
               </div>
+
+              {appliedCoupon && (
+                <p className="coupon-applied-label">
+                  ✔ Applied: <strong>{appliedCoupon.code}</strong>
+                </p>
+              )}
 
               <button
                 className="chk-view-coupon"
@@ -484,42 +652,43 @@ const CheckoutPage = () => {
 
               {showCoupons && (
                 <div className="chk-coupon-list">
-                  {COUPONS.map((c, i) => (
-                    <div
-                      key={i}
-                      className="chk-coupon-item"
-                      onClick={() => {
-                        setCouponInput(c.code);
-                        setShowCoupons(false);
-                      }}
-                    >
-                      <strong>{c.code}</strong> — {c.description}
-                    </div>
-                  ))}
+                  {couponLoading ? (
+                    <p>Loading...</p>
+                  ) : couponList.length === 0 ? (
+                    <p>No coupons available</p>
+                  ) : (
+                    couponList.map((c, i) => (
+                      <div
+                        key={i}
+                        className="chk-coupon-item"
+                        onClick={() => {
+                          setCouponInput(c.code);
+                          setShowCoupons(false);
+                        }}
+                      >
+                        <strong>{c.code}</strong> —{" "}
+                        {c.type === "percent" ? `${c.value}%` : `Rs.${c.value}`}{" "}
+                        off
+                      </div>
+                    ))
+                  )}
                 </div>
-              )}
-
-              {appliedCoupon && (
-                <p className="chk-coupon-applied">
-                  Applied: <strong>{appliedCoupon.code}</strong>
-                </p>
               )}
             </div>
 
+            {/* ORDER SUMMARY */}
             <h3>Order Summary</h3>
 
             <div className="chk-items">
               {items.map((item) => (
                 <div key={item.id} className="chk-item">
                   <img src={item.image} alt={item.name} />
-
                   <div>
                     <h4>{item.name}</h4>
                     <p>
                       Rs.{item.price} × {item.quantity}
                     </p>
                   </div>
-
                   <span className="chk-item-total">
                     Rs.{item.price * item.quantity}
                   </span>
@@ -534,15 +703,8 @@ const CheckoutPage = () => {
               </div>
 
               <div className="chk-total-row">
-                <span>
-                  Shipping {paymentMethod === "COD" ? "(COD Only)" : ""}
-                </span>
+                <span>Shipping</span>
                 <span>Rs.{shippingFee}</span>
-              </div>
-
-              <div className="chk-total-row">
-                <span>Tax</span>
-                <span>Included</span>
               </div>
 
               {appliedCoupon && (

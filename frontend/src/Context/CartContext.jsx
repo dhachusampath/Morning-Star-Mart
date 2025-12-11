@@ -97,14 +97,20 @@ export const CartProvider = ({ children }) => {
       });
 
       if (res.data.success && res.data.cart) {
-        const mapped = res.data.cart.cartItems.map((item) => ({
-          id: item.productId,
-          name: item.name,
-          price: item.price,
-          image: item.image,
-          quantity: item.quantity,
-          stock: item.stock,
-        }));
+       const mapped = await Promise.all(
+  res.data.cart.cartItems.map(async (item) => {
+    const p = await axios.get(`${API_BASE_URL}/api/products/${item.productId}`);
+    return {
+      id: item.productId,
+      name: item.name,
+      price: item.price,
+      image: item.image,
+      quantity: item.quantity,
+      stock: p.data.stock, // ⭐ REAL STOCK
+    };
+  })
+);
+
 
         dispatch({ type: "SET_CART_ITEMS", payload: mapped });
       }
@@ -170,35 +176,36 @@ export const CartProvider = ({ children }) => {
   // ----------------------------------------------------------------------
   // ⭐ UPDATE QUANTITY
   // ----------------------------------------------------------------------
-  const updateQuantityBackend = async (productId, newQty) => {
-    const cartItem = state.items.find((i) => i.id === productId);
-    if (!cartItem) return;
+const updateQuantityBackend = async (productId, newQty) => {
+  const item = state.items.find((i) => i.id === productId);
+  if (!item) return;
 
-    if (newQty > cartItem.stock) {
-      toast.error(`Only ${cartItem.stock} items left`);
-      return;
+  // ⭐ HARD STOP
+  if (newQty > item.stock) {
+    toast.error(`Only ${item.stock} in stock`);
+    return;
+  }
+
+  if (newQty < 1) newQty = 1;
+
+  dispatch({
+    type: "UPDATE_QUANTITY",
+    payload: { id: productId, quantity: newQty },
+  });
+
+  const token = localStorage.getItem("token");
+  if (token) {
+    try {
+      await axios.put(
+        `${API_BASE_URL}/api/cart/quantity`,
+        { productId, quantity: newQty },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+    } catch (err) {
+      console.log("Quantity update error:", err);
     }
-
-    if (newQty < 1) newQty = 1;
-
-    dispatch({
-      type: "UPDATE_QUANTITY",
-      payload: { id: productId, quantity: newQty },
-    });
-
-    const token = localStorage.getItem("token");
-    if (token) {
-      try {
-        await axios.put(
-          `${API_BASE_URL}/api/cart/quantity`,
-          { productId, quantity: newQty },
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-      } catch (err) {
-        console.log("Quantity update error:", err);
-      }
-    }
-  };
+  }
+};
 
   // ----------------------------------------------------------------------
   // ⭐ REMOVE ITEM

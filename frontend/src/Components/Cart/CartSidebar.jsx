@@ -28,61 +28,56 @@ const CartSidebar = () => {
   }, []);
 
   if (!isCartOpen) return null;
+  const handleProceedToCheckout = async () => {
+    closeCart();
 
-const handleProceedToCheckout = async () => {
-  closeCart();
+    if (!isAuthenticated) {
+    navigate("/account", { state: { from: "/checkout" } });
 
-  if (!isAuthenticated) {
-    navigate("/account");
-    return;
-  }
-
-  // 🔥 Validate stock live from backend before checkout
-  try {
-    const token = localStorage.getItem("token");
-
-    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/cart/validate-stock`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        items: items.map((i) => ({
-          productId: i.id,
-          quantity: i.quantity
-        }))
-      })
-    });
-
-    const data = await res.json();
-
-    // ❌ If stock issue found → block checkout
-    if (!data.success) {
-      toast.error(data.message);
       return;
     }
 
-    // ❌ If backend adjusted any item quantities
-    if (data.updatedCart) {
-      // Update frontend without refreshing
-      data.updatedCart.forEach((prod) => {
-        updateQuantityBackend(prod.productId, prod.quantity);
-      });
+    try {
+      const token = localStorage.getItem("token");
 
-      toast.warn("Stock updated based on availability");
-      return; // Stop here, user sees updated values
+      const res = await fetch(
+        `${import.meta.env.VITE_API_BASE_URL}/api/cart/validate-stock`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            items: items.map((i) => ({
+              productId: i.id,
+              quantity: i.quantity,
+            })),
+          }),
+        }
+      );
+
+      const data = await res.json();
+
+      // ❌ Stock problem
+      if (!data.success) {
+        // Backend sends updatedQty values
+        if (data.updatedCart) {
+          data.updatedCart.forEach((p) => {
+            updateQuantityBackend(p.productId, p.quantity);
+          });
+        }
+
+        toast.error("Stock changed while you were shopping");
+        return;
+      }
+
+      // 🚀 All good, go checkout
+      navigate("/checkout");
+    } catch (err) {
+      toast.error("Network error. Try again.");
     }
-
-    // 🚀 All good → proceed to checkout
-    navigate("/checkout");
-
-  } catch (err) {
-    console.error("Stock validation failed:", err);
-    toast.error("Something went wrong. Try again.");
-  }
-};
-
+  };
 
   const handleProceedToContinueshopping = () => {
     closeCart();
@@ -144,10 +139,13 @@ const handleProceedToCheckout = async () => {
 
                         {/* ➕ INCREASE */}
                         <button
-                          disabled={item.quantity >= item.stock}
-                          onClick={() =>
-                            updateQuantityBackend(item.id, item.quantity + 1)
-                          }
+                          onClick={() => {
+                            if (item.quantity >= item.stock) {
+                              toast.error(`Only ${item.stock} items available`);
+                              return;
+                            }
+                            updateQuantityBackend(item.id, item.quantity + 1);
+                          }}
                           className="quantity-btn"
                         >
                           <FiPlus size={14} />

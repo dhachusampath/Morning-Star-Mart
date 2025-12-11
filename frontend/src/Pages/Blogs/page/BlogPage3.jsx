@@ -209,7 +209,20 @@ const BlogPage3 = () => {
           expired.
         </p>
 
-        {/* FAQS */}
+      
+        {/* CONCLUSION */}
+        <h2>Conclusion</h2>
+        <p>
+          Xtreme Booster offers a natural, safe, and effective way for men to
+          enhance testosterone levels, energy, performance, mood, and overall
+          male wellness. When paired with a healthy lifestyle, it supports
+          strength, stamina, and confidence every day.
+        </p>
+        <p>
+          Experience renewed vitality and take control of your energy —
+          naturally.
+        </p>
+  {/* FAQS */}
         <h2>FAQs</h2>
         <p><strong>1. Is Xtreme Booster genuine?</strong><br />
           Yes. Morning Star Mart only supplies 100% authentic products.
@@ -225,19 +238,6 @@ const BlogPage3 = () => {
         </p>
         <p><strong>5. Why avoid discount sites?</strong><br />
           They may sell counterfeit or expired products.
-        </p>
-
-        {/* CONCLUSION */}
-        <h2>Conclusion</h2>
-        <p>
-          Xtreme Booster offers a natural, safe, and effective way for men to
-          enhance testosterone levels, energy, performance, mood, and overall
-          male wellness. When paired with a healthy lifestyle, it supports
-          strength, stamina, and confidence every day.
-        </p>
-        <p>
-          Experience renewed vitality and take control of your energy —
-          naturally.
         </p>
 
       </div>

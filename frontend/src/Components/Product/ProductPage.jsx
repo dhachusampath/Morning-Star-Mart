@@ -116,9 +116,8 @@ const ProductPage = () => {
 
         setProduct(productData);
         if (productData.stock <= 3) {
-  toast.warning(`Only ${productData.stock} products left!`);
-}
-
+          toast.warning(`Only ${productData.stock} products left!`);
+        }
 
         /* ⭐ FETCH SEO IMMEDIATELY WHEN PRODUCT IS SET */
         try {
@@ -204,10 +203,6 @@ const ProductPage = () => {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-
-
-
-
 
   // Fetch product data from backend
   useEffect(() => {
