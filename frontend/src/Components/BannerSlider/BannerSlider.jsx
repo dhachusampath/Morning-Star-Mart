@@ -2,12 +2,12 @@ import React, { useState, useEffect } from "react";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import "./BannerSlider.css";
 
-import ban1 from "./mob.jpg";
-import ban2 from "./banner-2.jpg";
-import ban3 from "./ba-4.jpg";
+import ban1 from "./mobs.jpeg";
+import ban2 from "./mobs-1.jpeg";
+import ban3 from "./bans-1.jpeg";
 import ban4 from "./banner-5.jpeg";
-import ban5 from "./banner-3.jpg";
-import ban6 from "./banner-1.jpg";
+import ban5 from "./bans-2.jpeg";
+import ban6 from "./mobs-2.jpeg";
 const BannerSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
@@ -20,7 +20,7 @@ const BannerSlider = () => {
       subtitle: "Up to 50% Off",
       description: "Discover our new summer arrivals",
       buttonText: "Shop Now",
-      imageDesktop: ban3,
+      imageDesktop: ban4,
       imageMobile: ban1,
     },
     {
@@ -29,7 +29,7 @@ const BannerSlider = () => {
       subtitle: "Fresh Styles Added Daily",
       description: "Be the first to shop our latest trends",
       buttonText: "Explore",
-      imageDesktop: ban4,
+      imageDesktop: ban3,
       imageMobile: ban2,
     },
     {
