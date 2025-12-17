@@ -40,8 +40,7 @@ const createOrder = async (req, res) => {
   try {
     const data = req.body;
 
-     if (!data.userId || data.userId === "undefined")
-
+    if (!data.userId)
       return res.status(400).json({ success: false, message: "userId required" });
 
     // Generate Order ID but DO NOT save into DB
@@ -155,22 +154,18 @@ const paymentWebhook = async (req, res) => {
   try {
     const { transactionId, state, customerReference, orderPayload } = req.body;
 
-    if (state !== "CONFIRMED") {
-      return res.json({ success: true });
-    }
+    // Ignore if not success
+    if (state !== "CONFIRMED") return res.json({ success: true });
 
-    // 🛑 Prevent duplicates
+    // Avoid double saving
     const existingOrder = await Order.findOne({ orderId: customerReference });
     if (existingOrder) return res.json({ success: true });
 
-    // ✅ GENERATE ORDER NUMBER
-    const { nextNumber } = await generateOrderNumber();
-
+    // SAVE ORDER NOW — ONLY ON SUCCESS
     const order = await Order.create({
       orderId: customerReference,
-      orderNumber: nextNumber,   // ⭐ FIX
       transactionId,
-      ...orderPayload,
+      ...orderPayload,   // all user/cart/shipping/billing details
       status: "PAID",
       shippingStatus: "PROCESSING",
       paymentVerifiedAt: new Date(),
