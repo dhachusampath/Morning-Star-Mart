@@ -15,10 +15,9 @@ import image5 from "../../assets/Footerlogos/5.png";
 import image6 from "../../assets/Footerlogos/6.png";
 
 const CheckoutPage = () => {
-
+  const { API_BASE_URL } = useUser();
   const { items, getCartTotal } = useCart();
-   const { user, API_BASE_URL } = useUser();
-
+  const { user } = useUser();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
@@ -251,75 +250,64 @@ const CheckoutPage = () => {
   // ----------------------------
   // SUBMIT ORDER
   // ----------------------------
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
 
-  // 🚨 HARD BLOCK IF USER NOT LOGGED IN
-    if (!user || !(user._id || user.id)) {
+    try {
+      const payload = {
+        userId: user?._id,
+        items,
+        shipping,
+        billing,
+        subtotal,
+        shippingFee,
+        tax,
+        coupon: appliedCoupon
+          ? { code: appliedCoupon.code, discount: couponDiscount }
+          : null,
+        total,
+        paymentMethod,
+        email: user?.email || "guest@example.com",
+      };
 
-    toast.error("Please login to place an order");
-    navigate("/login");
-    return;
-  }
+      // COD
+      if (paymentMethod === "COD") {
+        const res = await axios.post(
+          `${API_BASE_URL}/api/orders/create-cod`,
+          payload
+        );
 
-  setLoading(true);
+        if (!res.data.success) {
+          toast.error("COD Order failed");
+          setLoading(false);
+          return;
+        }
 
-  try {
-    const payload = {
-   userId: String(user._id || user.id),
+        navigate(`/order-success?orderId=${res.data.orderId}`);
+        return;
+      }
 
-
-      items,
-      shipping,
-      billing,
-      subtotal,
-      shippingFee,
-      tax,
-      coupon: appliedCoupon
-        ? { code: appliedCoupon.code, discount: couponDiscount }
-        : null,
-      total,
-      paymentMethod,
-      email: user.email,
-    };
-
-    // ---------------- COD ----------------
-    if (paymentMethod === "COD") {
+      // ONLINE PAYMENT
       const res = await axios.post(
-        `${API_BASE_URL}/api/orders/create-cod`,
+        `${API_BASE_URL}/api/orders/create`,
         payload
       );
 
       if (!res.data.success) {
-        toast.error("COD Order failed");
+        toast.error("Online payment failed");
         setLoading(false);
         return;
       }
 
-      navigate(`/order-success?orderId=${res.data.orderId}`);
-      return;
+      window.location.href = res.data.paymentUrl;
+    } catch (err) {
+      console.log("Checkout Error", err);
+      toast.error("Something went wrong");
     }
 
-    // ---------------- ONLINE ----------------
-    const res = await axios.post(
-      `${API_BASE_URL}/api/orders/create`,
-      payload
-    );
-
-    if (!res.data.success) {
-      toast.error("Online payment failed");
-      setLoading(false);
-      return;
-    }
-
-    window.location.href = res.data.paymentUrl;
-  } catch (err) {
-    console.error("Checkout Error", err);
-    toast.error("Something went wrong");
-  }
-
-  setLoading(false);
-};
+    setLoading(false);
+  };
 
   // ----------------------------
   // EMPTY CART
@@ -597,12 +585,11 @@ const handleSubmit = async (e) => {
                 </label>
               </div>
 
-            <button
-  className="chk-place-btn"
-  type="submit"
-  disabled={loading || !user || !user._id}
->
-
+              <button
+                className="chk-place-btn"
+                type="submit"
+                disabled={loading}
+              >
                 {loading
                   ? "Processing..."
                   : paymentMethod === "COD"
