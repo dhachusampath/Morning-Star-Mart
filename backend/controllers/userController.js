@@ -407,10 +407,49 @@ const deleteBilling = async (req, res) => {
     await user.save();
 
     res.json({ success: true, msg: "Address removed" });
-  } catch (err) {
+  } catch (ecorr) {
     res.status(500).json({ success: false, msg: "Delete failed" });
   }
 };
+
+/* ================================
+   GUEST LOGIN
+================================ */
+const guestLogin = async (req, res) => {
+  try {
+    // Create unique guest identity
+    const guestId = `guest_${Date.now()}`;
+
+    const guestUser = await User.create({
+      fullName: "Guest User",
+      email: `${guestId}@guest.morningmart`,
+      password: guestId, // auto-hashed
+      isGuest: true,
+      isVerified: true,
+    });
+
+    const token = generateToken(guestUser._id);
+
+    res.json({
+      success: true,
+      msg: "Guest login successful",
+      token,
+      user: {
+        id: guestUser._id,
+        fullName: guestUser.fullName,
+        email: guestUser.email,
+        isGuest: true,
+      },
+    });
+  } catch (error) {
+    console.error("Guest login error:", error);
+    res.status(500).json({
+      success: false,
+      msg: "Guest login failed",
+    });
+  }
+};
+
 
 /* ================================
    EXPORT ALL FUNCTIONS
@@ -422,6 +461,7 @@ module.exports = {
   verifyOtp,
   resetPassword,
   googleAuth,
+  guestLogin,
 
   getProfile,
   updateProfile,
