@@ -8,7 +8,7 @@ const {
   verifyOtp,
   resetPassword,
   googleAuth,
-
+   guestLogin,
   getProfile,
   updateProfile,
   updateProfileImage,
@@ -30,6 +30,7 @@ router.post("/forgot-password", forgotPassword);
 router.post("/verify-otp", verifyOtp);
 router.post("/reset-password", resetPassword);
 router.post("/google", googleAuth);
+router.post("/guest-login",guestLogin);
 
 // PROFILE ROUTES
 router.get("/profile", auth, getProfile);

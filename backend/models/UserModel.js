@@ -50,6 +50,11 @@ profileImage: {
   // Google login
   googleId: String,
 
+  isGuest:{
+    type:Boolean,
+    default:false,
+  },
+
   isVerified: { type: Boolean, default: false },
 
   billingAddresses: [BillingAddressSchema],
