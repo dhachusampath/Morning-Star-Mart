@@ -255,7 +255,8 @@ const handleSubmit = async (e) => {
   e.preventDefault();
 
   // 🚨 HARD BLOCK IF USER NOT LOGGED IN
-  if (!user || !user._id) {
+    if (!user || !(user._id || user.id)) {
+
     toast.error("Please login to place an order");
     navigate("/login");
     return;
