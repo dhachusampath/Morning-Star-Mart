@@ -265,7 +265,8 @@ const handleSubmit = async (e) => {
 
   try {
     const payload = {
-    userId: String(user._id),
+   userId: String(user._id || user.id),
+
 
       items,
       shipping,

@@ -40,7 +40,8 @@ const createOrder = async (req, res) => {
   try {
     const data = req.body;
 
-    if (!data.userId)
+     if (!data.userId || data.userId === "undefined")
+
       return res.status(400).json({ success: false, message: "userId required" });
 
     // Generate Order ID but DO NOT save into DB
