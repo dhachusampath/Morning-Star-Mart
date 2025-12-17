@@ -24,6 +24,23 @@
   min-height: 60px;
 }
 
+
+
+.auth-guest-btn {
+  margin-top: 12px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px dashed #ccc;
+  background: transparent;
+  color: #555;
+  cursor: pointer;
+}
+
+.auth-guest-btn:hover {
+  background: #f7f7f7;
+}
+
 .auth-page-back-btn {
   position: absolute;
   left: -300px;

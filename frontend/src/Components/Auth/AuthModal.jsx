@@ -211,6 +211,27 @@ const from = location.state?.from || "/";
     }
   };
 
+
+  const handleGuestLogin = async () => {
+  try {
+    setLoading(true);
+
+    const res = await axios.post(
+      `${API_BASE_URL}/api/auth/guest-login`
+    );
+
+    if (res.data.success) {
+      login(res.data.user, res.data.token);
+      navigate(from, { replace: true });
+    }
+  } catch (err) {
+    console.log("Guest login failed");
+  } finally {
+    setLoading(false);
+  }
+};
+
+
   // RESET PASSWORD
   const handleResetPassword = async (e) => {
     e.preventDefault();
@@ -285,6 +306,7 @@ const from = location.state?.from || "/";
                 />
               </div>
 
+
               <div className="auth-input-group">
                 <label>Password</label>
                 <div className="auth-password-wrapper">
@@ -327,6 +349,17 @@ const from = location.state?.from || "/";
                   onError={handleGoogleError}
                 />
               </div>
+
+
+              
+                 <button
+      type="button"
+      className="auth-guest-btn"
+      onClick={handleGuestLogin}
+      disabled={loading}
+    >
+      {loading ? "Please wait..." : "Continue as Guest"}
+    </button>
 
               <button
                 type="button"
@@ -521,6 +554,8 @@ const from = location.state?.from || "/";
                 </div>
               </div>
 
+
+
               <button
                 className="auth-primary-btn"
                 type="submit"
@@ -535,6 +570,9 @@ const from = location.state?.from || "/";
                   "Reset Password"
                 )}
               </button>
+
+      
+
             </form>
           )}
         </div>
