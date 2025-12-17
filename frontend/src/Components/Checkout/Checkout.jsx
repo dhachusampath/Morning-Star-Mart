@@ -15,9 +15,10 @@ import image5 from "../../assets/Footerlogos/5.png";
 import image6 from "../../assets/Footerlogos/6.png";
 
 const CheckoutPage = () => {
-  const { API_BASE_URL } = useUser();
+
   const { items, getCartTotal } = useCart();
-  const { user } = useUser();
+   const { user, API_BASE_URL } = useUser();
+
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
@@ -264,7 +265,8 @@ const handleSubmit = async (e) => {
 
   try {
     const payload = {
-      userId: user._id, // ✅ GUARANTEED NOW
+    userId: String(user._id),
+
       items,
       shipping,
       billing,
@@ -593,11 +595,12 @@ const handleSubmit = async (e) => {
                 </label>
               </div>
 
-              <button
-                className="chk-place-btn"
-                type="submit"
-                disabled={loading}
-              >
+            <button
+  className="chk-place-btn"
+  type="submit"
+  disabled={loading || !user || !user._id}
+>
+
                 {loading
                   ? "Processing..."
                   : paymentMethod === "COD"
