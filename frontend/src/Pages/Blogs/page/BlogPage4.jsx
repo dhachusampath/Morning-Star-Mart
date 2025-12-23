@@ -11,13 +11,13 @@ const BlogPage4 = () => {
     if (metaDesc) {
       metaDesc.setAttribute(
         "content",
-        "Discover Vitamin C Chewable Tablets benefits for immunity, skin health, energy, dosage, and who should use them. Buy from Morning Star Mart."
+        "Boost immunity, support healthy skin, and improve overall wellness with Vitamin C Chewable Tablets from Morning Star Mart."
       );
     } else {
       const meta = document.createElement("meta");
       meta.name = "description";
       meta.content =
-        "Discover Vitamin C Chewable Tablets benefits for immunity, skin health, energy, dosage, and who should use them. Buy from Morning Star Mart.";
+        "Boost immunity, support healthy skin, and improve overall wellness with Vitamin C Chewable Tablets from Morning Star Mart.";
       document.head.appendChild(meta);
     }
   }, []);
