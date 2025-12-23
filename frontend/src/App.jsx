@@ -16,6 +16,7 @@ import { UserProvider } from "./Context/UserContext";
 import BlogPage from "./Pages/Blogs/page/BlogPage";
 import BlogPage2 from "./Pages/Blogs/page/BlogPage2";
 import BlogPage3 from "./Pages/Blogs/page/BlogPage3";
+import BlogPage4 from './Pages/Blogs/page/BlogPage4';
 import BlogList from "./Pages/Blogs/page/BlogList";
 import { CartProvider } from "./Context/CartContext"; // ✅ Keep this
 import CartSidebar from "./Components/Cart/CartSidebar";
@@ -62,6 +63,7 @@ const App = () => {
             />
 
             <Route path="/xtreme-booster-natural-testosterone-support-men" element={<BlogPage3 />} />
+            <Route  path="/vitamin-c-chewable-tablets-benefits-immunity-skin-health" element={<BlogPage4 />}/>
             <Route path="/profile" element={<Profile />} />
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/my-orders" element={<MyOrders />} />

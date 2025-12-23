@@ -5,6 +5,7 @@ import "./blog.css";
 import heroImg from "../../../Components/Product/banners.jpeg";
 import heroImg2 from "../../../Components/Product/banner-5.jpeg";
 import heroImg3 from '../../../Components/Product/blog-3.jpeg';
+import heroImg4 from '../../../Components/Product/blogss.jpeg';
 const BlogList = () => {
   // ====== SEO DATA (STATIC FROM GOOGLE SHEET) ======
   const SEO_DATA = {
@@ -38,7 +39,7 @@ const BlogList = () => {
       <h1 className="bloglist-heading">Morning Mart Blog</h1>
 
       <div className="bloglist-item">
-        <Link to="/omega-blog" className="bloglist-img-wrap">
+        <Link to="/blog/3x-omega-3-fish-oil-benefits" className="bloglist-img-wrap">
           <img src={heroImg} className="bloglist-thumb" alt="Blog Thumbnail" />
         </Link>
 
@@ -60,7 +61,7 @@ const BlogList = () => {
       </div>
 
       <div className="bloglist-item">
-        <Link to="/omega-blog" className="bloglist-img-wrap">
+        <Link to="/how-to-use-total-wellness-trio-pro-optimal-health-morning-star-mart" className="bloglist-img-wrap">
           <img src={heroImg2} className="bloglist-thumb" alt="Blog Thumbnail" />
         </Link>
 
@@ -88,7 +89,7 @@ const BlogList = () => {
       </div>
 
       <div className="bloglist-item">
-        <Link to="/omega-blog" className="bloglist-img-wrap">
+        <Link to="/xtreme-booster-natural-testosterone-support-men" className="bloglist-img-wrap">
           <img src={heroImg3} className="bloglist-thumb" alt="Blog Thumbnail" />
         </Link>
 
@@ -109,6 +110,29 @@ const BlogList = () => {
             production. Stress, processed foods, sedentary lifestyles, and aging
             can all contribute to lower testosterone levels, leading to reduced
             vitality, decreased muscle mass, low energy, and even mood swings.
+          </p>
+        </div>
+      </div>
+      
+
+       <div className="bloglist-item">
+        <Link to="/vitamin-c-chewable-tablets-benefits-immunity-skin-health" className="bloglist-img-wrap">
+          <img src={heroImg4} className="bloglist-thumb" alt="Blog Thumbnail" />
+        </Link>
+
+        <div className="bloglist-content">
+          <h2 className="bloglist-title">
+            <Link
+              to="/vitamin-c-chewable-tablets-benefits-immunity-skin-health
+"
+            >
+            Vitamin C Chewable Tablets: Benefits for Immunity, Skin & Overall Health | Morning Star Mart
+            </Link>
+          </h2>
+
+          <p className="bloglist-desc">
+           Choosing the right plywood is one of the most important decisions when planning your home interiors. Whether it’s for furniture, wardrobes, or cabinets, the plywood you select directly impacts durability, aesthetics, and overall functionality. With so many options available, from different types of plywood, plywood grades, and plywood thicknesses, it can be challenging to make the right choice.
+
           </p>
         </div>
       </div>
