@@ -40,14 +40,39 @@ const createOrder = async (req, res) => {
   try {
     const data = req.body;
 
-    if (!data.userId)
-      return res.status(400).json({ success: false, message: "userId required" });
+    if (!data.userId) {
+      return res.status(400).json({
+        success: false,
+        message: "userId required",
+      });
+    }
 
-    // Generate Order ID but DO NOT save into DB
+    // 1️⃣ Generate Order ID
     const { nextNumber, formattedOrderId } = await generateOrderNumber();
 
-    const amountLKR = Math.round(Number(data.total) * 100);
+    // 2️⃣ BACKEND VALIDATION (IMPORTANT)
+    const backendSubtotal = data.items.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0
+    );
 
+    const backendShipping = data.shippingFee || 0;
+    const couponDiscount = data.coupon?.discount || 0;
+
+    const backendTotal = backendSubtotal + backendShipping - couponDiscount;
+
+    // ❌ Reject if frontend total is manipulated
+    if (backendTotal !== data.total) {
+      return res.status(400).json({
+        success: false,
+        message: "Order amount mismatch",
+      });
+    }
+
+    // 3️⃣ Use BACKEND total for payment
+    const amountLKR = Math.round(backendTotal * 100);
+
+    // 4️⃣ Genie payload
     const payload = {
       amount: amountLKR,
       currency: "LKR",
@@ -68,9 +93,12 @@ const createOrder = async (req, res) => {
       paymentUrl: response.data.shortUrl,
       orderId: formattedOrderId,
       transactionId: response.data.id,
-      orderPayload: data  // Will be used in webhook
+      orderPayload: {
+        ...data,
+        subtotal: backendSubtotal,
+        total: backendTotal,
+      },
     });
-
   } catch (err) {
     console.error("🔥 Online Order Error:", err.message);
     return res.status(500).json({ success: false, error: err.message });

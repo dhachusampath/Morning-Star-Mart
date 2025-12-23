@@ -12,7 +12,7 @@ router.post("/create", couponCtrl.createCoupon);
 // ----------------------------
 // APPLY COUPON (USER MUST BE LOGGED IN)
 // ----------------------------
-router.post("/apply", auth, couponCtrl.applyCoupon);
+router.post("/apply",couponCtrl.applyCoupon);
 
 router.get("/all", couponCtrl.getCoupon);
 

@@ -86,13 +86,6 @@ exports.updateQuantity = async (req, res) => {
     if (!productId)
       return res.status(400).json({ success: false, msg: "Missing productId" });
 
-    const newQty = Number(quantity);
-    if (newQty < 1)
-      return res
-        .status(400)
-        .json({ success: false, msg: "Quantity must be >= 1" });
-
-    // ✅ FIX
     const cart = await Cart.findOne({ userId });
     if (!cart)
       return res.status(404).json({ success: false, msg: "Cart not found" });
@@ -100,20 +93,32 @@ exports.updateQuantity = async (req, res) => {
     const item = cart.cartItems.find(
       (i) => i.productId.toString() === productId
     );
-
     if (!item)
-      return res
-        .status(404)
-        .json({ success: false, msg: "Product not in cart" });
+      return res.status(404).json({ success: false, msg: "Item not found" });
 
-    item.quantity = newQty;
+    const product = await Product.findById(productId);
+    if (!product)
+      return res.status(404).json({ success: false, msg: "Product not found" });
+
+    // 🔥 ABSOLUTE STOCK ENFORCEMENT
+    if (quantity > product.stock) {
+      item.quantity = product.stock;
+    } else if (quantity < 1) {
+      item.quantity = 1;
+    } else {
+      item.quantity = quantity;
+    }
 
     await cart.save();
 
-    return res.json({ success: true, cart });
+    return res.json({
+      success: true,
+      quantity: item.quantity,
+      stock: product.stock,
+    });
   } catch (err) {
     console.error("Update Quantity Error:", err);
-    return res.status(500).json({ success: false, msg: err.message });
+    return res.status(500).json({ success: false, msg: "Server error" });
   }
 };
 

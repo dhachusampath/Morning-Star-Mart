@@ -197,18 +197,14 @@ const resetPassword = async (req, res) => {
   }
 };
 
-
-
-const getAllUsers = async(req,res) =>{
-  try{
+const getAllUsers = async (req, res) => {
+  try {
     const users = await User.find().select("-password");
-    res.json({success:true,users});
+    res.json({ success: true, users });
+  } catch (err) {
+    res.status(500).json({ success: false, message: "Failed to load Users" });
   }
-  catch(err){
-    res.status(500).json({success:false,message:"Failed to load Users"});
-
-  }
-}
+};
 
 /* ================================
    GOOGLE AUTH
@@ -226,7 +222,9 @@ const googleAuth = async (req, res) => {
     const { sub: googleId, email, name, picture, email_verified } = payload;
 
     if (!email_verified) {
-      return res.status(400).json({ success: false, msg: "Google email not verified" });
+      return res
+        .status(400)
+        .json({ success: false, msg: "Google email not verified" });
     }
 
     // Check if user exists
@@ -281,7 +279,6 @@ const googleAuth = async (req, res) => {
         picture: newUser.profileImage,
       },
     });
-
   } catch (error) {
     console.error("Google auth error:", error);
     return res.status(500).json({
@@ -290,7 +287,6 @@ const googleAuth = async (req, res) => {
     });
   }
 };
-
 
 /* ================================
    PROFILE SECTION
@@ -356,7 +352,6 @@ const addBilling = async (req, res) => {
     const user = await User.findById(req.userId);
 
     const newAddress = {
-
       country: req.body.country,
       state: req.body.state,
       address: req.body.address,
@@ -376,7 +371,6 @@ const addBilling = async (req, res) => {
     res.status(500).json({ success: false, msg: "Failed to add address" });
   }
 };
-
 
 const updateBilling = async (req, res) => {
   try {
@@ -417,13 +411,34 @@ const deleteBilling = async (req, res) => {
 ================================ */
 const guestLogin = async (req, res) => {
   try {
-    // Create unique guest identity
+    // 🔁 Resume guest session if token exists
+    const authHeader = req.headers.authorization;
+    if (authHeader) {
+      const token = authHeader.split(" ")[1];
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+      const user = await User.findById(decoded.id);
+      if (user && user.isGuest) {
+        return res.json({
+          success: true,
+          msg: "Guest session resumed",
+          token,
+          user: {
+            id: user._id,
+            email: user.email,
+            isGuest: true,
+          },
+        });
+      }
+    }
+
+    // 🆕 Create new guest
     const guestId = `guest_${Date.now()}`;
 
     const guestUser = await User.create({
       fullName: "Guest User",
       email: `${guestId}@guest.morningmart`,
-      password: guestId, // auto-hashed
+      password: guestId,
       isGuest: true,
       isVerified: true,
     });
@@ -436,20 +451,15 @@ const guestLogin = async (req, res) => {
       token,
       user: {
         id: guestUser._id,
-        fullName: guestUser.fullName,
         email: guestUser.email,
         isGuest: true,
       },
     });
-  } catch (error) {
-    console.error("Guest login error:", error);
-    res.status(500).json({
-      success: false,
-      msg: "Guest login failed",
-    });
+  } catch (err) {
+    console.error("Guest login error:", err);
+    res.status(500).json({ success: false });
   }
 };
-
 
 /* ================================
    EXPORT ALL FUNCTIONS
@@ -461,7 +471,7 @@ module.exports = {
   verifyOtp,
   resetPassword,
   googleAuth,
-  guestLogin,
+
 
   getProfile,
   updateProfile,
@@ -471,5 +481,6 @@ module.exports = {
   addBilling,
   updateBilling,
   deleteBilling,
-  getAllUsers
+  getAllUsers,
+  guestLogin
 };

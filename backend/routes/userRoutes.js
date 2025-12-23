@@ -8,7 +8,7 @@ const {
   verifyOtp,
   resetPassword,
   googleAuth,
-   guestLogin,
+
   getProfile,
   updateProfile,
   updateProfileImage,
@@ -18,6 +18,7 @@ const {
   updateBilling,
   deleteBilling,
   getAllUsers,
+  guestLogin
 } = require("../controllers/userController");
 
 const auth = require("../middleware/authMiddleware");
