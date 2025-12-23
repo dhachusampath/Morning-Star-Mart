@@ -5,7 +5,7 @@ import heroImg from "../../../Components/Product/blogss.jpeg";
 const BlogPage4 = () => {
   useEffect(() => {
     document.title =
-      "Vitamin C Chewable Tablets: Benefits for Immunity, Skin & Overall Health | Morning Star Mart";
+      "Vitamin C Chewable Tablets – Immunity & Health | Morning Star Mart";
 
     const metaDesc = document.querySelector("meta[name='description']");
     if (metaDesc) {
