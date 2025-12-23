@@ -66,6 +66,15 @@ const CheckoutPage = () => {
 
 
   useEffect(() => {
+  const storedUser = localStorage.getItem("user");
+  if (!storedUser) {
+    toast.info("Redirecting to cart...");
+    navigate("/cart");
+  }
+}, []);
+
+
+  useEffect(() => {
     if (sameAsShipping) {
       setBilling({ ...shipping });
     }
@@ -127,11 +136,18 @@ const total = subtotal + shippingFee - couponDiscount;
   // ----------------------------
   const handleSubmit = async (e) => {
     e.preventDefault();
+      const storedUser = JSON.parse(localStorage.getItem("user"));
+
+  if (!storedUser) {
+    toast.error("User session expired. Please refresh the page.");
+    return;
+  }
+
     setLoading(true);
 
     try {
-      const payload = {
-  userId: storedUser?.id,
+  const payload = {
+  userId: storedUser.id, // ✅ FIXED
   items,
   shipping,
   billing,
@@ -139,12 +155,16 @@ const total = subtotal + shippingFee - couponDiscount;
   shippingFee,
   tax,
   coupon: appliedCoupon
-    ? { code: appliedCoupon.code, discount: couponDiscount }
+    ? {
+        code: appliedCoupon.code,
+        discount: couponDiscount,
+      }
     : null,
   total,
   paymentMethod,
-  email: storedUser?.email || "guest@morningmart.com",
+  email: storedUser.email || "guest@morningmart.com",
 };
+
 
 
       // ⭐ COD FLOW
