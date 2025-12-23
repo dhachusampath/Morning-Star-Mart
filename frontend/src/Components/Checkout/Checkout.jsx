@@ -6,13 +6,13 @@ import axios from "axios";
 import "./Checkout.css";
 import { useUser } from "../../Context/UserContext";
 
-
 const CheckoutPage = () => {
-
-  const { API_BASE_URL  } = useUser();
-  const { items, getCartTotal } = useCart();  // ⭐ removed clearCart
+  const { API_BASE_URL } = useUser();
+  const { items, getCartTotal } = useCart(); // ⭐ removed clearCart
   const { user } = useUser();
   const navigate = useNavigate();
+  const[coupons,setCoupons] = useState([]);
+  const[showCoupons,setShowCoupons] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("ONLINE"); // ONLINE | COD
@@ -47,6 +47,24 @@ const CheckoutPage = () => {
 
   const [sameAsShipping, setSameAsShipping] = useState(true);
 
+
+
+  useEffect(() =>{
+  const fetchCoupons = async() =>{
+    try{
+    const res = await axios.get(`${API_BASE_URL}/api/coupons/all`);
+    if(res.data.success){
+      setCoupons(res.data.coupons);
+    }
+    }
+    catch(err){
+    console.error("Failed to load coupons");
+    }
+  }
+  fetchCoupons();
+  })
+
+
   useEffect(() => {
     if (sameAsShipping) {
       setBilling({ ...shipping });
@@ -68,14 +86,30 @@ const CheckoutPage = () => {
   // ----------------------------
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState(null);
-  const [showCoupons, setShowCoupons] = useState(false);
 
-  const COUPONS = [];
 
-  const applyCoupon = () => {
-    const match = COUPONS.find((c) => c.code === couponInput.toUpperCase());
-    setAppliedCoupon(match || null);
-  };
+const applyCoupon = async (couponCode) => {
+  try {
+    const res = await axios.post(`${API_BASE_URL}/api/coupons/apply`, {
+      code: couponCode,
+      subtotal,
+    });
+
+    if (!res.data.success) {
+      alert(res.data.msg);
+      return;
+    }
+
+    setAppliedCoupon({
+      code: res.data.coupon.code,
+      discount: res.data.discount,
+    });
+
+    setShowCoupons(false);
+  } catch (error) {
+    alert("Failed to apply coupon");
+  }
+};
 
   // ----------------------------
   // PRICING (NO TAX - TAX INCLUDED)
@@ -83,16 +117,10 @@ const CheckoutPage = () => {
   const subtotal = getCartTotal();
   const shippingFee = paymentMethod === "COD" ? 250 : 0; // COD Only
   const tax = 0;
+const couponDiscount = appliedCoupon?.discount || 0;
 
-  let couponDiscount = 0;
-  if (appliedCoupon) {
-    couponDiscount =
-      appliedCoupon.type === "percent"
-        ? Math.round((subtotal * appliedCoupon.value) / 100)
-        : appliedCoupon.value;
-  }
+const total = subtotal + shippingFee - couponDiscount;
 
-  const total = subtotal + shippingFee - couponDiscount;
 
   // ----------------------------
   // SUBMIT PAYMENT
@@ -103,24 +131,28 @@ const CheckoutPage = () => {
 
     try {
       const payload = {
-        userId: user?._id || user?.id || null,
-        items,
-        shipping,
-        billing,
-        subtotal,
-        shippingFee,
-        tax,
-        coupon: appliedCoupon
-          ? { code: appliedCoupon.code, discount: couponDiscount }
-          : null,
-        total,
-        paymentMethod,
-        email: user?.email || "guest@example.com",
-      };
+  userId: storedUser?.id,
+  items,
+  shipping,
+  billing,
+  subtotal,
+  shippingFee,
+  tax,
+  coupon: appliedCoupon
+    ? { code: appliedCoupon.code, discount: couponDiscount }
+    : null,
+  total,
+  paymentMethod,
+  email: storedUser?.email || "guest@morningmart.com",
+};
+
 
       // ⭐ COD FLOW
       if (paymentMethod === "COD") {
-        const res = await axios.post(`${API_BASE_URL}/api/orders/create-cod`, payload);
+        const res = await axios.post(
+          `${API_BASE_URL}/api/orders/create-cod`,
+          payload
+        );
 
         if (!res.data.success) {
           alert("COD Order failed");
@@ -128,14 +160,17 @@ const CheckoutPage = () => {
           return;
         }
 
-const codOrderId = res.data.orderId;
+        const codOrderId = res.data.orderId;
 
-navigate(`/order-success?orderId=${codOrderId}`);
+        navigate(`/order-success?orderId=${codOrderId}`);
         return;
       }
 
       // ⭐ ONLINE PAYMENT (Genie)
-      const res = await axios.post(`${API_BASE_URL}/api/orders/create`, payload);
+      const res = await axios.post(
+        `${API_BASE_URL}/api/orders/create`,
+        payload
+      );
 
       if (!res.data.success) {
         alert("Order failed");
@@ -144,7 +179,6 @@ navigate(`/order-success?orderId=${codOrderId}`);
       }
 
       window.location.href = res.data.paymentUrl;
-
     } catch (err) {
       console.error("🔥 Checkout Error:", err);
       alert("Something went wrong");
@@ -180,31 +214,55 @@ navigate(`/order-success?orderId=${codOrderId}`);
         <div className="chk-content">
           <div className="chk-left">
             <form onSubmit={handleSubmit}>
-
               {/* SHIPPING */}
               <section className="chk-section">
-                <h2><FiMapPin /> Shipping Address</h2>
+                <h2>
+                  <FiMapPin /> Shipping Address
+                </h2>
 
                 <div className="chk-row">
                   <div className="chk-group">
                     <label>First Name *</label>
-                    <input type="text" name="firstName" required value={shipping.firstName} onChange={handleShippingChange}/>
+                    <input
+                      type="text"
+                      name="firstName"
+                      required
+                      value={shipping.firstName}
+                      onChange={handleShippingChange}
+                    />
                   </div>
 
                   <div className="chk-group">
                     <label>Last Name *</label>
-                    <input type="text" name="lastName" required value={shipping.lastName} onChange={handleShippingChange}/>
+                    <input
+                      type="text"
+                      name="lastName"
+                      required
+                      value={shipping.lastName}
+                      onChange={handleShippingChange}
+                    />
                   </div>
                 </div>
 
                 <div className="chk-group">
                   <label>Phone Number *</label>
-                  <input type="tel" name="phone" required value={shipping.phone} onChange={handleShippingChange}/>
+                  <input
+                    type="tel"
+                    name="phone"
+                    required
+                    value={shipping.phone}
+                    onChange={handleShippingChange}
+                  />
                 </div>
 
                 <div className="chk-group">
                   <label>Country *</label>
-                  <select name="country" required value={shipping.country} onChange={handleShippingChange}>
+                  <select
+                    name="country"
+                    required
+                    value={shipping.country}
+                    onChange={handleShippingChange}
+                  >
                     <option value="">Select Country</option>
                     <option value="Sri Lanka">Sri Lanka</option>
                   </select>
@@ -212,58 +270,111 @@ navigate(`/order-success?orderId=${codOrderId}`);
 
                 <div className="chk-group">
                   <label>State *</label>
-                  <input type="text" name="state" required value={shipping.state} onChange={handleShippingChange}/>
+                  <input
+                    type="text"
+                    name="state"
+                    required
+                    value={shipping.state}
+                    onChange={handleShippingChange}
+                  />
                 </div>
 
                 <div className="chk-group">
                   <label>Address *</label>
-                  <input type="text" name="address" required value={shipping.address} onChange={handleShippingChange}/>
+                  <input
+                    type="text"
+                    name="address"
+                    required
+                    value={shipping.address}
+                    onChange={handleShippingChange}
+                  />
                 </div>
 
                 <div className="chk-row">
                   <div className="chk-group">
                     <label>City *</label>
-                    <input type="text" name="city" required value={shipping.city} onChange={handleShippingChange}/>
+                    <input
+                      type="text"
+                      name="city"
+                      required
+                      value={shipping.city}
+                      onChange={handleShippingChange}
+                    />
                   </div>
 
                   <div className="chk-group">
                     <label>Postal Code *</label>
-                    <input type="text" name="postalCode" required value={shipping.postalCode} onChange={handleShippingChange}/>
+                    <input
+                      type="text"
+                      name="postalCode"
+                      required
+                      value={shipping.postalCode}
+                      onChange={handleShippingChange}
+                    />
                   </div>
                 </div>
               </section>
 
               {/* BILLING SAME AS SHIPPING */}
               <div className="chk-checkbox">
-                <input type="checkbox" checked={sameAsShipping} onChange={() => setSameAsShipping(!sameAsShipping)}/>
+                <input
+                  type="checkbox"
+                  checked={sameAsShipping}
+                  onChange={() => setSameAsShipping(!sameAsShipping)}
+                />
                 <label>Billing address same as shipping</label>
               </div>
 
               {/* BILLING SECTION */}
               {!sameAsShipping && (
                 <section className="chk-section">
-                  <h2><FiUser /> Billing Address</h2>
+                  <h2>
+                    <FiUser /> Billing Address
+                  </h2>
 
                   <div className="chk-row">
                     <div className="chk-group">
                       <label>First Name *</label>
-                      <input type="text" name="firstName" required value={billing.firstName} onChange={handleBillingChange}/>
+                      <input
+                        type="text"
+                        name="firstName"
+                        required
+                        value={billing.firstName}
+                        onChange={handleBillingChange}
+                      />
                     </div>
 
                     <div className="chk-group">
                       <label>Last Name *</label>
-                      <input type="text" name="lastName" required value={billing.lastName} onChange={handleBillingChange}/>
+                      <input
+                        type="text"
+                        name="lastName"
+                        required
+                        value={billing.lastName}
+                        onChange={handleBillingChange}
+                      />
                     </div>
                   </div>
 
                   <div className="chk-group">
                     <label>Phone *</label>
-                    <input type="tel" name="phone" required value={billing.phone} onChange={handleBillingChange}/>
+                    <input
+                      type="tel"
+                      name="phone"
+                      required
+                      value={billing.phone}
+                      onChange={handleBillingChange}
+                    />
                   </div>
 
                   <div className="chk-group">
                     <label>Country *</label>
-                    <select name="country" required value={billing.country} onChange={handleBillingChange}>
+                    <select
+                      name="country"
+                      required
+                      value={billing.country}
+                      onChange={handleBillingChange}
+                    >
                       <option value="">Select Country</option>
                       <option value="Sri Lanka">Sri Lanka</option>
                     </select>
@@ -271,23 +382,47 @@ navigate(`/order-success?orderId=${codOrderId}`);
 
                   <div className="chk-group">
                     <label>State *</label>
-                    <input type="text" name="state" required value={billing.state} onChange={handleBillingChange}/>
+                    <input
+                      type="text"
+                      name="state"
+                      required
+                      value={billing.state}
+                      onChange={handleBillingChange}
+                    />
                   </div>
 
                   <div className="chk-group">
                     <label>Address *</label>
-                    <input type="text" name="address" required value={billing.address} onChange={handleBillingChange}/>
+                    <input
+                      type="text"
+                      name="address"
+                      required
+                      value={billing.address}
+                      onChange={handleBillingChange}
+                    />
                   </div>
 
                   <div className="chk-row">
                     <div className="chk-group">
                       <label>City *</label>
-                      <input type="text" name="city" required value={billing.city} onChange={handleBillingChange}/>
+                      <input
+                        type="text"
+                        name="city"
+                        required
+                        value={billing.city}
+                        onChange={handleBillingChange}
+                      />
                     </div>
 
                     <div className="chk-group">
                       <label>Postal Code *</label>
-                      <input type="text" name="postalCode" required value={billing.postalCode} onChange={handleBillingChange}/>
+                      <input
+                        type="text"
+                        name="postalCode"
+                        required
+                        value={billing.postalCode}
+                        onChange={handleBillingChange}
+                      />
                     </div>
                   </div>
                 </section>
@@ -298,58 +433,86 @@ navigate(`/order-success?orderId=${codOrderId}`);
                 <h3>Payment Method</h3>
 
                 <label className="chk-pay-option">
-                  <input type="radio" value="ONLINE" checked={paymentMethod === "ONLINE"} onChange={() => setPaymentMethod("ONLINE")}/>
+                  <input
+                    type="radio"
+                    value="ONLINE"
+                    checked={paymentMethod === "ONLINE"}
+                    onChange={() => setPaymentMethod("ONLINE")}
+                  />
                   Online Payment (Genie)
                 </label>
 
                 <label className="chk-pay-option">
-                  <input type="radio" value="COD" checked={paymentMethod === "COD"} onChange={() => setPaymentMethod("COD")}/>
+                  <input
+                    type="radio"
+                    value="COD"
+                    checked={paymentMethod === "COD"}
+                    onChange={() => setPaymentMethod("COD")}
+                  />
                   Cash on Delivery (COD)
                 </label>
 
                 {paymentMethod === "COD" && (
-                  <p className="chk-cod-note">Shipping charge applies for COD. Tax included.</p>
+                  <p className="chk-cod-note">
+                    Shipping charge applies for COD. Tax included.
+                  </p>
                 )}
               </div>
 
-              <button className="chk-place-btn" type="submit" disabled={loading}>
+              <button
+                className="chk-place-btn"
+                type="submit"
+                disabled={loading}
+              >
                 {loading
                   ? "Processing..."
                   : paymentMethod === "COD"
                   ? `Place Order (COD)`
                   : `Proceed to Pay Rs.${total}`}
               </button>
-
             </form>
           </div>
 
           {/* RIGHT SUMMARY */}
           <div className="chk-right">
             <div className="chk-coupon-box">
-              <h3><FiGift /> Apply Coupon</h3>
+         
+  <h3><FiGift /> Available Coupons</h3>
 
-              <div className="chk-coupon-row">
-                <input type="text" placeholder="Enter coupon..." value={couponInput} onChange={(e)=>setCouponInput(e.target.value)} />
-                <button onClick={applyCoupon}>Apply</button>
-              </div>
+  <button
+    className="chk-view-coupon"
+    type="button"
+    onClick={() => setShowCoupons(!showCoupons)}
+  >
+    View Coupons
+  </button>
 
-              <button className="chk-view-coupon" onClick={() => setShowCoupons(!showCoupons)}>
-                View Coupons
-              </button>
+  {showCoupons && (
+    <div className="chk-coupon-list">
+      {coupons.length === 0 && <p>No coupons available</p>}
 
-              {showCoupons && (
-                <div className="chk-coupon-list">
-                  {COUPONS.map((c, i) => (
-                    <div key={i} className="chk-coupon-item" onClick={() => {setCouponInput(c.code); setShowCoupons(false);} }>
-                      <strong>{c.code}</strong> — {c.description}
-                    </div>
-                  ))}
-                </div>
-              )}
+      {coupons.map((c) => (
+        <div
+          key={c._id}
+          className="chk-coupon-item"
+          onClick={() => applyCoupon(c.code)}
+        >
+          <strong>{c.code}</strong>
+          <span>
+            {c.type === "percent"
+              ? `${c.value}% OFF`
+              : `Rs.${c.value} OFF`}
+          </span>
+        </div>
+      ))}
+    </div>
+  )}
 
-              {appliedCoupon && (
-                <p className="chk-coupon-applied">Applied: <strong>{appliedCoupon.code}</strong></p>
-              )}
+  {appliedCoupon && (
+    <p className="chk-coupon-applied">
+      Applied: <strong>{appliedCoupon.code}</strong>
+    </p>
+  )}
             </div>
 
             <h3>Order Summary</h3>
@@ -361,10 +524,14 @@ navigate(`/order-success?orderId=${codOrderId}`);
 
                   <div>
                     <h4>{item.name}</h4>
-                    <p>Rs.{item.price} × {item.quantity}</p>
+                    <p>
+                      Rs.{item.price} × {item.quantity}
+                    </p>
                   </div>
 
-                  <span className="chk-item-total">Rs.{item.price * item.quantity}</span>
+                  <span className="chk-item-total">
+                    Rs.{item.price * item.quantity}
+                  </span>
                 </div>
               ))}
             </div>
@@ -376,7 +543,9 @@ navigate(`/order-success?orderId=${codOrderId}`);
               </div>
 
               <div className="chk-total-row">
-                <span>Shipping {paymentMethod === "COD" ? "(COD Only)" : ""}</span>
+                <span>
+                  Shipping {paymentMethod === "COD" ? "(COD Only)" : ""}
+                </span>
                 <span>Rs.{shippingFee}</span>
               </div>
 
@@ -397,7 +566,6 @@ navigate(`/order-success?orderId=${codOrderId}`);
                 <span>Rs.{total}</span>
               </div>
             </div>
-
           </div>
         </div>
       </div>

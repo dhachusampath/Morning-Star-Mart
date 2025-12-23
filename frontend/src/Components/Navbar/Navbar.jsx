@@ -327,9 +327,12 @@ useEffect(() => {
                     <div className="ecom-navbar__user-avatar">
                       <FiUser className="ecom-navbar__user-icon" />
                     </div>
-                    <span className="ecom-navbar__user-name">
-                      {user.fullName.split(" ")[0]}
-                    </span>
+              <span className="ecom-navbar__user-name">
+  {user?.fullName
+    ? user.fullName.split(" ")[0]
+    : "Guest"}
+</span>
+
                     <FiChevronDown
                       className={`ecom-navbar__dropdown-arrow ${
                         isUserDropdownOpen
@@ -346,9 +349,10 @@ useEffect(() => {
                           <FiUser className="ecom-navbar__dropdown-user-icon" />
                         </div>
                         <div className="ecom-navbar__dropdown-user-info">
-                          <div className="ecom-navbar__dropdown-user-name">
-                            {user.fullName}
-                          </div>
+                        <div className="ecom-navbar__dropdown-user-name">
+  {user?.fullName || "Guest User"}
+</div>
+
                           <div className="ecom-navbar__dropdown-user-email">
                             {user.email}
                           </div>
@@ -548,9 +552,10 @@ useEffect(() => {
                     <div className="ecom-navbar__mobile-user-name">
                       Welcome, {user.fullName}
                     </div>
-                    <div className="ecom-navbar__mobile-user-email">
-                      {user.email}
-                    </div>
+                  <div className="ecom-navbar__mobile-user-name">
+  Welcome, {user?.fullName || "Guest"}
+</div>
+
                   </div>
 
                   <a

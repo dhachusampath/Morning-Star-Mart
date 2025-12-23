@@ -126,52 +126,39 @@ export const CartProvider = ({ children }) => {
   // ----------------------------------------------------------------------
   // ⭐ ADD TO CART
   // ----------------------------------------------------------------------
-  const addToCart = async (product) => {
-    const token = localStorage.getItem("token");
+ const addToCart = async (product) => {
+  let token = localStorage.getItem("token");
 
-    const existing = state.items.find((i) => i.id === product.id);
+  if (!token) {
+    const res = await axios.post(
+      `${API_BASE_URL}/api/auth/guest-login`
+    );
+    token = res.data.token;
+    localStorage.setItem("token", token);
+    localStorage.setItem("user", JSON.stringify(res.data.user));
+  }
 
-    // STOCK CHECK
-    if (existing) {
-      if (existing.quantity + product.quantity > existing.stock) {
-        toast.error(`Only ${existing.stock} items left`);
-        return;
-      }
-    } else {
-      if (product.quantity > product.stock) {
-        toast.error(`Only ${product.stock} items left`);
-        return;
-      }
-    }
+  await axios.post(
+    `${API_BASE_URL}/api/cart/add`,
+    {
+      productId: product.id,
+      quantity: product.quantity,
+      image: product.image,
+    },
+    { headers: { Authorization: `Bearer ${token}` } }
+  );
 
-    // BACKEND UPDATE
-    if (token) {
-      try {
-        await axios.post(
-          `${API_BASE_URL}/api/cart/add`,
-          {
-            productId: product.id,
-            quantity: product.quantity,
-            image: product.image,
-          },
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-      } catch (err) {
-        console.log("Add to cart API error:", err);
-      }
-    }
+  dispatch({
+    type: "ADD_TO_CART",
+    payload: {
+      ...product,
+      stock: product.stock,
+    },
+  });
 
-    // LOCAL UPDATE
-    dispatch({
-      type: "ADD_TO_CART",
-      payload: {
-        ...product,
-        stock: product.stock,
-      },
-    });
+  toast.success("Added to cart");
+};
 
-    toast.success("Added to cart");
-  };
 
   // ----------------------------------------------------------------------
   // ⭐ UPDATE QUANTITY
