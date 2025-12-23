@@ -211,8 +211,7 @@ const from = location.state?.from || "/";
     }
   };
 
-
-  const handleGuestLogin = async () => {
+const handleGuestLogin = async () => {
   try {
     setLoading(true);
 
@@ -221,7 +220,14 @@ const from = location.state?.from || "/";
     );
 
     if (res.data.success) {
-      login(res.data.user, res.data.token);
+      login(
+        {
+          ...res.data.user,
+          isGuest: true,
+        },
+        res.data.token
+      );
+
       navigate(from, { replace: true });
     }
   } catch (err) {
@@ -230,6 +236,7 @@ const from = location.state?.from || "/";
     setLoading(false);
   }
 };
+
 
 
   // RESET PASSWORD

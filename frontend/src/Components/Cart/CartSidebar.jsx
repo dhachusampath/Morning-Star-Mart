@@ -17,7 +17,6 @@ const CartSidebar = () => {
   } = useCart();
 
   const navigate = useNavigate();
-  const { isAuthenticated } = useUser();
 
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
@@ -31,14 +30,20 @@ const CartSidebar = () => {
   const handleProceedToCheckout = async () => {
     closeCart();
 
-    if (!isAuthenticated) {
-    navigate("/account", { state: { from: "/checkout" } });
-
-      return;
-    }
-
     try {
-      const token = localStorage.getItem("token");
+      let token = localStorage.getItem("token");
+
+      // ⭐ AUTO CREATE GUEST IF NO TOKEN
+      if (!token) {
+        const res = await fetch(
+          `${import.meta.env.VITE_API_BASE_URL}/api/auth/guest-login`,
+          { method: "POST" }
+        );
+        const data = await res.json();
+        token = data.token;
+        localStorage.setItem("token", token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+      }
 
       const res = await fetch(
         `${import.meta.env.VITE_API_BASE_URL}/api/cart/validate-stock`,
@@ -59,20 +64,11 @@ const CartSidebar = () => {
 
       const data = await res.json();
 
-      // ❌ Stock problem
       if (!data.success) {
-        // Backend sends updatedQty values
-        if (data.updatedCart) {
-          data.updatedCart.forEach((p) => {
-            updateQuantityBackend(p.productId, p.quantity);
-          });
-        }
-
         toast.error("Stock changed while you were shopping");
         return;
       }
 
-      // 🚀 All good, go checkout
       navigate("/checkout");
     } catch (err) {
       toast.error("Network error. Try again.");
