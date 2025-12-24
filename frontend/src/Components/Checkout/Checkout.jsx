@@ -47,9 +47,6 @@ const CheckoutPage = () => {
 
   const [sameAsShipping, setSameAsShipping] = useState(true);
 
-console.log("USER ID:", req.userId);
-console.log("ITEMS:", data.items);
-
 
   useEffect(() =>{
   const fetchCoupons = async() =>{
