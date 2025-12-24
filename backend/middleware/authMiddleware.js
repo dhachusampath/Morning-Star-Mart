@@ -15,8 +15,12 @@ module.exports = (req, res, next) => {
       process.env.JWT_SECRET || "fallback-secret-key"
     );
 
-    // ⭐ FIXED LINE
-    req.userId = decoded.id;
+    // ✅ SUPPORT BOTH TOKEN TYPES
+    req.userId = decoded.userId || decoded.id;
+
+    if (!req.userId) {
+      return res.status(401).json({ msg: "Invalid token payload" });
+    }
 
     next();
   } catch (error) {
