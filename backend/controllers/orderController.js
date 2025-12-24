@@ -3,6 +3,8 @@
 const axios = require("axios");
 const Order = require("../models/OrderModel");
 const Product = require('../models/ProductModel');
+const Coupon = require("../models/CouponModel");
+
 const dotenv = require("dotenv");
 
 // ⭐ Correct email functions
@@ -127,6 +129,21 @@ const deductStockFromOrder = async (items) => {
 
 
 const createOrderCOD = async (req, res) => {
+  if (data.coupon?.code) {
+  await Coupon.updateOne(
+    { code: data.coupon.code },
+    {
+      $push: {
+        usedBy: {
+          userId: req.userId,
+          email: data.email
+        }
+      }
+    }
+  );
+}
+
+  
   try {
     const data = req.body;
 
@@ -219,6 +236,20 @@ const verifyPayment = async (req, res) => {
 
 
 const paymentWebhook = async (req, res) => {
+  if (orderPayload.coupon?.code) {
+  await Coupon.updateOne(
+    { code: orderPayload.coupon.code },
+    {
+      $push: {
+        usedBy: {
+          userId: orderPayload.userId,
+          email: orderPayload.email
+        }
+      }
+    }
+  );
+}
+
   try {
     const { transactionId, state, customerReference, orderPayload } = req.body;
 

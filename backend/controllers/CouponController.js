@@ -23,38 +23,60 @@ exports.applyCoupon = async (req, res) => {
   try {
     const { code, subtotal } = req.body;
 
-    if (!code || !subtotal) {
-      return res.json({ success: false, msg: "Invalid request" });
+    // Identify user / guest
+    const userId = req.userId || null;
+    const email = req.body.email || null;
+
+    const coupon = await Coupon.findOne({ code });
+
+    if (!coupon)
+      return res.json({ success: false, msg: "Invalid coupon code" });
+
+    if (!coupon.isActive)
+      return res.json({ success: false, msg: "Coupon is inactive" });
+
+    if (new Date(coupon.expiresAt) < new Date())
+      return res.json({ success: false, msg: "Coupon expired" });
+
+    if (subtotal < coupon.minAmount)
+      return res.json({
+        success: false,
+        msg: `Minimum order amount is Rs.${coupon.minAmount}`
+      });
+
+    // 🔥 CHECK IF USER / GUEST ALREADY USED
+    const alreadyUsed = coupon.usedBy.some(
+      (u) =>
+        (userId && u.userId === userId) ||
+        (email && u.email === email)
+    );
+
+    if (alreadyUsed) {
+      return res.json({
+        success: false,
+        msg: "You have already used this coupon"
+      });
     }
 
-    const coupon = await Coupon.findOne({
-      code: code.toUpperCase(),
-      isActive: true,
-      expiresAt: { $gte: new Date() },
-    });
+    // 💰 CALCULATE DISCOUNT
+    let discount =
+      coupon.type === "percent"
+        ? (subtotal * coupon.value) / 100
+        : coupon.value;
 
-    if (!coupon) {
-      return res.json({ success: false, msg: "Invalid or expired coupon" });
+    if (coupon.maxDiscount && discount > coupon.maxDiscount) {
+      discount = coupon.maxDiscount;
     }
-
-    let discount = 0;
-
-    if (coupon.type === "percent") {
-      discount = Math.round((subtotal * coupon.value) / 100);
-    } else {
-      discount = coupon.value;
-    }
-
-    // prevent over-discount
-    discount = Math.min(discount, subtotal);
 
     return res.json({
       success: true,
       coupon,
-      discount,
+      discount
     });
+
   } catch (err) {
-    res.status(500).json({ success: false, msg: err.message });
+    console.error("❌ Apply Coupon Error:", err);
+    res.status(500).json({ success: false, msg: "Server error" });
   }
 };
 
