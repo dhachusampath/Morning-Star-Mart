@@ -1200,6 +1200,30 @@
     justify-content: center;
 }
 
+.pp-stock-status {
+  margin: 10px 0;
+  font-weight: 600;
+}
+
+.pp-stock-status.in {
+  color: #2e7d32;
+}
+
+.pp-stock-status.low {
+  color: #ff9800;
+}
+
+.pp-stock-status.out {
+  color: #d32f2f;
+}
+
+.btn-cart:disabled,
+.btn-buy:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
 .pp-slider-content {
   display: flex;
   gap: 20px;

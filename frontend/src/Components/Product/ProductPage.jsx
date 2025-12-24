@@ -513,7 +513,10 @@ const ProductPage = () => {
 
   // inside ProductPage component (replace your current handleAddToCart)
   const handleAddToCart = () => {
-    if (!product) return;
+    if (!product || product.stock <= 0) {
+      toast.error("Product is out of stock");
+      return;
+    }
 
     const imageUrl = product.mediaGallery?.[0]?.startsWith("http")
       ? product.mediaGallery[0]
@@ -836,7 +839,13 @@ const ProductPage = () => {
     }
   };
 
+  // ✅ STOCK HELPERS
+  const isOutOfStock = product.stock <= 0;
+  const isLowStock = product.stock > 0 && product.stock <= 3;
+
   return (
+    // ✅ STOCK HELPERS
+
     <div className="pp-product-page">
       <div className="pp-product-container">
         <div className="pp-image-gallery">
@@ -1006,11 +1015,10 @@ const ProductPage = () => {
           <div className="pp-action-row">
             {/* IF ITEM IN CART -> SHOW QUANTITY BOX */}
             {cartItem ? (
-              // PRODUCT ALREADY IN CART -> SHOW QUANTITY +/-
               <div className="pp-qty-box">
                 <button
                   className="qty-btn"
-                  disabled={cartItem.quantity <= 1}
+                  disabled={cartItem.quantity <= 0}
                   onClick={() => changeQuantity(cartItem.quantity - 1)}
                 >
                   -
@@ -1027,15 +1035,21 @@ const ProductPage = () => {
                 </button>
               </div>
             ) : (
-              // NOT IN CART -> SHOW ADD TO CART
-              <button className="btn-cart" onClick={handleAddToCart}>
-                Add to cart
+              <button
+                className="btn-cart"
+                disabled={isOutOfStock}
+                onClick={handleAddToCart}
+              >
+                {isOutOfStock ? "Out of Stock" : "Add to Cart"}
               </button>
             )}
 
             {/* BUY NOW ALWAYS SHOWN */}
-            <button className="btn-buy" onClick={handleBuyNowRedirect}>
-              Buy it now
+            <button className="btn-buy" onClick={handleBuyNowRedirect}
+                  disabled={isOutOfStock}
+                  
+                  >
+              {isOutOfStock ? "Out of Stock" : "Buy Now"}
             </button>
           </div>
 

@@ -119,48 +119,43 @@ const CartSidebar = () => {
                         Rs.{item.price.toLocaleString()}
                       </p>
 
-                      <div className="cart-item-quantity">
-                        {/* ➖ DECREASE */}
-                        <button
-                          onClick={() => {
-                            const newQty = Math.max(1, item.quantity - 1);
-                            updateQuantityBackend(item.id, newQty);
-                          }}
-                          className="quantity-btn"
-                        >
-                          <FiMinus size={14} />
-                        </button>
+                  <div className="cart-item-quantity">
+  <button
+    className="quantity-btn"
+    disabled={item.stock === 0 || item.quantity <= 0}
+    onClick={() => updateQuantityBackend(item.id, item.quantity - 1)}
+  >
+    <FiMinus size={14} />
+  </button>
 
-                        <span className="quantity-value">{item.quantity}</span>
+  <span className="quantity-value">
+    {item.stock === 0 ? 0 : item.quantity}
+  </span>
 
-                        {/* ➕ INCREASE */}
-                        <button
-                          onClick={() => {
-                            if (item.quantity >= item.stock) {
-                              toast.error(`Only ${item.stock} items available`);
-                              return;
-                            }
-                            updateQuantityBackend(item.id, item.quantity + 1);
-                          }}
-                          className="quantity-btn"
-                        >
-                          <FiPlus size={14} />
-                        </button>
-                      </div>
+  <button
+    className="quantity-btn"
+    disabled={item.stock === 0 || item.quantity >= item.stock}
+    onClick={() => updateQuantityBackend(item.id, item.quantity + 1)}
+  >
+    <FiPlus size={14} />
+  </button>
+</div>
 
-                      {/* ⭐ BEFORE LIMIT */}
-                      {item.quantity < item.stock && (
-                        <div className="cart-stock-info">
-                          {item.stock - item.quantity} more available
-                        </div>
-                      )}
+{item.stock === 0 ? (
+  <div className="cart-stock-warning">
+    Out of stock
+  </div>
+) : item.quantity < item.stock ? (
+  <div className="cart-stock-info">
+    
+  </div>
+) : (
+  <div className="cart-stock-warning">
+    Only {item.stock} items available
+  </div>
+)}
 
-                      {/* ❌ LIMIT REACHED */}
-                      {item.quantity >= item.stock && (
-                        <div className="cart-stock-warning">
-                          Only {item.stock} items available in stock
-                        </div>
-                      )}
+               
                     </div>
 
                     <button
