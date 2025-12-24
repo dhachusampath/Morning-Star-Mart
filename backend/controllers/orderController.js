@@ -41,17 +41,11 @@ const createOrder = async (req, res) => {
   try {
     const data = req.body;
 
-    if (!data.userId) {
-      return res.status(400).json({
-        success: false,
-        message: "userId required",
-      });
-    }
+    // ✅ TRUST JWT
+    data.userId = req.userId;
 
-    // 1️⃣ Generate Order ID
     const { nextNumber, formattedOrderId } = await generateOrderNumber();
 
-    // 2️⃣ BACKEND VALIDATION (IMPORTANT)
     const backendSubtotal = data.items.reduce(
       (sum, item) => sum + item.price * item.quantity,
       0
@@ -59,10 +53,8 @@ const createOrder = async (req, res) => {
 
     const backendShipping = data.shippingFee || 0;
     const couponDiscount = data.coupon?.discount || 0;
-
     const backendTotal = backendSubtotal + backendShipping - couponDiscount;
 
-    // ❌ Reject if frontend total is manipulated
     if (backendTotal !== data.total) {
       return res.status(400).json({
         success: false,
@@ -70,10 +62,8 @@ const createOrder = async (req, res) => {
       });
     }
 
-    // 3️⃣ Use BACKEND total for payment
     const amountLKR = Math.round(backendTotal * 100);
 
-    // 4️⃣ Genie payload
     const payload = {
       amount: amountLKR,
       currency: "LKR",
@@ -105,6 +95,7 @@ const createOrder = async (req, res) => {
     return res.status(500).json({ success: false, error: err.message });
   }
 };
+
 
 const deductStockFromOrder = async (items) => {
   for (const item of items) {

@@ -12,7 +12,7 @@ const {
 } = require("../controllers/orderController");
 
 const router = express.Router();
-
+const auth = require("../middleware/authMiddleware");
 // PAYMENT ROUTES
 router.post("/create", createOrder);
 router.get("/verify/:transactionId", verifyPayment);
