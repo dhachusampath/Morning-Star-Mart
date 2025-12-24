@@ -127,23 +127,7 @@ const deductStockFromOrder = async (items) => {
 };
 
 
-
 const createOrderCOD = async (req, res) => {
-  if (data.coupon?.code) {
-  await Coupon.updateOne(
-    { code: data.coupon.code },
-    {
-      $push: {
-        usedBy: {
-          userId: req.userId,
-          email: data.email
-        }
-      }
-    }
-  );
-}
-
-  
   try {
     const data = req.body;
 
@@ -164,19 +148,37 @@ const createOrderCOD = async (req, res) => {
       orderId: formattedOrderId,
       orderNumber: nextNumber,
       userId: req.userId,
-      email:data.email,
+      email: data.email,
+
       items: data.items,
       shipping: data.shipping,
       billing: data.billing,
+
       subtotal: data.subtotal,
       shippingFee: data.shippingFee,
       tax: data.tax,
       coupon: data.coupon,
       total: data.total,
+
       paymentMethod: "COD",
       status: "PENDING",
       shippingStatus: "PROCESSING",
     });
+
+    // 🔒 MARK COUPON USED (AFTER ORDER SUCCESS)
+    if (data.coupon?.code) {
+      await Coupon.updateOne(
+        { code: data.coupon.code },
+        {
+          $push: {
+            usedBy: {
+              userId: req.userId,
+              email: data.email,
+            },
+          },
+        }
+      );
+    }
 
     sendClientMail(order);
     sendAdminMail(order);
@@ -191,6 +193,7 @@ const createOrderCOD = async (req, res) => {
     });
   }
 };
+
 
 
 
@@ -236,20 +239,6 @@ const verifyPayment = async (req, res) => {
 
 
 const paymentWebhook = async (req, res) => {
-  if (orderPayload.coupon?.code) {
-  await Coupon.updateOne(
-    { code: orderPayload.coupon.code },
-    {
-      $push: {
-        usedBy: {
-          userId: orderPayload.userId,
-          email: orderPayload.email
-        }
-      }
-    }
-  );
-}
-
   try {
     const { transactionId, state, customerReference, orderPayload } = req.body;
 
@@ -258,32 +247,45 @@ const paymentWebhook = async (req, res) => {
     const existingOrder = await Order.findOne({ orderId: customerReference });
     if (existingOrder) return res.json({ success: true });
 
-    // 🔥 ADD THIS LINE
     await deductStockFromOrder(orderPayload.items);
-const order = await Order.create({
-  orderId: customerReference,
-  transactionId,
 
-  // ✅ EXPLICIT FIELDS ONLY
-  userId: orderPayload.userId,
-  email: orderPayload.email,
+    const order = await Order.create({
+      orderId: customerReference,
+      transactionId,
 
-  items: orderPayload.items,
-  shipping: orderPayload.shipping,
-  billing: orderPayload.billing,
+      userId: orderPayload.userId,
+      email: orderPayload.email,
 
-  subtotal: orderPayload.subtotal,
-  shippingFee: orderPayload.shippingFee,
-  tax: orderPayload.tax,
-  coupon: orderPayload.coupon,
-  total: orderPayload.total,
+      items: orderPayload.items,
+      shipping: orderPayload.shipping,
+      billing: orderPayload.billing,
 
-  paymentMethod: "ONLINE",
-  status: "PAID",
-  shippingStatus: "PROCESSING",
-  paymentVerifiedAt: new Date(),
-});
+      subtotal: orderPayload.subtotal,
+      shippingFee: orderPayload.shippingFee,
+      tax: orderPayload.tax,
+      coupon: orderPayload.coupon,
+      total: orderPayload.total,
 
+      paymentMethod: "ONLINE",
+      status: "PAID",
+      shippingStatus: "PROCESSING",
+      paymentVerifiedAt: new Date(),
+    });
+
+    // 🔒 MARK COUPON USED
+    if (orderPayload.coupon?.code) {
+      await Coupon.updateOne(
+        { code: orderPayload.coupon.code },
+        {
+          $push: {
+            usedBy: {
+              userId: orderPayload.userId,
+              email: orderPayload.email,
+            },
+          },
+        }
+      );
+    }
 
     sendClientMail(order);
     sendAdminMail(order);
