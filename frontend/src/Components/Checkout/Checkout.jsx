@@ -48,20 +48,20 @@ const CheckoutPage = () => {
   const [sameAsShipping, setSameAsShipping] = useState(true);
 
 
-  useEffect(() =>{
-  const fetchCoupons = async() =>{
-    try{
-    const res = await axios.get(`${API_BASE_URL}/api/coupons/all`);
-    if(res.data.success){
-      setCoupons(res.data.coupons);
+useEffect(() => {
+  const fetchCoupons = async () => {
+    try {
+      const res = await axios.get(`${API_BASE_URL}/api/coupons/all`);
+      if (res.data.success) {
+        setCoupons(res.data.coupons);
+      }
+    } catch (err) {
+      console.error("Failed to load coupons");
     }
-    }
-    catch(err){
-    console.error("Failed to load coupons");
-    }
-  }
+  };
+
   fetchCoupons();
-  })
+}, []); // ✅ ADD THIS
 
 
   useEffect(() => {
@@ -165,26 +165,27 @@ const handleSubmit = async (e) => {
 
     const token = localStorage.getItem("token");
 
-    if (paymentMethod === "COD") {
-      const res = await axios.post(
-        `${API_BASE_URL}/api/orders/create-cod`,
-        payload,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (!res.data.success) {
-        toast.error("COD Order failed");
-        setLoading(false);
-        return;
-      }
-
-      navigate(`/order-success?orderId=${res.data.orderId}`);
-      return;
+  if (paymentMethod === "COD") {
+  const res = await axios.post(
+    `${API_BASE_URL}/api/orders/create-cod`,
+    payload,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     }
+  );
+
+  if (!res.data.success) {
+    toast.error("COD Order failed");
+    setLoading(false);
+    return;
+  }
+
+  setLoading(false); // ✅ ADD THIS
+  navigate(`/order-success?orderId=${res.data.orderId}`);
+  return;
+}
 
     // ONLINE PAYMENT
     const res = await axios.post(
