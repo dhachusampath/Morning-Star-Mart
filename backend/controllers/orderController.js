@@ -108,40 +108,38 @@ const createOrder = async (req, res) => {
 
 const deductStockFromOrder = async (items) => {
   for (const item of items) {
-    const product = await Product.findOne({ id: item.productId });
+    const product = await Product.findById(item.productId); // ✅ FIX
 
     if (!product) {
-      throw new Error(`Product not found`);
+      throw new Error("Product not found");
     }
 
     if (product.stock < item.quantity) {
       throw new Error(`Not enough stock for ${product.title}`);
     }
 
-    // 🔥 CORE LOGIC
-    product.stock = product.stock - item.quantity;
-
+    product.stock -= item.quantity;
     await product.save();
   }
 };
+
 
 
 const createOrderCOD = async (req, res) => {
   try {
     const data = req.body;
 
-    if (!data.userId)
-      return res.status(400).json({ success: false, message: "userId required" });
+    // ✅ TRUST JWT, NOT FRONTEND
+    data.userId = req.userId;
 
     const { nextNumber, formattedOrderId } = await generateOrderNumber();
 
-    // 🔥 ADD THIS LINE
     await deductStockFromOrder(data.items);
 
     const order = await Order.create({
       orderId: formattedOrderId,
       orderNumber: nextNumber,
-      userId: data.userId,
+      userId: req.userId,
       ...data,
       paymentMethod: "COD",
       status: "PENDING",
