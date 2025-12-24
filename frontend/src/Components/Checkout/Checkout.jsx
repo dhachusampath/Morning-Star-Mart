@@ -98,9 +98,12 @@ const CheckoutPage = () => {
 
 const applyCoupon = async (couponCode) => {
   try {
+    const storedUser = JSON.parse(localStorage.getItem("user"));
+
     const res = await axios.post(`${API_BASE_URL}/api/coupons/apply`, {
       code: couponCode,
       subtotal,
+      email: storedUser?.email || "guest@morningmart.com"
     });
 
     if (!res.data.success) {
