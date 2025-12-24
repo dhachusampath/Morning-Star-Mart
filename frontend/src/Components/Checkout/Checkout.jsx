@@ -134,78 +134,76 @@ const total = subtotal + shippingFee - couponDiscount;
   // ----------------------------
   // SUBMIT PAYMENT
   // ----------------------------
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-      const storedUser = JSON.parse(localStorage.getItem("user"));
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
+  const storedUser = JSON.parse(localStorage.getItem("user"));
   if (!storedUser) {
     toast.error("User session expired. Please refresh the page.");
     return;
   }
 
-    setLoading(true);
+  setLoading(true);
 
-    try {
-  const payload = {
-  userId: storedUser.id, // ✅ FIXED
-  items,
-  shipping,
-  billing,
-  subtotal,
-  shippingFee,
-  tax,
-  coupon: appliedCoupon
-    ? {
-        code: appliedCoupon.code,
-        discount: couponDiscount,
-      }
-    : null,
-  total,
-  paymentMethod,
-  email: storedUser.email || "guest@morningmart.com",
-};
+  try {
+    const payload = {
+      items,
+      shipping,
+      billing,
+      subtotal,
+      shippingFee,
+      tax,
+      coupon: appliedCoupon
+        ? { code: appliedCoupon.code, discount: couponDiscount }
+        : null,
+      total,
+      paymentMethod,
+      email: storedUser.email || "guest@morningmart.com",
+    };
 
+    const token = localStorage.getItem("token");
 
-
-      // ⭐ COD FLOW
-      if (paymentMethod === "COD") {
-        const res = await axios.post(
-          `${API_BASE_URL}/api/orders/create-cod`,
-          payload
-        );
-
-        if (!res.data.success) {
-          alert("COD Order failed");
-          setLoading(false);
-          return;
-        }
-
-        const codOrderId = res.data.orderId;
-
-        navigate(`/order-success?orderId=${codOrderId}`);
-        return;
-      }
-
-      // ⭐ ONLINE PAYMENT (Genie)
+    if (paymentMethod === "COD") {
       const res = await axios.post(
-        `${API_BASE_URL}/api/orders/create`,
-        payload
+        `${API_BASE_URL}/api/orders/create-cod`,
+        payload,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
 
       if (!res.data.success) {
-        alert("Order failed");
+        toast.error("COD Order failed");
         setLoading(false);
         return;
       }
 
-      window.location.href = res.data.paymentUrl;
-    } catch (err) {
-      console.error("🔥 Checkout Error:", err);
-      alert("Something went wrong");
+      navigate(`/order-success?orderId=${res.data.orderId}`);
+      return;
     }
 
-    setLoading(false);
-  };
+    // ONLINE PAYMENT
+    const res = await axios.post(
+      `${API_BASE_URL}/api/orders/create`,
+      payload,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    window.location.href = res.data.paymentUrl;
+
+  } catch (err) {
+    console.error("Checkout error:", err);
+    toast.error("Something went wrong");
+  }
+
+  setLoading(false);
+};
 
   // ----------------------------
   // EMPTY CART
