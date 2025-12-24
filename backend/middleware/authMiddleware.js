@@ -15,10 +15,10 @@ module.exports = (req, res, next) => {
       process.env.JWT_SECRET || "fallback-secret-key"
     );
 
-    req.userId = decoded.userId;
+    // ⭐ FIXED LINE
+    req.userId = decoded.id;
 
     next();
-
   } catch (error) {
     return res.status(401).json({ msg: "Invalid or expired token" });
   }

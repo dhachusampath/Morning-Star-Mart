@@ -1,5 +1,6 @@
 const User = require("../models/UserModel");
 const Otp = require("../models/OtpModel");
+const Counter = require("../models/CounterModel");
 const jwt = require("jsonwebtoken");
 const { OAuth2Client } = require("google-auth-library");
 const {
@@ -425,6 +426,7 @@ const guestLogin = async (req, res) => {
           token,
           user: {
             id: user._id,
+            fullName: user.fullName,
             email: user.email,
             isGuest: true,
           },
@@ -432,18 +434,29 @@ const guestLogin = async (req, res) => {
       }
     }
 
-    // 🆕 Create new guest
-    const guestId = `guest_${Date.now()}`;
+    // 🔢 STEP 1: Increment guest counter (atomic)
+    const counter = await Counter.findOneAndUpdate(
+      { name: "guestUser" },
+      { $inc: { value: 1 } },
+      { new: true, upsert: true }
+    );
 
+    const guestNumber = counter.value - 1; // starts from 0
+
+    // 🆕 STEP 2: Create guest user
     const guestUser = await User.create({
-      fullName: "Guest User",
-      email: `${guestId}@guest.morningmart`,
-      password: guestId,
+      fullName: `Guest ${guestNumber}`,
+      email: `guest${guestNumber}@guest.morningmart`,
+      password: `guest${guestNumber}`, // auto-hashed by pre-save
       isGuest: true,
       isVerified: true,
     });
 
-    const token = generateToken(guestUser._id);
+    const token = jwt.sign(
+      { id: guestUser._id },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
 
     res.json({
       success: true,
@@ -451,6 +464,7 @@ const guestLogin = async (req, res) => {
       token,
       user: {
         id: guestUser._id,
+        fullName: guestUser.fullName,
         email: guestUser.email,
         isGuest: true,
       },
@@ -460,6 +474,7 @@ const guestLogin = async (req, res) => {
     res.status(500).json({ success: false });
   }
 };
+
 
 /* ================================
    EXPORT ALL FUNCTIONS
@@ -472,7 +487,6 @@ module.exports = {
   resetPassword,
   googleAuth,
 
-
   getProfile,
   updateProfile,
   updateProfileImage,
@@ -482,5 +496,5 @@ module.exports = {
   updateBilling,
   deleteBilling,
   getAllUsers,
-  guestLogin
+  guestLogin,
 };

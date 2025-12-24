@@ -2,6 +2,7 @@
 
 const axios = require("axios");
 const Order = require("../models/OrderModel");
+const Product = require('../models/ProductModel');
 const dotenv = require("dotenv");
 
 // ⭐ Correct email functions
@@ -105,6 +106,24 @@ const createOrder = async (req, res) => {
   }
 };
 
+const deductStockFromOrder = async (items) => {
+  for (const item of items) {
+    const product = await Product.findOne({ id: item.productId });
+
+    if (!product) {
+      throw new Error(`Product not found`);
+    }
+
+    if (product.stock < item.quantity) {
+      throw new Error(`Not enough stock for ${product.title}`);
+    }
+
+    // 🔥 CORE LOGIC
+    product.stock = product.stock - item.quantity;
+
+    await product.save();
+  }
+};
 
 
 const createOrderCOD = async (req, res) => {
@@ -115,6 +134,9 @@ const createOrderCOD = async (req, res) => {
       return res.status(400).json({ success: false, message: "userId required" });
 
     const { nextNumber, formattedOrderId } = await generateOrderNumber();
+
+    // 🔥 ADD THIS LINE
+    await deductStockFromOrder(data.items);
 
     const order = await Order.create({
       orderId: formattedOrderId,
@@ -136,6 +158,7 @@ const createOrderCOD = async (req, res) => {
     return res.status(500).json({ success: false, error: err.message });
   }
 };
+
 
 
 
@@ -182,18 +205,18 @@ const paymentWebhook = async (req, res) => {
   try {
     const { transactionId, state, customerReference, orderPayload } = req.body;
 
-    // Ignore if not success
     if (state !== "CONFIRMED") return res.json({ success: true });
 
-    // Avoid double saving
     const existingOrder = await Order.findOne({ orderId: customerReference });
     if (existingOrder) return res.json({ success: true });
 
-    // SAVE ORDER NOW — ONLY ON SUCCESS
+    // 🔥 ADD THIS LINE
+    await deductStockFromOrder(orderPayload.items);
+
     const order = await Order.create({
       orderId: customerReference,
       transactionId,
-      ...orderPayload,   // all user/cart/shipping/billing details
+      ...orderPayload,
       status: "PAID",
       shippingStatus: "PROCESSING",
       paymentVerifiedAt: new Date(),
@@ -210,6 +233,7 @@ const paymentWebhook = async (req, res) => {
     return res.status(500).json({ success: false });
   }
 };
+
 
 
 
