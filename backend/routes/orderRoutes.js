@@ -14,11 +14,11 @@ const {
 const router = express.Router();
 const auth = require("../middleware/authMiddleware");
 // PAYMENT ROUTES
-router.post("/create", createOrder);
+router.post("/create",auth, createOrder);
 router.get("/verify/:transactionId", verifyPayment);
 router.post("/payments/webhook", paymentWebhook);
 router.get("/callback", paymentCallback);
-router.post("/create-cod", createOrderCOD);
+router.post("/create-cod", auth,createOrderCOD);
 
 // ORDER RETRIEVAL ROUTES
 router.get("/all", getAllOrders);

@@ -97,10 +97,12 @@ const createOrder = async (req, res) => {
 };
 
 
+
 const deductStockFromOrder = async (items) => {
   for (const item of items) {
-    const product = await Product.findById(item.productId); // ✅ FIX
+    const productId = item.productId || item.id; // ✅ FIX
 
+    const product = await Product.findById(productId);
     if (!product) {
       throw new Error("Product not found");
     }
@@ -120,7 +122,13 @@ const createOrderCOD = async (req, res) => {
   try {
     const data = req.body;
 
-    // ✅ TRUST JWT, NOT FRONTEND
+    if (!req.userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
+
     data.userId = req.userId;
 
     const { nextNumber, formattedOrderId } = await generateOrderNumber();
@@ -131,7 +139,14 @@ const createOrderCOD = async (req, res) => {
       orderId: formattedOrderId,
       orderNumber: nextNumber,
       userId: req.userId,
-      ...data,
+      items: data.items,
+      shipping: data.shipping,
+      billing: data.billing,
+      subtotal: data.subtotal,
+      shippingFee: data.shippingFee,
+      tax: data.tax,
+      coupon: data.coupon,
+      total: data.total,
       paymentMethod: "COD",
       status: "PENDING",
       shippingStatus: "PROCESSING",
@@ -143,10 +158,14 @@ const createOrderCOD = async (req, res) => {
     return res.json({ success: true, orderId: formattedOrderId });
 
   } catch (err) {
-    console.log("❌ COD Error:", err.message);
-    return res.status(500).json({ success: false, error: err.message });
+    console.error("❌ COD Error:", err);
+    return res.status(500).json({
+      success: false,
+      error: err.message,
+    });
   }
 };
+
 
 
 
