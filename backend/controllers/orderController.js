@@ -2,14 +2,14 @@
 
 const axios = require("axios");
 const Order = require("../models/OrderModel");
-const Product = require("../models/ProductModel");
+const Product = require('../models/ProductModel');
 const dotenv = require("dotenv");
 
 // ⭐ Correct email functions
-const {
-  sendClientMail,
-  sendAdminMail,
-  sendStatusUpdateEmail,
+const { 
+  sendClientMail, 
+  sendAdminMail, 
+  sendStatusUpdateEmail 
 } = require("../utils/sendEmail");
 
 dotenv.config();
@@ -36,10 +36,10 @@ const generateOrderNumber = async () => {
   return { nextNumber, formattedOrderId };
 };
 
+
 const createOrder = async (req, res) => {
   try {
     const data = req.body;
-    data.userId = req.userId;
 
     if (!data.userId) {
       return res.status(400).json({
@@ -108,29 +108,30 @@ const createOrder = async (req, res) => {
 
 const deductStockFromOrder = async (items) => {
   for (const item of items) {
-    const product = await Product.findById(item.productId);
+    const product = await Product.findOne({ id: item.productId });
 
     if (!product) {
-      throw new Error("Product not found");
+      throw new Error(`Product not found`);
     }
 
     if (product.stock < item.quantity) {
       throw new Error(`Not enough stock for ${product.title}`);
     }
 
-    product.stock -= item.quantity;
+    // 🔥 CORE LOGIC
+    product.stock = product.stock - item.quantity;
+
     await product.save();
   }
 };
+
 
 const createOrderCOD = async (req, res) => {
   try {
     const data = req.body;
 
     if (!data.userId)
-      return res
-        .status(400)
-        .json({ success: false, message: "userId required" });
+      return res.status(400).json({ success: false, message: "userId required" });
 
     const { nextNumber, formattedOrderId } = await generateOrderNumber();
 
@@ -151,11 +152,15 @@ const createOrderCOD = async (req, res) => {
     sendAdminMail(order);
 
     return res.json({ success: true, orderId: formattedOrderId });
+
   } catch (err) {
     console.log("❌ COD Error:", err.message);
     return res.status(500).json({ success: false, error: err.message });
   }
 };
+
+
+
 
 const verifyPayment = async (req, res) => {
   try {
@@ -181,17 +186,20 @@ const verifyPayment = async (req, res) => {
       // online payment success email
       sendClientMail(order);
       sendAdminMail(order);
-    } else if (["FAILED", "CANCELLED"].includes(status)) {
+    } 
+    else if (["FAILED", "CANCELLED"].includes(status)) {
       order.status = "FAILED";
       await order.save();
     }
 
     return res.json({ success: true, order, status });
+
   } catch (err) {
     console.log("❌ verifyPayment Error:", err.message);
     return res.status(500).json({ success: false, error: err.message });
   }
 };
+
 
 const paymentWebhook = async (req, res) => {
   try {
@@ -219,11 +227,16 @@ const paymentWebhook = async (req, res) => {
     sendAdminMail(order);
 
     return res.json({ success: true });
+
   } catch (err) {
     console.error("❌ Webhook Error:", err.message);
     return res.status(500).json({ success: false });
   }
 };
+
+
+
+
 
 // -----------------------------------------------------
 // 5️⃣ CALLBACK
@@ -234,6 +247,7 @@ const paymentCallback = (req, res) => {
     `${process.env.REDIRECT_URL}?orderId=${orderId}&transactionId=${transactionId}`
   );
 };
+
 
 // -----------------------------------------------------
 // 6️⃣ GET ALL ORDERS
@@ -247,6 +261,7 @@ const getAllOrders = async (req, res) => {
   }
 };
 
+
 // -----------------------------------------------------
 // 7️⃣ GET USER ORDERS
 // -----------------------------------------------------
@@ -259,6 +274,7 @@ const getOrdersByUser = async (req, res) => {
     res.status(500).json({ success: false, error: err.message });
   }
 };
+
 
 // -----------------------------------------------------
 // 8️⃣ GET SINGLE ORDER
@@ -284,16 +300,17 @@ const deleteOrder = async (req, res) => {
     const deleted = await Order.findOneAndDelete({ orderId });
 
     if (!deleted) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Order not found" });
+      return res.status(404).json({ success: false, message: "Order not found" });
     }
 
     return res.json({ success: true, message: "Order deleted successfully" });
+
   } catch (err) {
     return res.status(500).json({ success: false, error: err.message });
   }
 };
+
+
 
 module.exports = {
   createOrder,
@@ -304,5 +321,5 @@ module.exports = {
   getAllOrders,
   getOrdersByUser,
   getOrderById,
-  deleteOrder,
+  deleteOrder
 };
