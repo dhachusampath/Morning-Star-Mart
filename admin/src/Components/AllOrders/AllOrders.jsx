@@ -387,23 +387,35 @@ const AllOrders = () => {
             <section className="detailCard summaryCard">
               <h3 className="cardTitle">Payment Summary</h3>
               <div className="summaryList">
-                <div className="summaryItem">
-                  <span>Subtotal</span>
-                  <span>Rs {selectedOrder.subtotal}</span>
-                </div>
-                <div className="summaryItem">
-                  <span>Shipping Fee</span>
-                  <span>Rs {selectedOrder.shippingFee}</span>
-                </div>
-                <div className="summaryItem">
-                  <span>Tax</span>
-                  <span>Rs {selectedOrder.tax}</span>
-                </div>
-                <div className="summaryDivider"></div>
-                <div className="summaryTotal">
-                  <span>Final Total</span>
-                  <span> Rs {selectedOrder.total}</span>
-                </div>
+             <div className="summaryItem">
+  <span>Subtotal</span>
+  <span>Rs {selectedOrder.subtotal}</span>
+</div>
+
+{selectedOrder.coupon?.discount > 0 && (
+  <div className="summaryItem discountRow">
+    <span>Coupon ({selectedOrder.coupon.code})</span>
+    <span>- Rs {selectedOrder.coupon.discount}</span>
+  </div>
+)}
+
+<div className="summaryItem">
+  <span>Shipping Fee</span>
+  <span>Rs {selectedOrder.shippingFee}</span>
+</div>
+
+<div className="summaryItem">
+  <span>Tax</span>
+  <span>Rs {selectedOrder.tax}</span>
+</div>
+
+<div className="summaryDivider"></div>
+
+<div className="summaryTotal">
+  <span>Final Total</span>
+  <span>Rs {selectedOrder.total}</span>
+</div>
+
               </div>
             </section>
           </div>
