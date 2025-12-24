@@ -84,11 +84,19 @@ const createOrder = async (req, res) => {
       paymentUrl: response.data.shortUrl,
       orderId: formattedOrderId,
       transactionId: response.data.id,
-      orderPayload: {
-        ...data,
-        subtotal: backendSubtotal,
-        total: backendTotal,
-      },
+     orderPayload: {
+  userId: req.userId,      // ✅ ADD THIS
+  email: data.email,       // ✅ ENSURE EMAIL
+  items: data.items,
+  shipping: data.shipping,
+  billing: data.billing,
+  subtotal: backendSubtotal,
+  shippingFee: data.shippingFee,
+  tax: data.tax,
+  coupon: data.coupon,
+  total: backendTotal,
+},
+
     });
   } catch (err) {
     console.error("🔥 Online Order Error:", err.message);
@@ -139,6 +147,7 @@ const createOrderCOD = async (req, res) => {
       orderId: formattedOrderId,
       orderNumber: nextNumber,
       userId: req.userId,
+      email:data.email,
       items: data.items,
       shipping: data.shipping,
       billing: data.billing,
@@ -220,16 +229,30 @@ const paymentWebhook = async (req, res) => {
 
     // 🔥 ADD THIS LINE
     await deductStockFromOrder(orderPayload.items);
+const order = await Order.create({
+  orderId: customerReference,
+  transactionId,
 
-    const order = await Order.create({
-      orderId: customerReference,
-      transactionId,
-      ...orderPayload,
-      status: "PAID",
-      shippingStatus: "PROCESSING",
-      paymentVerifiedAt: new Date(),
-      paymentMethod: "ONLINE",
-    });
+  // ✅ EXPLICIT FIELDS ONLY
+  userId: orderPayload.userId,
+  email: orderPayload.email,
+
+  items: orderPayload.items,
+  shipping: orderPayload.shipping,
+  billing: orderPayload.billing,
+
+  subtotal: orderPayload.subtotal,
+  shippingFee: orderPayload.shippingFee,
+  tax: orderPayload.tax,
+  coupon: orderPayload.coupon,
+  total: orderPayload.total,
+
+  paymentMethod: "ONLINE",
+  status: "PAID",
+  shippingStatus: "PROCESSING",
+  paymentVerifiedAt: new Date(),
+});
+
 
     sendClientMail(order);
     sendAdminMail(order);
