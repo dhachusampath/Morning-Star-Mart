@@ -29,6 +29,7 @@ const Categories = () => {
   });
 
   const [products, setProducts] = useState([]);
+
   const [filteredItems, setFilteredItems] = useState([]);
   const [showNoProducts, setShowNoProducts] = useState(false);
 
@@ -211,115 +212,110 @@ const Categories = () => {
   };
 
   // ===================== PRODUCT ITEM =====================
-  const ProductItem = ({ product }) => {
-    if (!product) return null;
+const ProductItem = ({ product }) => {
+  if (!product) return null;
 
-    const mainImagePath =
-      Array.isArray(product.mediaGallery) && product.mediaGallery.length
-        ? product.mediaGallery[0]
-        : (product.bannerImages && product.bannerImages[0]) || null;
+  const mainImagePath =
+    Array.isArray(product.mediaGallery) && product.mediaGallery.length
+      ? product.mediaGallery[0]
+      : (product.bannerImages && product.bannerImages[0]) || null;
 
-    const mainImage = buildImageUrl(mainImagePath);
-    const inStock = Number(product.stock ?? product.inStock ?? 0) > 0;
+  const mainImage = buildImageUrl(mainImagePath);
+  const inStock = Number(product.stock ?? product.inStock ?? 0) > 0;
 
-    const original = Number(product.originalPrice ?? 0);
-    const current = Number(product.currentPrice ?? 0);
+  const original = Number(product.originalPrice ?? 0);
+  const current = Number(product.currentPrice ?? 0);
 
-    const discountPercent =
-      original > 0 && current < original
-        ? Math.round(((original - current) / original) * 100)
-        : 0;
+  const discountPercent =
+    original > 0 && current < original
+      ? Math.round(((original - current) / original) * 100)
+      : 0;
 
-    const calcAvgRating = () => {
-      if (product.customerReviews?.length > 0) {
-        const total = product.customerReviews.reduce(
-          (sum, r) => sum + (r.rating || 0),
-          0
-        );
-        return total / product.customerReviews.length;
-      }
-      return Number(product.rating ?? 0);
-    };
+  // ⭐ STAR RATING — DO NOT TOUCH
+  const averageRating =
+    product.customerReviews?.length > 0
+      ? product.customerReviews.reduce((sum, r) => sum + r.rating, 0) /
+        product.customerReviews.length
+      : Number(product.rating ?? 0);
 
-    const averageRating = calcAvgRating();
-    const reviewCount =
-      product.customerReviews?.length ?? product.reviewCount ?? 0;
+  // ✅ REVIEW COUNT (expects backend to send reviewCount)
+  const reviewCount = Number(product.reviewCount ?? 0);
 
-    return (
-      <div className="blb-product-card">
-        {discountPercent > 0 && (
-          <div className="blb-discount-badge">{discountPercent}% OFF</div>
-        )}
+  return (
+    <div className="blb-product-card">
+      {discountPercent > 0 && (
+        <div className="blb-discount-badge">{discountPercent}% OFF</div>
+      )}
 
-        <div className="blb-product-image-container">
-          <Link to={`/product/${product.id}`} state={{ product }}>
-            <img
-              src={mainImage}
-              alt={product.title || "Product image"}
-              className="blb-product-image"
-            />
-          </Link>
+      <div className="blb-product-image-container">
+        <Link to={`/product/${product.id}`} state={{ product }}>
+          <img
+            src={mainImage}
+            alt={product.title || "Product image"}
+            className="blb-product-image"
+          />
+        </Link>
 
-          {!inStock && <div className="blb-out-of-stock">Out of Stock</div>}
-        </div>
+        {!inStock && <div className="blb-out-of-stock">Out of Stock</div>}
+      </div>
 
-        <h1 className="blb-product-title">{product.title || "Product"}</h1>
+      <h1 className="blb-product-title">{product.title || "Product"}</h1>
 
-    <div className="blb-product-rating">
-  {renderStars(averageRating)}
-  <span className="blb-rating-value">
-    {averageRating.toFixed(1)}
-  </span>
-  <span className="blb-rating-count">
-    ({reviewCount} reviews)
-  </span>
-</div>
+      <div className="blb-product-rating">
+        {renderStars(averageRating)}
+        <span className="blb-rating-value">
+          {averageRating.toFixed(1)}
+        </span>
+        <span className="blb-rating-count">
+          ({reviewCount} reviews)
+        </span>
+      </div>
 
-
-        <div className="catp-price-section">
-          <div className="catp-price-wrapper">
-            <span className="catp-current-price">
-              Rs.{current.toLocaleString()}
+      <div className="catp-price-section">
+        <div className="catp-price-wrapper">
+          <span className="catp-current-price">
+            Rs.{current.toLocaleString()}
+          </span>
+          {original > current && (
+            <span className="catp-original-price">
+              Rs.{original.toLocaleString()}
             </span>
-            {original > current && (
-              <span className="catp-original-price">
-                Rs.{original.toLocaleString()}
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="blb-cta-row">
-          <Link to={`/product/${product.id}`} className="blb-viewmore-btn">
-            <FiEye size={18} /> View More
-          </Link>
-
-          {product.stock > 0 ? (
-            <button
-              className="blb-addcart-btn"
-              onClick={() => {
-                addToCart({
-                  id: product._id || product.id,
-                  name: product.title,
-                  price: current,
-                  image: mainImage,
-                  quantity: 1,
-                  stock: product.stock,
-                });
-                toggleCart();
-              }}
-            >
-              <FiShoppingCart size={22} />
-            </button>
-          ) : (
-            <button className="blb-addcart-btn" disabled>
-              Out of Stock
-            </button>
           )}
         </div>
       </div>
-    );
-  };
+
+      <div className="blb-cta-row">
+        <Link to={`/product/${product.id}`} className="blb-viewmore-btn">
+          <FiEye size={18} /> View More
+        </Link>
+
+        {product.stock > 0 ? (
+          <button
+            className="blb-addcart-btn"
+            onClick={() => {
+              addToCart({
+                id: product._id || product.id,
+                name: product.title,
+                price: current,
+                image: mainImage,
+                quantity: 1,
+                stock: product.stock,
+              });
+              toggleCart();
+            }}
+          >
+            <FiShoppingCart size={22} />
+          </button>
+        ) : (
+          <button className="blb-addcart-btn" disabled>
+            Out of Stock
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
+
 
   // ===================== PRODUCT LIST =====================
 
