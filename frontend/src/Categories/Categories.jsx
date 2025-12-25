@@ -265,11 +265,16 @@ const Categories = () => {
 
         <h1 className="blb-product-title">{product.title || "Product"}</h1>
 
-        <div className="blb-product-rating">
-          {renderStars(averageRating)}
-          <span className="blb-rating-value">{averageRating.toFixed(1)}</span>
-          <span className="blb-rating-count">({reviewCount} reviews)</span>
-        </div>
+    <div className="blb-product-rating">
+  {renderStars(averageRating)}
+  <span className="blb-rating-value">
+    {averageRating.toFixed(1)}
+  </span>
+  <span className="blb-rating-count">
+    ({reviewCount} reviews)
+  </span>
+</div>
+
 
         <div className="catp-price-section">
           <div className="catp-price-wrapper">

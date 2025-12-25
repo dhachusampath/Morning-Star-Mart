@@ -947,7 +947,7 @@ const ProductPage = () => {
                 {averageRating.toFixed(1)}
               </span>
             </div>
-            <span className="pp-review-count">({reviews.length} reviews)</span>]
+            <span className="pp-review-count">({reviews.length} reviews)</span>
           </div>
 
           <div className="pp-price-section">
@@ -1045,10 +1045,11 @@ const ProductPage = () => {
             )}
 
             {/* BUY NOW ALWAYS SHOWN */}
-            <button className="btn-buy" onClick={handleBuyNowRedirect}
-                  disabled={isOutOfStock}
-                  
-                  >
+            <button
+              className="btn-buy"
+              onClick={handleBuyNowRedirect}
+              disabled={isOutOfStock}
+            >
               {isOutOfStock ? "Out of Stock" : "Buy Now"}
             </button>
           </div>
