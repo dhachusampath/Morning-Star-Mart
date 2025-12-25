@@ -3,16 +3,50 @@ const ProductReview = require("../models/ProductReview");
 // GET all reviews (filtered)
 exports.getReviews = async (req, res) => {
   try {
-    const { category, productId } = req.query;
+    const { productId } = req.query;
 
     let filter = {};
     if (productId) filter.productId = productId;
 
     const reviews = await ProductReview.find(filter)
-      .populate("productId", "title category rating reviewCount")
+      .populate("productId", "title category rating")
       .sort({ createdAt: -1 });
 
-    res.json({ success: true, reviews });
+    // ✅ Calculate counts per product
+    const reviewStats = {};
+
+    reviews.forEach((r) => {
+      const pid = r.productId._id.toString();
+
+      if (!reviewStats[pid]) {
+        reviewStats[pid] = {
+          reviewCount: 0,
+          totalRating: 0,
+        };
+      }
+
+      reviewStats[pid].reviewCount += 1;
+      reviewStats[pid].totalRating += r.rating;
+    });
+
+    // ✅ Attach stats to each review product
+    const formattedReviews = reviews.map((r) => {
+      const pid = r.productId._id.toString();
+      const stats = reviewStats[pid];
+
+      return {
+        ...r.toObject(),
+        productId: {
+          ...r.productId.toObject(),
+          reviewCount: stats?.reviewCount || 0,
+          averageRating: stats
+            ? stats.totalRating / stats.reviewCount
+            : 0,
+        },
+      };
+    });
+
+    res.json({ success: true, reviews: formattedReviews });
   } catch (error) {
     res.status(500).json({ success: false, error });
   }

@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const ProductModel = require("../models/ProductModel");
+const ProductReview = require("../models/ProductReview");
 
 exports.createProduct = async (req, res) => {
   try {
@@ -168,13 +169,28 @@ exports.createProduct = async (req, res) => {
 exports.getAllProducts = async (req, res) => {
   try {
     const products = await ProductModel.find().sort({ createdAt: -1 });
-    res.json(products);
+
+    const productsWithReviewCount = await Promise.all(
+      products.map(async (product) => {
+        const reviewCount = await ProductReview.countDocuments({
+          productId: product._id,
+        });
+
+        return {
+          ...product.toObject(),
+          reviewCount,
+        };
+      })
+    );
+
+    res.json(productsWithReviewCount);
   } catch (err) {
     res
       .status(500)
       .json({ message: "Error fetching products", error: err.message });
   }
 };
+
 
 // 🟣 GET PRODUCT BY ID
 exports.getProductById = async (req, res) => {
