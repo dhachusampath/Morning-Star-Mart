@@ -169,7 +169,7 @@ const BlogList = () => {
               to="/micronized-creatine-monohydrate-for-beginners-tips-benefits-morning-star-mart 
 "
             >
-              Starting a fitness journey can feel overwhelming, especially when it comes to choosing the right creatine supplement.
+            “Micronized Creatine Monohydrate for Beginners: Tips & Benefits – Morning Star Mart”
             </Link>
           </h2>
 
