@@ -17,7 +17,7 @@ const BlogPage5 = () => {
       const meta = document.createElement("meta");
       meta.name = "description";
       meta.content =
-        "Discover micronized creatine monohydrate benefits, dosage, safety tips, and usage for beginners. Buy top creatine supplements online at Morning Star Mart.";
+        "Discover micronized creatine monohydrate benefits, dosage, safety tips, and usage for beginners. Buy top creatine supplements online at Morning Star Mart.git";
       document.head.appendChild(meta);
     }
   }, []);

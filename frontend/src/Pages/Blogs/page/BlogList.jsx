@@ -169,18 +169,12 @@ const BlogList = () => {
               to="/micronized-creatine-monohydrate-for-beginners-tips-benefits-morning-star-mart 
 "
             >
-              In the world of technical SEO, few files are as small yet as
-              powerful as robots.txt.
+              Starting a fitness journey can feel overwhelming, especially when it comes to choosing the right creatine supplement.
             </Link>
           </h2>
 
           <p className="bloglist-desc">
-            Understanding what is robots.txt, how it works, and how to optimize
-            it properly can significantly improve SEO performance. A
-            well-structured robots.txt file ensures search engines crawl the
-            right pages, avoid unnecessary sections, and use crawl budget
-            efficiently. On the other hand, a poorly configured file can block
-            important pages, cause indexing issues, and harm visibility.
+          For beginners, understanding how creatine works, how much to take, and whether it is safe is essential. This detailed guide is designed to simplify everything you need to know about micronized creatine monohydrate, from its science-backed benefits to proper dosage, safety, and why purchasing from Morning Star Mart ensures quality and authenticity.
           </p>
         </div>
       </div>
