@@ -4,8 +4,9 @@ import { Link } from "react-router-dom";
 import "./blog.css";
 import heroImg from "../../../Components/Product/banners.jpeg";
 import heroImg2 from "../../../Components/Product/banner-5.jpeg";
-import heroImg3 from '../../../Components/Product/blog-3.jpeg';
-import heroImg4 from '../../../Components/Product/blogss.jpeg';
+import heroImg3 from "../../../Components/Product/blog-3.jpeg";
+import heroImg4 from "../../../Components/Product/blogss.jpeg";
+import heroImg5 from "../../../Components/Product/bans-4.jpeg";
 const BlogList = () => {
   // ====== SEO DATA (STATIC FROM GOOGLE SHEET) ======
   const SEO_DATA = {
@@ -39,7 +40,10 @@ const BlogList = () => {
       <h1 className="bloglist-heading">Morning Mart Blog</h1>
 
       <div className="bloglist-item">
-        <Link to="/blog/3x-omega-3-fish-oil-benefits" className="bloglist-img-wrap">
+        <Link
+          to="/blog/3x-omega-3-fish-oil-benefits"
+          className="bloglist-img-wrap"
+        >
           <img src={heroImg} className="bloglist-thumb" alt="Blog Thumbnail" />
         </Link>
 
@@ -61,7 +65,10 @@ const BlogList = () => {
       </div>
 
       <div className="bloglist-item">
-        <Link to="/how-to-use-total-wellness-trio-pro-optimal-health-morning-star-mart" className="bloglist-img-wrap">
+        <Link
+          to="/how-to-use-total-wellness-trio-pro-optimal-health-morning-star-mart"
+          className="bloglist-img-wrap"
+        >
           <img src={heroImg2} className="bloglist-thumb" alt="Blog Thumbnail" />
         </Link>
 
@@ -89,7 +96,10 @@ const BlogList = () => {
       </div>
 
       <div className="bloglist-item">
-        <Link to="/xtreme-booster-natural-testosterone-support-men" className="bloglist-img-wrap">
+        <Link
+          to="/xtreme-booster-natural-testosterone-support-men"
+          className="bloglist-img-wrap"
+        >
           <img src={heroImg3} className="bloglist-thumb" alt="Blog Thumbnail" />
         </Link>
 
@@ -113,10 +123,12 @@ const BlogList = () => {
           </p>
         </div>
       </div>
-      
 
-       <div className="bloglist-item">
-        <Link to="/vitamin-c-chewable-tablets-benefits-immunity-skin-health" className="bloglist-img-wrap">
+      <div className="bloglist-item">
+        <Link
+          to="/vitamin-c-chewable-tablets-benefits-immunity-skin-health"
+          className="bloglist-img-wrap"
+        >
           <img src={heroImg4} className="bloglist-thumb" alt="Blog Thumbnail" />
         </Link>
 
@@ -126,13 +138,49 @@ const BlogList = () => {
               to="/vitamin-c-chewable-tablets-benefits-immunity-skin-health
 "
             >
-            Vitamin C Chewable Tablets: Benefits for Immunity, Skin & Overall Health | Morning Star Mart
+              Vitamin C Chewable Tablets: Benefits for Immunity, Skin & Overall
+              Health | Morning Star Mart
             </Link>
           </h2>
 
           <p className="bloglist-desc">
-           Choosing the right plywood is one of the most important decisions when planning your home interiors. Whether it’s for furniture, wardrobes, or cabinets, the plywood you select directly impacts durability, aesthetics, and overall functionality. With so many options available, from different types of plywood, plywood grades, and plywood thicknesses, it can be challenging to make the right choice.
+            Choosing the right plywood is one of the most important decisions
+            when planning your home interiors. Whether it’s for furniture,
+            wardrobes, or cabinets, the plywood you select directly impacts
+            durability, aesthetics, and overall functionality. With so many
+            options available, from different types of plywood, plywood grades,
+            and plywood thicknesses, it can be challenging to make the right
+            choice.
+          </p>
+        </div>
+      </div>
 
+      <div className="bloglist-item">
+        <Link
+          to="/vitamin-c-chewable-tablets-benefits-immunity-skin-health"
+          className="bloglist-img-wrap"
+        >
+          <img src={heroImg5} className="bloglist-thumb" alt="Blog Thumbnail" />
+        </Link>
+
+        <div className="bloglist-content">
+          <h2 className="bloglist-title">
+            <Link
+              to="/micronized-creatine-monohydrate-for-beginners-tips-benefits-morning-star-mart 
+"
+            >
+              In the world of technical SEO, few files are as small yet as
+              powerful as robots.txt.
+            </Link>
+          </h2>
+
+          <p className="bloglist-desc">
+            Understanding what is robots.txt, how it works, and how to optimize
+            it properly can significantly improve SEO performance. A
+            well-structured robots.txt file ensures search engines crawl the
+            right pages, avoid unnecessary sections, and use crawl budget
+            efficiently. On the other hand, a poorly configured file can block
+            important pages, cause indexing issues, and harm visibility.
           </p>
         </div>
       </div>

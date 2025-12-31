@@ -5,19 +5,19 @@ import heroImg from "../../../Components/Product/bans-4.jpeg";
 const BlogPage5 = () => {
   useEffect(() => {
     document.title =
-      "Vitamin C Chewable Tablets – Immunity & Health | Morning Star Mart";
+      "Micronized Creatine Monohydrate Benefits & Usage | Morning Star Mart";
 
     const metaDesc = document.querySelector("meta[name='description']");
     if (metaDesc) {
       metaDesc.setAttribute(
         "content",
-        "Boost immunity, support healthy skin, and improve overall wellness with Vitamin C Chewable Tablets from Morning Star Mart."
+        "Discover micronized creatine monohydrate benefits, dosage, safety tips, and usage for beginners. Buy top creatine supplements online at Morning Star Mart."
       );
     } else {
       const meta = document.createElement("meta");
       meta.name = "description";
       meta.content =
-        "Boost immunity, support healthy skin, and improve overall wellness with Vitamin C Chewable Tablets from Morning Star Mart.";
+        "Discover micronized creatine monohydrate benefits, dosage, safety tips, and usage for beginners. Buy top creatine supplements online at Morning Star Mart.";
       document.head.appendChild(meta);
     }
   }, []);
